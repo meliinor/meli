@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102b27">
+  <title>Dragon RPG ATLAS · 1.0.1</title>
+  <style>body{margin:0;background:#f5f6f1;color:#1b2926;font-family:system-ui,-apple-system,Arial,sans-serif}#atlasLoading{min-height:90vh;display:grid;place-content:center;text-align:center;gap:12px;padding:20px}#atlasLoading strong{font-size:24px}#atlasLoading small{color:#667}#atlasLoading a{color:#bd4c30}</style>
+</head>
+<body>
+<div id="atlasLoading" role="status"><strong>✦ DRAGON RPG · ATLAS</strong><small>Iniciando o aplicativo…</small></div>
+<script>
+(function(){
+  const tick = Date.now().toString(36); // versão fixa: cache de módulos consistente e atualização explícita
+  function fail(name){
+    const el=document.getElementById('atlasLoading') || document.createElement('div');
+    el.id='atlasLoading';
+    el.innerHTML='<strong>Falha ao carregar '+name+'</strong><small>Verifique se index.html, rpg.js, fichas.js, social.js, central.js, eventos.js, cenas.js, adm.js e core.js estão juntos na pasta Rpg. Atualize o Chrome.</small>';
+    if(!el.parentElement)document.body.appendChild(el);
+  }
+  const game=document.createElement('script');
+  game.src='rpg.js?t='+tick;
+  game.onload=function(){
+    const fichas=document.createElement('script');
+    fichas.src='fichas.js?t='+tick;
+    fichas.onload=startSocial;
+    fichas.onerror=function(){fail('fichas.js');};
+    document.body.appendChild(fichas);
+  };
+  function startSocial(){
+    const social=document.createElement('script');
+    social.src='social.js?t='+tick;
+    social.onload=startUnified;
+    social.onerror=function(){fail('social.js');};
+    document.body.appendChild(social);
+  }
+  function startUnified(){
+    const central=document.createElement('script');central.src='central.js?t='+tick;central.onload=startEvents;central.onerror=function(){fail('central.js');};document.body.appendChild(central);
+  }
+  function startEvents(){
+    const events=document.createElement('script');
+    events.src='eventos.js?t='+tick;
+    events.onload=startCenas;
+    events.onerror=function(){fail('eventos.js');};
+    document.body.appendChild(events);
+  }
+  function startCenas(){
+    const studio=document.createElement('script');
+    studio.src='cenas.js?t='+tick;
+    studio.onload=startAdmin;
+    studio.onerror=function(){fail('cenas.js');};
+    document.body.appendChild(studio);
+  }
+  function startAdmin(){
+    const admin=document.createElement('script');
+    admin.src='adm.js?t='+tick;
+    admin.onload=startCore;
+    admin.onerror=function(){
+      const notice=document.createElement('p');
+      notice.style.cssText='position:fixed;z-index:999;top:0;background:#fee;padding:8px 12px;color:#900;width:100%;box-sizing:border-box';
+      notice.textContent='Central ADM indisponível: confira se adm.js está na pasta Rpg.';
+      document.body.appendChild(notice);
+      startCore();
+    };
+    document.body.appendChild(admin);
+  };
+  function startCore(){
+    const core=document.createElement('script');core.src='core.js?t='+tick;core.onerror=function(){fail('core.js')};document.body.appendChild(core);
+  }
+  game.onerror=function(){fail('rpg.js')};
+  document.body.appendChild(game);
+})();
+</script>
+</body>
+</html>
