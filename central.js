@@ -100,13 +100,13 @@ const before=root.appShow;root.appShow=function(area,pg){
 function fullOwn(){const c=char();return c?F.formatCharacter(c):F.template}
 function renderMine(){const c=char(),box=$('auMineQuick');if(!c){box.innerHTML='<p>Crie um personagem para começar.</p>';return}
  root.drawChar?.();const content=(/Ficha do RPG/i.test(c.ficha||'')?c.ficha:fullOwn()),p=F.parse(content);box.innerHTML=`<h3>♛ ${esc(c.name)} · Ficha oficial</h3><p>Este é o texto decorado completo usado no WhatsApp. Alterações no level, XP ou PDL continuam neste mesmo molde.</p><div class="au-statgrid"><div><strong>${esc(p.fields.level||c.lv||0)}</strong><small>Level</small></div><div><strong>${fmt(Number(c.atlasPdl?.earned||0)-Number(c.atlasPdl?.spent||0))}</strong><small>PDL disponível registrado</small></div></div><div class="au-row" id="auMineActions"></div><details><summary>Prévia do molde completo, sem remover enfeites</summary><pre class="au-sheet" id="auMinePreview"></pre></details><p id="auMineMessage" class="au-status" aria-live="polite"></p>`;
- $('auMinePreview').textContent=content;const actions=$('auMineActions');actions.append(createBtn('📋 Copiar ficha completa',()=>copyText(c.ficha||fullOwn(),$('auMineMessage'))),createBtn('↗ Adicionar / distribuir PDL',()=>changeTab('level'),true),createBtn('✂ Importar ficha nova',()=>changeTab('reader'),true));
+ $('auMinePreview').textContent=content;const actions=$('auMineActions');actions.append(createBtn('📋 Copiar ficha completa',()=>copyText(c.ficha||fullOwn(),$('auMineMessage'))),createBtn('↗ Adicionar / distribuir PDL',()=>changeTab('level'),true),createBtn('✂ Atualizar ficha inteira',()=>root.AtlasSheetHub?.focus?.()||changeTab('reader'),true));
  if(c.atlasSheetHistory?.length)actions.append(createBtn('↩ Recuperar ficha anterior',()=>{if(!confirm('Restaurar sua ficha anterior? A versão atual ficará no histórico.'))return;const old=c.atlasSheetHistory.shift();c.atlasSheetHistory.unshift({text:c.ficha,at:Date.now()});c.ficha=old.text;const p=F.parse(c.ficha);c.lv=number(p.fields.level);c.xp=number(clean(p.fields.xp).split('/')[0]);root.S.lv=c.lv;root.S.xp=c.xp;save();renderMine()},true));
  // The legacy character pane is the actual editor; rendered before the decorated preview.
 }
 function renderPlayers(){const box=$('auPlayersContents'),list=entriesForPlayers(),c=char(),own=norm(c?.name||'');
  box.innerHTML=`<div class="au-card"><h3>👥 Fichas dos jogadores</h3><p>Estas são fichas salvas no Leitor Oficial. Você pode ver os atributos antes da luta e atualizar a ficha do mesmo personagem sempre que ele evoluir.</p><label>Buscar jogador, contato ou personagem</label><input id="auPlayerSearch" placeholder="Ex.: Rafael, Kai, Rynx…" value="${esc(search)}"><div class="au-row" id="auPlayerTools"></div><div id="auPlayerList"></div><p class="au-note">Informações de combate são a última ficha importada, não status em tempo real. As fichas anteriores ficam recuperáveis no Leitor Oficial.</p></div>`;
- $('auPlayerTools').append(createBtn('＋ Importar fichas / atualizar level',()=>changeTab('reader'),false),createBtn('🟢 Players em cena',()=>root.AtlasPlayers?.open('online'),true));
+ $('auPlayerTools').append(createBtn('＋ Colar fichas completas',()=>root.AtlasSheetHub?.focus?.()||changeTab('reader'),false),createBtn('🟢 Players em cena',()=>root.AtlasPlayers?.open('online'),true));
  $('auPlayerSearch').oninput=e=>{search=e.target.value;renderPlayerList()};
  renderPlayerList();
  function renderPlayerList(){const host=$('auPlayerList');if(!host)return;host.innerHTML='';let items=entriesForPlayers().filter(x=>{const p=x.parsed||F.parse(x.output);return norm([p.character,p.player,p.senderName,p.identifier].join(' ')).includes(norm(search))});
@@ -115,10 +115,10 @@ function renderPlayers(){const box=$('auPlayersContents'),list=entriesForPlayers
  for(const sheet of items){const p=sheet.parsed||F.parse(sheet.output),item=document.createElement('article');item.className='au-player';
  const ownLabel=norm(p.character)===own?' · Meu personagem':'';
  item.innerHTML=`<strong>${esc(p.character||'Personagem sem nome')}${ownLabel}</strong><small>${esc(p.senderName||p.player||p.identifier||'Contato não informado')}</small><small>${esc(getStatusLine(p))} · ${sheet.versions?.length||0} versões anteriores</small>`;
- const actions=document.createElement('div');actions.className='au-row';actions.append(createBtn('📋 Ver ficha completa',()=>openEntry(sheet)),createBtn('↻ Atualizar ficha',()=>{pendingInput=sheet.output;changeTab('reader');$('afRaw').value=sheet.output;window.scrollTo(0,0)},true));item.append(actions);host.append(item)
+ const actions=document.createElement('div');actions.className='au-row';actions.append(createBtn('📋 Ver ficha completa',()=>openEntry(sheet)),createBtn('↻ Atualizar ficha',()=>{if(root.AtlasSheetHub?.edit)return root.AtlasSheetHub.edit(sheet.output);pendingInput=sheet.output;changeTab('reader');$('afRaw').value=sheet.output;window.scrollTo(0,0)},true));item.append(actions);host.append(item)
  }
  for(const p of missing){const item=document.createElement('article');item.className='au-player';item.innerHTML=`<strong>${esc(p.nick||p.name)}</strong><small>${esc(p.name||'Sem nome')} · Ficha ainda não importada</small>`;
- const actions=document.createElement('div');actions.className='au-row';actions.append(createBtn('＋ Vincular ficha oficial',()=>{pendingInput='';changeTab('reader');window.scrollTo(0,0)},true));item.append(actions);host.append(item)}
+ const actions=document.createElement('div');actions.className='au-row';actions.append(createBtn('＋ Vincular ficha oficial',()=>{if(root.AtlasSheetHub?.focus)return root.AtlasSheetHub.focus();pendingInput='';changeTab('reader');window.scrollTo(0,0)},true));item.append(actions);host.append(item)}
  }
 }
 function openEntry(sheet){if(!sheet)return;const p=sheet.parsed||F.parse(sheet.output),host=$('auPlayersContents');
@@ -126,7 +126,7 @@ function openEntry(sheet){if(!sheet)return;const p=sheet.parsed||F.parse(sheet.o
  $('auOneSheet').textContent=sheet.output;
  $('auOneBack').append(createBtn('← Voltar à lista',renderPlayers,true));
  if(norm(p.character)===norm(char()?.name||''))$('auOneActions').append(createBtn('✓ Usar como minha ficha',()=>replaceOwn(sheet),true));
- $('auOneActions').append(createBtn('📋 Copiar ficha',()=>copyText(sheet.output,$('auOneMessage'))),createBtn('↻ Substituir por ficha atualizada',()=>{pendingInput=sheet.output;changeTab('reader');$('afRaw').value=sheet.output},true),createBtn('🖨 PDF / Imprimir',()=>printSheet(sheet.output),true));
+ $('auOneActions').append(createBtn('📋 Copiar ficha',()=>copyText(sheet.output,$('auOneMessage'))),createBtn('↻ Substituir por ficha atualizada',()=>{if(root.AtlasSheetHub?.edit)return root.AtlasSheetHub.edit(sheet.output);pendingInput=sheet.output;changeTab('reader');$('afRaw').value=sheet.output},true),createBtn('🖨 PDF / Imprimir',()=>printSheet(sheet.output),true));
 }
 async function copyText(content,feedback){try{await navigator.clipboard.writeText(content);if(feedback)feedback.textContent='✓ Ficha completa copiada.'}catch(e){if(feedback)feedback.textContent='Não foi possível copiar automaticamente. Selecione o texto na ficha acima.'}}
 function printSheet(raw){const paper=$('afPrint');if(!paper)return alert('Impressão indisponível.');paper.textContent=raw;window.print()}
