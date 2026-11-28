@@ -1,20 +1,18 @@
-# Dragon RPG · ATLAS 1.0.1
+# Dragon RPG ATLAS 1.0.1
 
-App de RPG de texto para celular. Publicação automática pelo GitHub Actions na branch `main`.
+Aplicativo de RPG de Dragon Ball, com Cenas, Fichas, Social, Eventos, Arena e ADM.
 
-**Site esperado:** https://meliinor.github.io/meli/
+## Link do aplicativo
 
-## Atualização
+https://meliinor.github.io/meli/
 
-Sempre que arquivos do aplicativo são enviados para `main`, o workflow `Publicar ATLAS no GitHub Pages` tenta republicar automaticamente o site. Atualize a aba do navegador para carregar a versão mais recente.
+## Publicação automática
+
+Este repositório publica os arquivos pela opção nativa do GitHub Pages: **Deploy from a branch**, branch **main**, pasta **/(root)**. Depois que o dono habilitar essa fonte de publicação uma única vez em [Settings → Pages](https://github.com/meliinor/meli/settings/pages), novos commits na branch main entram no site automaticamente. Não é necessário publicar ZIP nem executar scripts no Android.
 
 ## Dados e Gemini
 
-- Personagens, fichas, cenas e históricos são salvos localmente no navegador e **não** são sincronizados entre aparelhos.
-- Dados do antigo `localhost` não migraram automaticamente: importe no site público um backup JSON exportado pelo aplicativo antigo.
-- Não comite chaves de IA. Em GitHub Pages, a chave fornecida na tela de configurações do app fica somente no navegador local, e as requisições são enviadas diretamente ao Google Gemini. Isso exige uma chave pessoal e conexão com a API; evite usar uma chave sem restrições de quota.
-- `server.py` intencionalmente não é publicado: o servidor Python é utilizado apenas pelo modo localhost.
-
-## Segurança
-
-O site público expõe o código-fonte da aplicação, **não** as fichas e cenas guardadas no seu `localStorage`. Não cole dados privados no repositório.
+- Personagens e histórias ficam no armazenamento local do navegador, não no repositório.
+- O histórico do endereço antigo (localhost) precisa ser exportado por backup JSON e importado no endereço novo.
+- No site público, o Gemini utiliza uma chave fornecida pelo dono em Configurações; ela fica apenas no navegador e é enviada diretamente à API do Google. **Não publique chaves de API neste repositório.**
+- O `server.py` não é publicado; continua servindo apenas ao uso local no Termux.
