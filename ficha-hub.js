@@ -160,6 +160,8 @@ pick.addEventListener('change',()=>{msg.textContent='';});
 root.addEventListener('atlas-fichas-updated',()=>options());
 options();
 raw.value=getChosen()?.text||F.template;reflect();
-root.AtlasSheetHub={load,apply,refresh:options,preview:reflect,panel};
+function focus(){panel.scrollIntoView({behavior:'smooth',block:'start'});raw.focus()}
+function edit(text){if(text!==undefined){raw.value=String(text);reflect()}focus()}
+root.AtlasSheetHub={load,apply,refresh:options,preview:reflect,focus,edit,panel};
 })(window);
 })();
