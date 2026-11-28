@@ -13,7 +13,7 @@ const main=document.querySelector('main');const page=document.createElement('sec
 main.appendChild(page);
 page.innerHTML=`<div class="au-top"><small>ATLAS · FICHAS</small><h2>Central de Fichas</h2><p>Seu personagem, outros jogadores, importações e evolução. Tudo em um lugar só, com o molde oficial.</p></div>
 <nav class="au-tabs" aria-label="Ferramentas da Central de Fichas">
-<button data-tab="mine" type="button">♛ Minha ficha</button><button data-tab="players" type="button">👥 Fichas dos players</button><button data-tab="reader" type="button">✂ Importar / atualizar</button><button data-tab="level" type="button">↗ Level & PDL</button><button data-tab="arsenal" type="button">⚔ Arsenal</button><button data-tab="race" type="button">⚡ Raça</button><button data-tab="new" type="button">＋ Personagem</button>
+<button data-tab="mine" type="button">♛ Minha ficha</button><button data-tab="players" type="button">👥 Fichas dos players</button><button data-tab="reader" type="button">✂ Leitor avançado</button><button data-tab="level" type="button">↗ Level & PDL</button><button data-tab="arsenal" type="button">⚔ Arsenal</button><button data-tab="race" type="button">⚡ Raça</button><button data-tab="new" type="button">＋ Personagem</button>
 </nav><div class="au-pane" id="auMine"><div class="au-card" id="auMineQuick"></div><section id="auOwnCard" class="au-card"></section></div>
 <div class="au-pane" id="auPlayers"><div id="auPlayersContents"></div></div>
 <div class="au-pane" id="auReader"><div class="au-card"><h3>Atualizar fichas sem perder o histórico</h3><p>Cole uma ou várias fichas. O leitor identifica o personagem e atualiza o cadastro, preservando até seis versões anteriores. Nenhum poder é cadastrado na ADM automaticamente.</p></div><div class="au-embed" id="auReaderSlot"></div></div>
@@ -21,7 +21,9 @@ page.innerHTML=`<div class="au-top"><small>ATLAS · FICHAS</small><h2>Central de
 <div class="au-pane" id="auArsenal"></div><div class="au-pane" id="auRace"></div><div class="au-pane" id="auNew"></div>`;
 const panes={mine:$('auMine'),players:$('auPlayers'),reader:$('auReader'),level:$('auLevel'),arsenal:$('auArsenal'),race:$('auRace'),new:$('auNew')};
 // Move the original, functional controls rather than duplicating their state or formulae.
-$('auOwnCard').appendChild($('chr'));
+const legacyEditor=document.createElement('details');legacyEditor.id='auLegacyEditor';
+legacyEditor.innerHTML='<summary style="cursor:pointer;font-weight:850;padding:8px 0">⚙ Ajustes avançados e personalidade (editor antigo)</summary><p class="au-note">Para substituir ou editar a ficha inteira, use o editor principal acima. Este painel mantém opções específicas e registros antigos sem perder recursos.</p>';
+legacyEditor.appendChild($('chr'));$('auOwnCard').appendChild(legacyEditor);
 const calculator=$('p4')?.querySelector('section.card');if(calculator)$('auLevelCard').appendChild(calculator);
 const reader=$('pFichas');reader.classList.remove('pg');$('auReaderSlot').appendChild(reader);
 for(const [id,host] of [['p13',panes.arsenal],['p15',panes.race],['p7',panes.new]]){const node=$(id);if(node){node.classList.remove('pg','on');node.classList.add('au-embedded');host.appendChild(node)}}
