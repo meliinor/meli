@@ -114,7 +114,7 @@ function formatCharacter(c,opt){opt=opt||{};let x=c.fx||{},old=String(c.ficha||'
 root.AtlasFichas={version:'45',template:OFICIAL,split,parse,apply,formatCharacter,sectionName};
 if(typeof document==='undefined')return;
 // Interface separada: não toca nos dados do RPG ou da ADM sem uma ação explícita do usuário.
-let entries=[],selected=0,editing=false;const LIBKEY='atlasFichas42';try{const saved=JSON.parse(localStorage.getItem(LIBKEY)||'[]');if(Array.isArray(saved))entries=saved.filter(x=>x&&typeof x.original==='string').slice(0,120).map(x=>({original:x.original,output:x.output||x.original,parsed:parse(x.output||x.original),edits:x.edits||{},versions:Array.isArray(x.versions)?x.versions:[],updatedAt:x.updatedAt||0}))}catch(e){}function persist(){try{let data=entries.map(x=>({original:x.original,output:x.output,edits:x.edits,versions:x.versions||[],updatedAt:x.updatedAt||0}));let raw=JSON.stringify(data);if(raw.length>3500000)throw new Error('Arquivo de fichas ultrapassa 3,5 MB. Baixe o backup e reduza o histórico.');localStorage.setItem(LIBKEY,raw)}catch(e){console.error('Não foi possível salvar biblioteca de fichas',e);setTimeout(()=>{let m=document.getElementById('afMessage');if(m)m.textContent='⚠ Não foi possível salvar as fichas. Faça backup antes de sair; verifique o armazenamento do navegador.'},0)}}
+let entries=[],selected=0,editing=false;const LIBKEY='atlasFichas42';try{const saved=JSON.parse(localStorage.getItem(LIBKEY)||'[]');if(Array.isArray(saved))entries=saved.filter(x=>x&&typeof x.original==='string').slice(0,120).map(x=>({original:x.original,output:x.output||x.original,parsed:parse(x.output||x.original),edits:x.edits||{},versions:Array.isArray(x.versions)?x.versions:[],updatedAt:x.updatedAt||0}))}catch(e){}function persist(next=entries){try{let data=next.map(x=>({original:x.original,output:x.output,edits:x.edits,versions:x.versions||[],updatedAt:x.updatedAt||0}));let raw=JSON.stringify(data);if(raw.length>3500000)throw new Error('Arquivo de fichas ultrapassa 3,5 MB. Baixe o backup e reduza o histórico.');localStorage.setItem(LIBKEY,raw);return true}catch(e){console.error('Não foi possível salvar biblioteca de fichas',e);setTimeout(()=>{let m=document.getElementById('afMessage');if(m)m.textContent='⚠ Não foi possível salvar as fichas. Faça backup antes de sair; verifique o armazenamento do navegador.'},0);return false}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function current(){return entries[selected]||null}
 function msg(s){let p=document.getElementById('afMessage');if(p)p.textContent=s}
@@ -126,18 +126,14 @@ function show(){const list=entries.map((x,i)=>`<button type="button" data-af-sel
 panel.innerHTML=`<div class="af-card"><h2>✂ Leitor Universal de Fichas</h2><p>Molde oficial Dragon RPG preservado. Separe diversas fichas do WhatsApp, identifique todas as seções e atualize somente o campo que desejar. Funciona sem Gemini.</p><label>Cole as fichas completas (uma ou várias)</label><textarea id="afRaw" placeholder="Cole aqui o texto completo das fichas…"></textarea><div class="af-row"><button id="afParse">✂ Separar e reconhecer</button><button id="afBlank" class="af-light">＋ Molde vazio oficial</button><button id="afBackup" class="af-light">↓ Backup das fichas</button><button id="afClear" class="af-light">Limpar lista de trabalho</button></div><p id="afMessage" aria-live="polite"></p><details><summary>Ver molde oficial sem alterações</summary><div class="af-row"><button class="af-light" id="afCopyBlank">Copiar molde</button></div><pre class="af-code">${esc(OFICIAL)}</pre></details></div>
 ${entries.length?`<div class="af-card"><h2>${entries.length} ficha(s) separada(s)</h2><div class="af-list">${list}</div></div>`:''}
 ${r?`<div class="af-card"><h2>${esc(p.character||'Sem personagem')}</h2><p class="af-label">${esc(p.template==='dragon-rpg-v1'?'Molde padrão reconhecido':p.template==='outro-modelo'?'Outro modelo detectado':'Mensagem ou trecho avulso')} · Identificação: ${esc(p.identifier)} · ${esc(p.player||'Player não informado')}</p>${p.warnings.length?`<p class="af-error">${esc(p.warnings.join(' · '))}</p>`:''}<p><strong>Habilidade personalizada:</strong> ${esc(p.ability.name||'Sem nome explícito')}</p><p>${esc(p.ability.description.slice(0,300)||'Nenhuma descrição informada.')}${p.ability.description.length>300?'…':''}</p><details><summary>Informações extraídas da ficha</summary><pre class="af-code">${esc(JSON.stringify({personagem:p.character,player:p.player,remetente:p.senderName||'',contatoFinal:p.sender4,identificacao:p.identifier,campos:p.fields,status:p.stats,secaoItensGuardados:p.sections.stored||[],bonus:p.sections.bonus||[],itensUtilizados:p.sections.equipped||[],tecnicas:p.sections.techniques||[],transformacoes:p.sections.transforms||[],habilidade:p.ability},null,2))}</pre></details>${r.versions?.length?`<div class="af-row"><button class="af-light" id="afRestorePrev" type="button">↩ Restaurar versão anterior (${r.versions.length})</button></div>`:''}<div class="af-row"><button id="afEdit">✏ Editar sem perder molde</button><button class="af-light" id="afCopy">📋 Copiar ficha</button><button class="af-light" id="afTxt">↓ Salvar TXT</button><button class="af-light" id="afPrintBtn">🖨 PDF / imprimir</button><button class="af-light" id="afAdm">Enviar à ADM</button></div><details ${editing?'open':''}><summary>Alterar somente os campos selecionados</summary><div class="af-two">${Object.entries({character:'Nome do PP',player:'Nome do Player',level:'Level',xp:'XP atual',rank:'Rank',hp:'HP',ki:'Ki',speed:'Velocidade',physicalDamage:'Dano físico',kiDamage:'Dano de Ki',physicalDefense:'Defesa física',kiDefense:'Defesa de Ki',race:'Raça',title:'Título'}).map(([k,label])=>`<label>${label}<input data-af-field="${k}" placeholder="Sem alteração" value="${esc(r.edits[k]??'')}"></label>`).join('')}</div><label>Nome da habilidade (deixe vazio para manter)</label><input data-af-field="abilityName" value="${esc(r.edits.abilityName??'')}"><label>Descrição da habilidade (deixe vazia para manter)</label><textarea data-af-field="abilityDescription" rows="4" placeholder="Não alterar descrição">${esc(r.edits.abilityDescription??'')}</textarea><div class="af-row"><button id="afApply">✓ Aplicar no molde</button><button class="af-light" id="afReset">Restaurar texto original</button></div></details><label>Ficha final (decorada e pronta para o WhatsApp)</label><textarea id="afOut" rows="14" readonly>${esc(r.output)}</textarea><p class="af-small">O texto original só muda quando você confirma uma edição. O formato e as linhas das outras seções continuam iguais.</p></div>`:''}`;
- bind('#afParse','click',()=>{let raw=panel.querySelector('#afRaw').value;if(!raw.trim())return msg('Cole pelo menos uma ficha.');if(raw.length>2000000)return msg('Lote grande demais. Separe em grupos menores.');let parts=split(raw);if(!parts.length)return msg('Não identifiquei uma ficha. Confira o cabeçalho ou os campos.');let added=0,updated=0,identical=0;const previous=entries.slice();
- function normKey(v){return normalize(v||'').replace(/\s+/g,'')}
- for(const x of parts.slice(0,120)){
-  const parsed=parse(x), nick=normKey(parsed.character), contact=parsed.sender4||'';
-  let at=nick?entries.findIndex(e=>{let old=e.parsed||parse(e.output||e.original);return normKey(old.character)===nick && !(contact&&old.sender4&&contact!==old.sender4)}):-1;
-  if(at>=0){const e=entries[at];if(e.output.trim()===x.trim()||e.original.trim()===x.trim()){identical++;continue}
-   e.versions=e.versions||[];e.versions.unshift({output:e.output,original:e.original,at:e.updatedAt||Date.now()});e.versions=e.versions.slice(0,6);
-   Object.assign(e,{original:x,output:x,parsed,edits:{},updatedAt:Date.now()});updated++;selected=at;
-  }else{entries.push({original:x,output:x,parsed,edits:{},versions:[],updatedAt:Date.now()});selected=entries.length-1;added++}
- }
- if(entries.length>120){entries=entries.slice(-120);selected=Math.min(selected,entries.length-1)}
- editing=false;persist();show();msg(added+' nova(s), '+updated+' atualizada(s), '+identical+' repetida(s). As versões anteriores das atualizadas ficaram guardadas.');window.dispatchEvent(new Event('atlas-fichas-updated'));});
+ bind('#afParse','click',()=>{
+  try{
+   const raw=panel.querySelector('#afRaw').value;
+   const result=importText(raw);
+   show();
+   msg(result.added+' nova(s), '+result.updated+' atualizada(s), '+result.identical+' repetida(s).'+(result.rejected.length?' Atenção: '+result.rejected.join(' · '):'')+' Para atualizar também o personagem do RPG, use a Central de Fichas → Colar ficha completa.');
+  }catch(e){msg('⚠ '+(e?.message||e))}
+ });
  bind('#afBlank','click',()=>{entries=[{original:OFICIAL,output:OFICIAL,parsed:parse(OFICIAL),edits:{}}];selected=0;editing=false;persist();show();msg('Molde vazio oficial aberto, sem alterações.');});
  bind('#afClear','click',()=>{if(!entries.length)return;let b=panel.querySelector('#afClear');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Toque de novo para limpar';return}entries=[];selected=0;persist();show();msg('Lista de trabalho limpa. Seus personagens e a ADM não foram alterados.')});
  bind('#afBackup','click',()=>{if(!entries.length)return msg('Separe alguma ficha antes de exportar.');download(JSON.stringify({v:42,created:new Date().toISOString(),sheets:entries.map(x=>({original:x.original,output:x.output}))},null,2),'atlas_fichas_backup.json','application/json')});
@@ -154,6 +150,47 @@ ${r?`<div class="af-card"><h2>${esc(p.character||'Sem personagem')}</h2><p class
 }
 async function copy(text){try{await navigator.clipboard.writeText(text);msg('Texto copiado, pronto para WhatsApp.')}catch(e){msg('Não foi possível copiar automaticamente; selecione o texto da ficha final.')}}
 const nav=document.getElementById('atlasNav');if(nav&&!nav.querySelector('[data-area="fichas"]')){let b=document.createElement('button');b.type='button';b.dataset.area='fichas';b.innerHTML='<span class="nav-icon">📋</span><span>Fichas</span>';nav.insertBefore(b,nav.querySelector('[data-area="adm"]'));b.onclick=()=>root.appShow('fichas')}
-root.AtlasFichas.getEntries=()=>entries;root.AtlasFichas.renderReader=()=>{panel.dataset.initialized='1';show()};root.AtlasFichas.selectCharacter=(name)=>{let at=entries.findIndex(x=>normalize(x.parsed.character)===normalize(name));if(at<0)return false;selected=at;panel.dataset.initialized='1';show();return true};
+
+/* ATLAS 1.0.5: importação completa em lote, sem exigir edição campo a campo.
+ * Prepara o novo acervo e grava de forma transacional: se a gravação falhar,
+ * não substitui os objetos em memória nem afirma que a ficha foi salva. */
+function importText(raw){
+ raw=String(raw||'').trim();
+ if(!raw)throw new Error('Cole uma ficha completa no molde oficial.');
+ if(raw.length>2000000)throw new Error('Lote muito grande. Cole até 2 MB por importação.');
+ const parts=split(raw);
+ if(!parts.length)throw new Error('Não reconheci fichas completas. Cole o molde oficial com Nome do PP.');
+ if(parts.length>120)throw new Error('Há mais de 120 fichas. Divida o lote para não descartar nenhuma.');
+ const candidate=entries.map(e=>({...e,versions:[...(e.versions||[])]}));
+ const processed=[],rejected=[];
+ let added=0,updated=0,identical=0,lastSelected=selected;
+ function keyOf(v){return normalize(v||'').replace(/\s+/g,'')}
+ for(const x of parts){
+  const parsed=parse(x),name=keyOf(parsed.character);
+  if(!name){rejected.push('Ficha sem Nome do PP identificável');continue}
+  if(parsed.template!=='dragon-rpg-v1'){rejected.push(parsed.character+': não está no molde oficial Dragon RPG');continue}
+  const contact=parsed.sender4||'';
+  const at=candidate.findIndex(e=>{const old=e.parsed||parse(e.output||e.original);return keyOf(old.character)===name&&!(contact&&old.sender4&&contact!==old.sender4)});
+  if(at>=0){
+   const old=candidate[at];
+   if((old.output||'').trim()===x||(old.original||'').trim()===x){identical++;lastSelected=at}
+   else{
+    old.versions.unshift({original:old.original,output:old.output,at:old.updatedAt||Date.now()});
+    old.versions=old.versions.slice(0,6);
+    Object.assign(old,{original:x,output:x,parsed,edits:{},updatedAt:Date.now()});
+    updated++;lastSelected=at;
+   }
+  }else{candidate.push({original:x,output:x,parsed,edits:{},versions:[],updatedAt:Date.now()});lastSelected=candidate.length-1;added++}
+  processed.push({raw:x,parsed});
+ }
+ if(!processed.length)throw new Error('Nenhuma ficha oficial válida. '+rejected.join(' · '));
+ if(candidate.length>120)throw new Error('A biblioteca atingiu 120 fichas. Faça um backup e organize a lista antes de importar mais.');
+ if(!persist(candidate))throw new Error('Não foi possível salvar as fichas. Confira o armazenamento e faça backup.');
+ entries=candidate;selected=lastSelected;editing=false;
+ root.dispatchEvent(new Event('atlas-fichas-updated'));
+ return {added,updated,identical,rejected,sheets:processed,selected};
+}
+
+root.AtlasFichas.importText=importText;root.AtlasFichas.getEntries=()=>entries;root.AtlasFichas.renderReader=()=>{panel.dataset.initialized='1';show()};root.AtlasFichas.selectCharacter=(name)=>{let at=entries.findIndex(x=>normalize(x.parsed.character)===normalize(name));if(at<0)return false;selected=at;panel.dataset.initialized='1';show();return true};
 const previous=root.appShow;root.appShow=function(area,page){if(area==='fichas'){previous('hero','p2');document.querySelectorAll('.pg').forEach(p=>p.classList.remove('atlas-visible'));panel.classList.add('atlas-visible');document.body.classList.remove('atlas-adm-mode');document.getElementById('atlasHeroTitle').textContent='Leitor Universal de Fichas';document.getElementById('atlasHeroDesc').textContent='Molde oficial de WhatsApp preservado, do começo ao fim.';let sub=document.getElementById('atlasSubnav');if(sub){sub.hidden=true;sub.innerHTML=''}nav?.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.area==='fichas'));try{sessionStorage.setItem('atlasPage','fichas:pFichas')}catch(e){}if(!panel.dataset.initialized){panel.dataset.initialized='1';show()}window.scrollTo(0,0);return}panel.classList.remove('atlas-visible');return previous(area,page)};
 })(typeof window==='undefined'?globalThis:window);
