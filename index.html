@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#102b27">
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-  <title>Dragon RPG ATLAS · 1.0.4</title>
+  <title>Dragon RPG ATLAS · 1.0.5</title>
   <style>body{margin:0;background:#f5f6f1;color:#1b2926;font-family:system-ui,-apple-system,Arial,sans-serif}#atlasLoading{min-height:90vh;display:grid;place-content:center;text-align:center;gap:12px;padding:20px}#atlasLoading strong{font-size:24px}#atlasLoading small{color:#667}#atlasLoading a{color:#bd4c30}</style>
 </head>
 <body>
@@ -75,7 +75,14 @@
         status.src='status-auto.js?t='+tick;
         const loadRepair=function(){
           const repair=document.createElement('script');repair.src='reparos.js?t='+tick;
-          repair.onerror=function(){console.warn('Central de Correção indisponível.');};
+          const loadSheets=function(){
+            const hub=document.createElement('script');
+            hub.src='ficha-hub.js?t='+tick;
+            hub.onerror=function(){console.warn('Editor integral de fichas indisponível.');};
+            document.body.appendChild(hub);
+          };
+          repair.onload=loadSheets;
+          repair.onerror=function(){console.warn('Central de Correção indisponível.');loadSheets();};
           document.body.appendChild(repair);
         };
         status.onload=loadRepair;
