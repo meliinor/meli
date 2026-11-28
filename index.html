@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#102b27">
-  <title>Dragon RPG ATLAS · 1.0.2</title>
+  <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+  <title>Dragon RPG ATLAS · 1.0.3</title>
   <style>body{margin:0;background:#f5f6f1;color:#1b2926;font-family:system-ui,-apple-system,Arial,sans-serif}#atlasLoading{min-height:90vh;display:grid;place-content:center;text-align:center;gap:12px;padding:20px}#atlasLoading strong{font-size:24px}#atlasLoading small{color:#667}#atlasLoading a{color:#bd4c30}</style>
 </head>
 <body>
@@ -69,7 +70,14 @@
     core.onload=function(){
       const gemini=document.createElement('script');
       gemini.src='gemini-conexao.js?t='+tick;
-      gemini.onerror=function(){console.warn('Assistente de conexão Gemini indisponível; configuração antiga continua acessível.');};
+      const ready=function(){
+        const status=document.createElement('script');
+        status.src='status-auto.js?t='+tick;
+        status.onerror=function(){console.warn('Sincronização automática de status indisponível.');};
+        document.body.appendChild(status);
+      };
+      gemini.onload=ready;
+      gemini.onerror=function(){console.warn('Assistente de conexão Gemini indisponível; configuração antiga continua acessível.');ready();};
       document.body.appendChild(gemini);
     };
     core.onerror=function(){fail('core.js')};document.body.appendChild(core);
