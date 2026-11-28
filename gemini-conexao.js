@@ -103,5 +103,26 @@ document.addEventListener('click',e=>{
  }
 },true);
 ['gemSave','gemForget','gemTest'].forEach(id=>$(id)?.addEventListener('click',()=>setTimeout(()=>{if(!currentKey())localStorage.removeItem(C);refresh()},150)));
+// Atalho contextual no painel alternativo: evita confundir o modo manual com a conexão oficial.
+const manualPanel=$('atlasManualPanel');
+if(manualPanel&&!manualPanel.querySelector('#agManualShortcut')){
+ const shortcut=document.createElement('div');
+ shortcut.id='agManualShortcut';
+ shortcut.style.cssText='margin:12px 0 17px;padding:14px;border-radius:13px;background:#eaf5ee;border:1px solid #a5cdb5;color:#1b5039';
+ shortcut.innerHTML='<strong style="display:block;margin:0 0 6px">🤖 Prefere gerar automaticamente pelo Gemini?</strong><p style="margin:0 0 10px;font-size:.83rem;line-height:1.45">Esta tela é a alternativa manual pelo ChatGPT. Você pode voltar à geração automática depois de conectar a IA.</p><button type="button" id="agManualConnect" style="border:0;border-radius:10px;background:#176b50;color:#fff;font-weight:800;padding:12px;width:100%;min-height:44px">🔗 Conectar ou testar Gemini</button>';
+ const heading=manualPanel.querySelector('h3');
+ if(heading)heading.insertAdjacentElement('afterend',shortcut);
+ else manualPanel.prepend(shortcut);
+ const paragraph=shortcut.querySelector('p'),connectButton=shortcut.querySelector('button');
+ function updateManualNotice(){
+  const connected=!!currentKey();
+  paragraph.textContent=connected?'Já existe uma chave salva neste navegador. Se a geração falhou, teste a conexão ou continue pelo ChatGPT abaixo.':'Esta é a alternativa manual pelo ChatGPT. Para gerar cenas automaticamente, conecte sua chave Gemini uma única vez.';
+  connectButton.textContent=connected?'⚙️ Testar ou gerenciar Gemini':'🔗 Conectar Gemini para gerar cenas';
+ }
+ updateManualNotice();
+ connectButton.addEventListener('click',()=>{updateManualNotice();$('atlasManualClose')?.click();open()});
+ const observeManual=new MutationObserver(()=>{if(!manualPanel.hidden&&manualPanel.style.display!=='none')updateManualNotice()});
+ observeManual.observe(manualPanel,{attributes:true,attributeFilter:['hidden','style']});
+}
 window.AtlasGeminiConnect={open,refresh};
 })();
