@@ -929,7 +929,7 @@ document.getElementById('gemForget').onclick=function(){
 function readError(data,status){
  var detail=data&&data.error&&data.error.message?data.error.message:'Erro HTTP '+status;
  if(status===400)detail='Requisição inválida: '+detail;
- if(status===401||status===403)detail='Chave API inválida, sem permissão ou restrita: '+detail;
+ if(status===401||status===403)detail='A chave Gemini foi recusada. Verifique se ela está ativa no Google AI Studio e se tem permissão para usar a API. Detalhe: '+detail;
  if(status===404)detail='Modelo não encontrado ou indisponível: '+detail;
  if(status===429)detail='Limite gratuito/quota atingido: '+detail;
  if(status===502)detail='Ponte local sem conexão com o Google: '+detail;
@@ -966,11 +966,11 @@ function geminiWait(ms){return new Promise(function(resolve){setTimeout(resolve,
 async function callGemini(prompt,onText,timeoutMs,maxTokens){
   var k=(localStorage.getItem(KEY)||'').trim();
   var selected=localStorage.getItem(MODEL)||sel.value||'gemini-3.6-flash';
-  if(!k)throw new Error('Configure sua chave Gemini em Mais → Backup / IA.');
+  if(!k)throw new Error('Conecte o Gemini na página Início → Conectar Gemini. Sem uma chave válida, a geração automática não funciona.');
   var total=timeoutMs||210000;
   var requested=Number(maxTokens||localStorage.getItem(OUTPUT)||8192)||8192;
   var tokens=Math.min(65536,Math.max(768,requested));
-  var modelQueue=[selected,'gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.1-flash-lite','gemini-3.8-flash'].filter(function(m,i,a){return a.indexOf(m)===i;});
+  var modelQueue=[selected,'gemini-3.6-flash','gemini-3.8-flash','gemini-3.5-flash-lite','gemini-2.5-flash'].filter(function(m,i,a){return a.indexOf(m)===i;});
   var controller=new AbortController();
   var timer=setTimeout(function(){controller.abort();},total);
   var deadline=Date.now()+total;
@@ -998,7 +998,7 @@ async function callGemini(prompt,onText,timeoutMs,maxTokens){
           headers:geminiHeaders,
           body:JSON.stringify({
             contents:[{role:'user',parts:[{text:String(prompt)}]}],
-            generationConfig:{maxOutputTokens:tokens,thinkingConfig:{thinkingLevel:thinkingForModel(model)}}
+            generationConfig:{maxOutputTokens:tokens,thinkingConfig:/^gemini-2\.5-/.test(model)?{thinkingBudget:0}:{thinkingLevel:thinkingForModel(model)}}
           }),
           signal:controller.signal
         });
@@ -1584,7 +1584,7 @@ render();
 var go=document.getElementById('go'),chat=document.getElementById('chat');if(!go||!chat)return;
 var alt=document.createElement('button');alt.type='button';alt.className='sec';alt.id='atlasManualTrigger';alt.style.cssText='display:block;width:100%;margin:9px 0 8px;border:1px solid #b2c7a7';alt.textContent='↗ Alternativa: copiar pedido para ChatGPT';go.insertAdjacentElement('afterend',alt);
 var box=document.createElement('section');box.id='atlasManualPanel';box.hidden=true;box.style.cssText='display:none;margin:10px 0 14px;padding:15px;background:var(--card,#fff);border:1px solid var(--bd,#d1d7d1);border-radius:16px';
-box.innerHTML='<h3 style="margin:0 0 8px">↗ Gerar sem o Gemini</h3><p class="hint">Quando o Google estiver sobrecarregado: copie o pedido completo, cole no ChatGPT e depois importe aqui a cena pronta. <b>Revise os efeitos e buffs descritos no texto antes de enviar; os dados da ficha não são alterados automaticamente.</b></p><button id="atlasManualCopy" class="big" type="button">1. Copiar pedido completo</button><p class="hint" style="margin:7px 0"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Abrir ChatGPT</a> após copiar</p><details><summary>Ver pedido enviado à IA</summary><textarea id="atlasManualPrompt" readonly rows="5" style="width:100%;font-size:.78rem"></textarea></details><label for="atlasManualReply">2. Cole aqui a cena que o ChatGPT escreveu</label><textarea id="atlasManualReply" rows="7" placeholder="Cole aqui a cena pronta, sem adicionar buffs, itens ou atributos novos…" style="width:100%;min-height:140px"></textarea><button class="big" id="atlasManualApply" type="button" style="margin-top:9px">3. Usar esta cena no RPG</button><button class="sec" id="atlasManualClose" type="button" style="width:100%;margin-top:6px">Fechar</button><p id="atlasManualMsg" class="hint" aria-live="polite"></p>';
+box.innerHTML='<h3 style="margin:0 0 8px">↗ Gerar sem o Gemini</h3><p class="hint">Quando o Google estiver sobrecarregado: copie o pedido completo, cole no ChatGPT e depois importe aqui a cena pronta. <b>Ao copiar sua cena, o ATLAS sincroniza na ficha os gastos explícitos e os poderes já cadastrados que você ativou no rascunho. Efeitos incertos não são inventados.</b></p><button id="atlasManualCopy" class="big" type="button">1. Copiar pedido completo</button><p class="hint" style="margin:7px 0"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Abrir ChatGPT</a> após copiar</p><details><summary>Ver pedido enviado à IA</summary><textarea id="atlasManualPrompt" readonly rows="5" style="width:100%;font-size:.78rem"></textarea></details><label for="atlasManualReply">2. Cole aqui a cena que o ChatGPT escreveu</label><textarea id="atlasManualReply" rows="7" placeholder="Cole aqui a cena pronta, sem adicionar buffs, itens ou atributos novos…" style="width:100%;min-height:140px"></textarea><button class="big" id="atlasManualApply" type="button" style="margin-top:9px">3. Usar esta cena no RPG</button><button class="sec" id="atlasManualClose" type="button" style="width:100%;margin-top:6px">Fechar</button><p id="atlasManualMsg" class="hint" aria-live="polite"></p>';
 alt.insertAdjacentElement('afterend',box);
 var promptArea=box.querySelector('#atlasManualPrompt'),reply=box.querySelector('#atlasManualReply'),info=box.querySelector('#atlasManualMsg');
 var pendingPrompt='',pendingAccept=null,manualNext=false;
