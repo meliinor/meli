@@ -79,6 +79,9 @@
             const hub=document.createElement('script');
             hub.src='ficha-hub.js?t='+tick;
             hub.onerror=function(){console.warn('Editor integral de fichas indisponível.');};
+            const loadMissions=function(){const missions=document.createElement('script');missions.src='missoes.js?t='+tick;missions.onerror=function(){console.warn('Central de Missões indisponível.');};document.body.appendChild(missions);};
+            hub.onload=loadMissions;
+            hub.onerror=function(){console.warn('Editor integral de fichas indisponível.');loadMissions();};
             document.body.appendChild(hub);
           };
           repair.onload=loadSheets;
