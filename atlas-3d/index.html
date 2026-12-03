@@ -124,7 +124,7 @@ body:has(.r-focused) .g-toast{display:none}
 .g-bag-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-bottom:6px}
 .g-bag-tab,.g-bag-small{min-height:34px;padding:4px 7px;border:1px solid #4f7379;border-radius:6px;background:#16303d;color:#e0f8f2;font-size:11px;touch-action:manipulation;cursor:pointer}
 .g-bag-tab[aria-pressed=true]{border-color:#83edcc;background:#224c48;color:#e7fff0}
-.g-bag-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:stretch;gap:5px;margin:4px 0}
+.g-bag-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:stretch;gap:5px;margin:4px 0}
 .g-bag-row .g-bag-power{height:auto;min-height:42px;width:100%;flex-direction:row;justify-content:flex-start;padding:4px 19px 4px 7px;touch-action:pan-y}
 .g-bag-power small{text-align:left;white-space:normal;display:block;font-size:11px;overflow-wrap:anywhere}
 .g-bag-power .g-power-icon{font-size:17px;flex:none;min-width:23px}
@@ -137,7 +137,20 @@ body:has(.r-focused) .g-toast{display:none}
  .g-bag-toggle{min-height:25px!important}
 }
 
-</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.5.4</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
+
+.g-hud .g-hotbar .g-power:not(.g-slot-empty),.g-hud .g-drag-grip{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.g-hud .g-bag-power{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.g-drag-grip{display:grid;place-items:center;width:32px;min-height:42px;font:700 21px system-ui;color:#aee8da;background:#183543;border:1px solid #52767d;border-radius:6px}
+.g-dragging .g-power,.g-dragging .g-drag-grip{cursor:grabbing}
+.g-drag-origin{opacity:.48}
+.g-hotbar .g-drag-over,.g-bag.g-drag-over{outline:2px solid #9affdd;outline-offset:-2px;background-color:#23534c;box-shadow:0 0 14px #70ffe58f}
+.g-bag.g-bag-drop .g-bag-head strong:after{content:' · solte aqui';font-weight:400;color:#aaffdd;font-size:11px}
+.g-hud .g-power-ghost,.g-hud .g-power-ghost *{pointer-events:none!important}
+.g-power-ghost{position:fixed;z-index:205;display:grid;place-items:center;transform:translate(-50%,-50%) rotate(var(--drag-tilt,0deg));width:54px;height:54px;border:2px solid var(--drag-color,#99ffdc);border-radius:13px;color:var(--drag-color,#99ffdc);background:#102735;box-shadow:0 5px 23px #000b,0 0 15px var(--drag-color,#99ffdc);font-size:28px;font-weight:800;will-change:transform,left,top}
+.g-ghost-settle{opacity:0;transform:translate(-50%,-50%) scale(.65);transition:left .17s ease-out,top .17s ease-out,transform .17s ease-out,opacity .17s ease-out}
+.g-drag-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.g-ghost-settle{transition:none}}
+</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.5.5</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
 <section class="world"><div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="Hub tridimensional. Arraste para girar a câmera; use os botões para abrir as áreas."></canvas><div class="labels" id="labels"></div><div class="hero-tag" id="heroTag">MELINOR<small>AVATAR DE TESTE</small></div><div class="hud"><b>VERSUS STATION</b>SECTOR 01 · SADALA</div><div class="controls"><button id="orbit" aria-label="Giro automático" aria-pressed="false" title="Giro automático">⟳</button><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="reset" aria-label="Restaurar câmera" title="Restaurar câmera">⌂</button></div><div class="hint">↔ Arraste para girar · Toque em um portal</div></div>
 <aside class="panel" id="panel" tabindex="-1" hidden><div class="panel-head"><div class="section-icon" id="sectionIcon"></div><div><div class="eyebrow" id="sectionKicker"></div><h2 id="sectionName"></h2></div><button class="close" id="close" aria-label="Fechar">×</button></div><p id="sectionBody"></p><div id="sectionItems"></div><button class="action" id="sectionAction"></button></aside></section><nav class="nav" id="nav" aria-label="Áreas do ATLAS"></nav><footer class="footer"><span>Ambiente experimental · dados fictícios · sem acesso à sua ficha ou API.</span><a href="../">Dragon Ball Versus original ↗</a></footer></main><script>(function atlasPreview(){
 'use strict';
@@ -263,7 +276,7 @@ function block(parent,tag,cls,t){let n=el(tag,cls,t);parent.append(n);return n}
 function redact(v){let t=String(v??'');try{let k=localStorage.getItem('rpgGeminiKey');if(k)t=t.split(k).join('[CHAVE OCULTA]')}catch{}return t.replace(/AIza[0-9A-Za-z_-]{20,}/g,'[CHAVE OCULTA]').slice(0,500)}
 function failAction(label,e){window.AtlasErrorReport?.error('Versus 3D',label,e);msg('Falha em '+(label||'controle')+': '+redact(e?.message||e))}
 async function copySafe(t){try{await navigator.clipboard.writeText(t);return true}catch{}let a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:0;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
-function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.5.4\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
+function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.5.5\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
 async function checkGeminiConnection(model){
  const api=(localStorage.getItem('rpgGeminiKey')||'').trim();
  if(!api)throw new Error('Salve sua chave localmente antes de verificar.');
@@ -569,6 +582,7 @@ function mountArsenal(hud,host,sceneHere){
  const header=block(arsenal,'div','g-arsenal-top');
  block(header,'span','','✦ BARRA RÁPIDA');
  const counter=block(header,'small','','');
+ const announce=block(arsenal,'span','g-drag-live');announce.setAttribute('aria-live','polite');
  const bagButton=button('▣ Mochila ▴',()=>setBag(bag.hidden),'g-arsenal-toggle g-bag-toggle');
  bagButton.setAttribute('aria-controls','versusPowerBag');
  header.append(bagButton);
@@ -587,6 +601,109 @@ function mountArsenal(hud,host,sceneHere){
  const tip=block(arsenal,'section','g-tip g-quick-info');tip.hidden=true;tip.setAttribute('aria-label','Detalhes do poder');
  const heroKey=String(hero.id);
  let group=bagTabs.get(heroKey)||'',slotChoice=null,pending=null;
+ let drag=null, suppressedDrop=null;
+ arsenal.addEventListener('pointerdown',()=>{suppressedDrop=null},true);
+ arsenal.addEventListener('click',e=>{
+  if(e.detail>0&&suppressedDrop&&performance.now()<suppressedDrop.until&&Math.hypot(e.clientX-suppressedDrop.x,e.clientY-suppressedDrop.y)<12){
+   e.preventDefault();e.stopImmediatePropagation();
+  }
+ },true);
+ const within=(e,r)=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+ const middle=r=>({x:r.left+r.width/2,y:r.top+r.height/2});
+ function dragTarget(e,d){
+  for(const tile of strip.children){
+   if(within(e,tile.getBoundingClientRect()))return {node:tile,slot:Number(tile.dataset.slot)};
+  }
+  if(d.from!=null&&!bag.hidden&&within(e,bag.getBoundingClientRect()))return {node:bag,slot:null};
+  return null;
+ }
+ function positionGhost(d,e){
+  const v=Math.max(-14,Math.min(14,(e.clientX-d.lastX)*1.25));
+  d.lastX=e.clientX;
+  d.ghost.style.left=e.clientX+'px';
+  d.ghost.style.top=(e.clientY-(d.type==='touch'?40:27))+'px';
+  d.ghost.style.setProperty('--drag-tilt',v+'deg');
+  const target=dragTarget(e,d);
+  if(d.target?.node!==target?.node){
+   d.target?.node.classList.remove('g-drag-over');
+   target?.node.classList.add('g-drag-over');
+  }
+  d.target=target;
+ }
+ function startDrag(d,e){
+  d.dragging=true;d.stopHold();tip.hidden=true;
+  d.origin.classList.add('g-drag-origin');arsenal.classList.add('g-dragging');
+  if(!bag.hidden&&d.from!=null)bag.classList.add('g-bag-drop');
+  const fx=powerFX(d.power);
+  d.ghost=block(hud,'div','g-power-ghost',fx?.icon||d.power.icon);
+  d.ghost.setAttribute('aria-hidden','true');
+  if(fx)d.ghost.style.setProperty('--drag-color',fx.color);
+  positionGhost(d,e);
+ }
+ function finishDrag(e,canceled=false){
+  const d=drag;
+  if(!d||e.pointerId!==d.id)return false;
+  drag=null;d.stopHold();
+  if(!d.dragging)return false;
+  e.preventDefault();
+  suppressedDrop={until:performance.now()+220,x:e.clientX,y:e.clientY};
+  const target=!canceled&&hud.isConnected?dragTarget(e,d):null;
+  const before=middle(d.origin.getBoundingClientRect());
+  let finish=target&&middle(target.node.getBoundingClientRect()),changed=false,label='';
+  if(target&&target.slot!==d.from){
+   const keys=getLoadout();
+   if(d.from==null&&!keys.includes(d.power.key)){
+    keys[target.slot]=d.power.key;label=d.power.name+' foi para o espaço '+(target.slot+1)+'.';
+   }else if(d.from!=null&&keys[d.from]===d.power.key){
+    if(target.slot==null){keys[d.from]=null;label=d.power.name+' voltou para a Mochila.';}
+    else{[keys[d.from],keys[target.slot]]=[keys[target.slot],keys[d.from]];label=d.power.name+' foi para o espaço '+(target.slot+1)+'.';}
+   }
+   if(label)changed=saveLoadout(keys);
+  }
+  d.target?.node.classList.remove('g-drag-over');
+  d.origin.classList.remove('g-drag-origin');
+  arsenal.classList.remove('g-dragging');bag.classList.remove('g-bag-drop');
+  if(changed){
+   pending=null;slotChoice=null;drawBar();if(!bag.hidden)drawBag();
+   if(!bag.hidden)hint.textContent=label;
+   else announce.textContent=label;
+  }
+  if(!changed)finish=before;
+  d.ghost.getBoundingClientRect();
+  d.ghost.classList.add('g-ghost-settle');
+  d.ghost.style.left=finish.x+'px';d.ghost.style.top=finish.y+'px';
+  setTimeout(()=>d.ghost.remove(),210);
+  return true;
+ }
+ function dragSource(node,p,from,{hold,origin=node}={}){
+  let timer=null,skipClick=false;
+  const stop=()=>{clearTimeout(timer);timer=null};
+  node.onpointerdown=e=>{
+   if(e.button!==0||e.isPrimary===false||drag)return;
+   skipClick=false;
+   drag={id:e.pointerId,type:e.pointerType,source:node,origin,power:p,from,x:e.clientX,y:e.clientY,lastX:e.clientX,stopHold:stop,dragging:false};
+   try{node.setPointerCapture(e.pointerId)}catch{}
+   if(hold)timer=setTimeout(()=>{
+    if(drag?.id!==e.pointerId||drag.source!==node||drag.dragging)return;
+    skipClick=true;drag=null;hold();
+   },420);
+  };
+  node.onpointermove=e=>{
+   const d=drag;if(!d||d.id!==e.pointerId||d.source!==node)return;
+   if(!d.dragging&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>=8){skipClick=true;startDrag(d,e);}
+   else if(d.dragging)positionGhost(d,e);
+  };
+  node.onpointerup=e=>{stop();if(drag?.source===node)finishDrag(e)};
+  node.onpointercancel=e=>{stop();skipClick=true;if(drag?.source===node)finishDrag(e,true)};
+  node.onlostpointercapture=e=>{stop();if(drag?.source===node)finishDrag(e,true)};
+  node.oncontextmenu=e=>{
+   e.preventDefault();stop();
+   if(drag?.dragging)return;
+   if(drag?.source===node)drag=null;
+   if(hold){skipClick=true;hold();}
+  };
+  return ()=>{if(!skipClick)return false;skipClick=false;return true};
+ }
  function setBag(open,slot=null){
   tip.hidden=true;bag.hidden=!open;slotChoice=open?slot:null;const redraw=!!pending;pending=null;
   bagButton.textContent=open?'▣ Mochila ▾':'▣ Mochila ▴';
@@ -644,13 +761,8 @@ function mountArsenal(hud,host,sceneHere){
   if(missing||p.mode==='concept'){
    b.classList.add(missing?'g-incomplete':'g-conceptual');block(b,'i','g-power-mark',missing?'!':'∞');
   }
-  let timer=null,long=false,x=0,y=0;
-  const stop=()=>{clearTimeout(timer);timer=null};
-  b.onpointerdown=e=>{long=false;x=e.clientX;y=e.clientY;timer=setTimeout(()=>{long=true;inform(p)},420)};
-  b.onpointermove=e=>{if(Math.abs(e.clientX-x)+Math.abs(e.clientY-y)>10)stop()};
-  b.onpointerup=b.onpointerleave=stop;b.onpointercancel=()=>{stop();long=true};
-  b.oncontextmenu=e=>{e.preventDefault();stop();long=true;inform(p)};
-  b.onclick=()=>{if(long){long=false;return}if(i!=null&&pending){addOrSwap(pending,i);return}activate(p)};
+  const dragged=dragSource(b,p,i,{hold:()=>inform(p)});
+  b.onclick=()=>{if(dragged())return;if(i!=null&&pending){addOrSwap(pending,i);return}activate(p)};
   return b;
  }
  function drawBar(){
@@ -659,12 +771,12 @@ function mountArsenal(hud,host,sceneHere){
   keys.forEach((k,i)=>{
    const p=list.find(p=>p.key===k);
    if(p){
-    let b=powerControl(p,i);
+    let b=powerControl(p,i);b.dataset.slot=String(i);
     if(pending){b.classList.add('g-slot-target');b.setAttribute('aria-label','Trocar espaço '+(i+1)+' ('+p.name+')');}
     strip.append(b);
    }else{
     const b=button('',()=>setBag(true,i),'g-power g-slot-empty');
-    b.setAttribute('aria-label','Escolher poder para o espaço '+(i+1));
+    b.setAttribute('aria-label','Escolher poder para o espaço '+(i+1));b.dataset.slot=String(i);
     block(b,'span','g-slot-number',String(i+1)).setAttribute('aria-hidden','true');
     block(b,'span','g-power-icon','＋');strip.append(b);
    }
@@ -676,7 +788,7 @@ function mountArsenal(hud,host,sceneHere){
   for(const p of available)grouped.get(powerGroup(p)).push(p);
   if(!group||!grouped.has(group))group=POWER_GROUPS.find(([id])=>grouped.get(id).length)?.[0]||'form';
   tabs.replaceChildren();items.replaceChildren();
-  hint.textContent=slotChoice!=null?'Escolha um poder para o espaço '+(slotChoice+1)+'.':'Toque no poder para usar. Use + Barra para criar um atalho.';
+  hint.textContent=slotChoice!=null?'Escolha um poder para o espaço '+(slotChoice+1)+'.':'Toque para usar. Arraste pelo ⠿ ou toque em + Barra para guardar um atalho.';
   if(pending)hint.textContent='Barra cheia. Escolha abaixo o espaço que vai receber '+pending.name+'.';
   for(const [id,name,icon] of POWER_GROUPS){
    const b=button(icon+' '+name+' '+grouped.get(id).length,()=>{
@@ -688,7 +800,10 @@ function mountArsenal(hud,host,sceneHere){
   const entries=grouped.get(group);
   if(!entries.length)block(items,'p','g-bag-empty',available.length?'Nada nesta categoria fora da barra.':'Nenhum poder fora da barra.');
   for(const p of entries){
-   const row=block(items,'div','g-bag-row');row.append(powerControl(p,null));
+   const row=block(items,'div','g-bag-row');
+   const main=powerControl(p,null);row.append(main);
+   const grip=block(row,'span','g-drag-grip','⠿');grip.title='Arraste para a Barra rápida';grip.setAttribute('aria-hidden','true');
+   dragSource(grip,p,null,{origin:main});
    const info=button('ⓘ',()=>inform(p),'g-bag-small g-bag-info');info.setAttribute('aria-label','Detalhes de '+p.name);
    const pin=button('+ Barra',()=>addOrSwap(p,slotChoice),'g-bag-small g-bag-pin');pin.setAttribute('aria-label','Colocar '+p.name+' na barra');
    row.append(info,pin);
@@ -716,7 +831,7 @@ function originalLink(host){let a=block(host,'a','b-btn b-secondary','Abrir ferr
 function route(i,s=null){if(scene&&scene.id!==s?.id){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}room=i;scene=s;station=null;tab='write';notice='';restoreSelection();render();window.scrollTo(0,0)}
 function goHub(){if(scene){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}if(roomCleanup){roomCleanup();roomCleanup=null}room=-1;scene=null;viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=true;hub.hidden=false;refresh();restoreSelection();mountHUD(hub,null);refreshPowerLook();window.scrollTo(0,0)}
 function render(){if(roomCleanup){roomCleanup();roomCleanup=null}refresh();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=false;hub.hidden=true;let d=defs[room];root.style.setProperty('--room',d[2]);root.dataset.room=String(room);
-let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.5.4');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
+let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.5.5');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
 let world=block(root,'section','b-world');let space=block(world,'div','b-space');space.setAttribute('aria-hidden','true');block(space,'div','b-gridfloor');block(space,'div','b-gridwall');for(let i=0;i<5;i++){let ring=block(space,'div','b-ring');ring.style.setProperty('--i',i)}for(let i=0;i<6;i++){let p=block(space,'i','b-pillar');p.style.setProperty('--i',i)}
 let intro=block(world,'div','b-intro');block(intro,'span','b-kicker',room===4?'ARENA DE TREINO':d[0].toUpperCase()+' / '+(scene?'NÚCLEO NARRATIVO':'SETOR 0'+(room+1)));block(intro,'h1','',scene?scene.name:d[3]);block(intro,'p','b-muted',scene?'Escreva, consulte habilidades e revise sua narrativa.':d[4]);let spatial=block(world,'section','r-space');let body=block(world,'div','b-content r-console');body.hidden=!station;
 world.classList.toggle('r-focused',!!station);
@@ -1115,7 +1230,7 @@ function renderScene(host){let l=local(scene),s=scene,k=key(s);let chamber=block
 else if(tab==='history'){let rows=historyText(s);if(!rows.length)block(center,'p','b-muted','Nenhum registro ainda.');for(let t of rows){let det=block(center,'details','b-entry');block(det,'summary','',t.slice(0,95)+(t.length>95?'…':''));block(det,'pre','b-sheet',t)}}
 else{field(center,'Sua intenção',l.idea,v=>{l.idea=v;save()},'O que seu personagem pretende fazer?');let actions=block(center,'div','b-actions');let g=button(busy.has(k)?'✦ Gerando…':'✦ Gerar cena',()=>generate(s),'b-btn b-primary g-generate');g.disabled=busy.has(k);actions.append(g,button('Copiar prompt',()=>copy(promptText(s))),button('Conexão IA',diagnostics,'b-btn b-secondary'));let feedback=block(center,'p','g-scene-notice',notice);feedback.hidden=!notice;feedback.setAttribute('role','status');block(center,'div','b-energy g-generation-progress').hidden=!busy.has(k);let copyButton;let out=field(center,'Cena gerada / edição manual',l.output,v=>{l.output=v;if(copyButton&&room===4)copyButton.disabled=!v.trim();save()},'O resultado aparecerá aqui. Você também pode escrever manualmente.');out.rows=9;out.classList.add('g-scene-output');let actions2=block(center,'div','b-actions');copyButton=button(room===4?'Copiar pro WhatsApp':'Copiar cena',()=>copy(l.output),'b-btn b-primary'+(room===4?' arena-copy':''));if(room===4)copyButton.disabled=!l.output.trim();actions2.append(copyButton,button('Salvar no histórico',()=>{if(!l.output.trim())return msg('Escreva ou gere uma cena primeiro.');if(l.history.at(-1)?.text===l.output)return msg('Esta versão já está no histórico.');l.history.push({text:l.output,at:Date.now()});save();msg('Salvo na beta.')}));}
 let right=block(chamber,'aside','b-card b-side b-info');block(right,'div','b-kicker','CANAL NARRATIVO');block(right,'strong','',s.name);block(right,'small','b-muted',s._origin?'Cena importada para consulta':'Cena exclusiva da beta');block(right,'p','b-muted','Os rascunhos não mexem no status. As ativações no 3D alteram só o status desta cena, não a ficha original.');skillBar(host)}
-document.querySelector('.preview').textContent='BETA 1.5.4';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
+document.querySelector('.preview').textContent='BETA 1.5.5';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
 refresh();restoreSelection();document.querySelector('.hero-tag').firstChild.textContent=String(hero.name||'Personagem').toUpperCase();mountHUD(hub,null);refreshPowerLook();let toast=block(document.body,'div','g-toast');toast.id='versusToast';toast.hidden=true;toast.setAttribute('role','status');document.body.append(button('⚙ IA / Erros',diagnostics,'g-debug-button'));window.addEventListener('error',e=>{if(e.error)failAction('JavaScript',e.error)});window.addEventListener('unhandledrejection',e=>failAction('ação assíncrona',e.reason));
 for(let parent of [$('labels'),$('nav')])parent.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let i=Array.from(parent.children).indexOf(b);if(i<0||i>5)return;e.preventDefault();e.stopImmediatePropagation();if(window.atlasTravel)window.atlasTravel(i,()=>route(i));else route(i)},true);
 document.addEventListener('keydown',e=>{if(!root.hidden&&e.key==='Escape'&&!['TEXTAREA','INPUT','SELECT'].includes(document.activeElement?.tagName)){if(document.querySelector('.g-debug-panel')){document.querySelector('.g-debug-panel').remove()}else if(document.querySelector('.g-info-overlay')){document.querySelector('.g-info-overlay').remove()}else if(station){document.querySelector('.r-console-head button')?.click()}else if(scene)route(0);else goHub()}});
