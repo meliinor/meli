@@ -1,7 +1,10 @@
 {
-  "enabled": false,
-  "apiKey": "",
-  "authDomain": "",
-  "projectId": "",
-  "appId": ""
+  "enabled": true,
+  "apiKey": "AIzaSyAdKWlYZzCsn6IzN1d1tI1V6hn8Yq2aVHE",
+  "authDomain": "rpg-dragon-ball.firebaseapp.com",
+  "projectId": "rpg-dragon-ball",
+  "storageBucket": "rpg-dragon-ball.firebasestorage.app",
+  "messagingSenderId": "473235564246",
+  "appId": "1:473235564246:web:63cf1ce6ba185efc658b77",
+  "measurementId": "G-250BEP21DM"
 }
