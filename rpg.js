@@ -1662,20 +1662,21 @@ window.AtlasManualAI={consumeManual:function(){var v=manualNext;manualNext=false
  :root[data-theme='dark'] #atlasSceneEntrance .as-choice:not(:first-child) small{color:#c0d7ca!important}
  :root[data-theme='dark'] #atlasSceneEntrance .as-form input,:root[data-theme='dark'] #atlasSceneEntrance .as-form select,:root[data-theme='dark'] #atlasSceneEntrance .as-form textarea,:root[data-theme='dark'] #atlasSceneEntrance .as-search{background:#0e211b;border-color:#3b584c;color:#f0fff6}
  :root[data-theme='dark'] #atlasSceneEntrance .as-form label{color:#b5d2c1}
- @media(min-width:730px){#atlasSceneEntrance{padding:25px}#atlasSceneEntrance .as-choices{grid-template-columns:repeat(3,1fr)}#atlasSceneEntrance .as-choice{flex-direction:column;align-items:flex-start;min-height:180px}}
+ @media(min-width:730px){#atlasSceneEntrance{padding:25px}#atlasSceneEntrance .as-choices{grid-template-columns:repeat(4,minmax(0,1fr))}#atlasSceneEntrance .as-choice{flex-direction:column;align-items:flex-start;min-height:180px}}
  `;
  document.head.appendChild(css);
  document.title='Dragon RPG ATLAS · v45';
  const entry=document.createElement('section');entry.id='atlasSceneEntrance';entry.setAttribute('aria-label','Escolha como começar a cena');
  entry.innerHTML=`
- <div class="as-kicker">✦ Estúdio de cenas</div><h2>Como vamos começar?</h2><p>Escolha uma das três opções. Sua ficha, cenas anteriores e configurações continuam salvas.</p>
+ <div class="as-kicker">✦ Estúdio de cenas</div><h2>Como vamos começar?</h2><p>Escolha uma das quatro opções. Sua ficha, cenas anteriores e configurações continuam salvas.</p>
  <div class="as-choices" id="asChoices">
  <button type="button" class="as-choice" id="asSelect"><span class="as-icon">▤</span><span><strong>Selecionar cena</strong><small>Entrar em uma cena que você já criou.</small></span></button>
  <button type="button" class="as-choice" id="asStart"><span class="as-icon">✦</span><span><strong>Iniciar nova cena</strong><small>Você começa primeiro, sozinho ou com outros.</small></span></button>
  <button type="button" class="as-choice" id="asReceive"><span class="as-icon">↪</span><span><strong>Continuar cena recebida</strong><small>Outro player ou narrador já começou, e você vai responder.</small></span></button>
+ <button type="button" class="as-choice" id="asMissions"><span class="as-icon">📜</span><span><strong>Missão de Saga</strong><small>Missões diárias, geração automática e interações da temporada.</small></span></button>
  </div>
  <div class="as-view" id="asView" hidden>
- <button type="button" class="as-back" id="asBack">← Voltar às três opções</button>
+ <button type="button" class="as-back" id="asBack">← Voltar às opções</button>
  <section id="asPick" hidden><h3>Suas cenas</h3><input id="asSearch" class="as-search" type="search" placeholder="Buscar pelo nome da cena…" aria-label="Buscar cenas"><div id="asCount" class="as-counter"></div><div id="asList" class="as-list"></div><button type="button" id="asMore" class="as-more" hidden>Mostrar mais cenas</button></section>
  <section id="asNew" hidden><h3>Iniciar uma nova cena</h3><div class="as-form">
  <label for="asNewName">Nome da cena (opcional)</label><input id="asNewName" maxlength="100" placeholder="Ex.: Treino com Rukasu">
@@ -1737,6 +1738,7 @@ window.AtlasManualAI={consumeManual:function(){var v=manualNext;manualNext=false
  $('asSelect').onclick=()=>{showAmount=20;$('asSearch').value='';section('pick')};
  $('asStart').onclick=()=>section('new');
  $('asReceive').onclick=()=>section('received');
+ $('asMissions').onclick=()=>{if(window.AtlasCore?.open&&window.AtlasMissions)window.AtlasCore.open('missions');else alert('Central de Missões ainda está carregando. Atualize a página se necessário.');};
  $('asBack').onclick=()=>section('choices');
  $('asSearch').oninput=()=>{showAmount=20;renderList()};
  $('asMore').onclick=()=>{showAmount+=20;renderList()};
@@ -1759,7 +1761,7 @@ window.AtlasManualAI={consumeManual:function(){var v=manualNext;manualNext=false
   if(area==='scene'&&(!pageId||pageId==='p0'))home();
   return result;
  };
- // Always present the three options when the Scene section is entered.
+ // Always present the four options when the Scene section is entered.
  home();
  window.AtlasSceneEntry={home:()=>{baseShow('scene','p0');home()},openEditor,renderList};
 })();
