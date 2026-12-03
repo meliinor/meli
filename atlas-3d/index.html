@@ -150,7 +150,29 @@ body:has(.r-focused) .g-toast{display:none}
 .g-ghost-settle{opacity:0;transform:translate(-50%,-50%) scale(.65);transition:left .17s ease-out,top .17s ease-out,transform .17s ease-out,opacity .17s ease-out}
 .g-drag-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.g-ghost-settle{transition:none}}
-</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.5.5</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
+.scene-stage-editor{position:fixed;z-index:175;left:50%;bottom:calc(101px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100% - 26px));max-height:min(62dvh,610px);overflow:auto;overscroll-behavior:contain;background:#102731f7;border:1px solid #89beb7;border-radius:12px;color:#edfff8;box-shadow:0 12px 42px #031017c9;padding:0 12px 10px;scrollbar-width:thin;touch-action:pan-y}
+.scene-stage-head{position:sticky;top:0;z-index:1;background:#102731;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #3e6a6b}
+.scene-stage-body{display:grid;gap:7px;padding-top:8px}
+.scene-stage-section{display:grid;gap:6px;padding:8px;border:1px solid #436970;border-radius:8px;background:#15323d}
+details.scene-stage-section{display:block}
+details.scene-stage-section summary{cursor:pointer;color:#b9f6dd;font-size:13px;font-weight:650}
+details.scene-stage-section[open] summary{margin-bottom:9px}
+.scene-stage-section .b-btn{margin-top:6px}
+.scene-stage-section .g-info-label,.scene-stage-editor>.g-info-label{font-size:12px}
+.scene-stage-editor .g-info-input{min-height:36px}
+.scene-stage-color{display:flex;gap:8px;align-items:center;font-size:12px}
+.scene-stage-color input{height:28px;border:0;background:none;padding:0}
+.scene-stage-map{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;padding:4px;background:#0b1a26;border:1px solid #3f6470;border-radius:6px}
+.scene-stage-cell{aspect-ratio:1;min-width:0;display:grid;place-items:center;background:#1d3b48;color:var(--mark,#e1fff3);padding:0;font-size:clamp(9px,3vw,14px);border:1px solid #386370;border-radius:3px;touch-action:manipulation;cursor:pointer}
+.scene-stage-cell[aria-pressed=true]{background:#458b7d;outline:2px solid #b4ffdc;outline-offset:-1px;color:#fff}
+.scene-stage-note{margin:8px 0 0;font-size:11px;color:#b9eee6}
+.scene-stage-caption{position:absolute;z-index:75;left:50%;transform:translateX(-50%);bottom:calc(121px + env(safe-area-inset-bottom));width:min(660px,calc(100% - 28px));padding:7px 9px;border-radius:8px;border:1px solid #6aa0a1;background:#102632ed;color:#e9fff3;font-size:12px;text-align:center;pointer-events:none}
+.r-space[data-stage-playing=true] .scene-stage-caption{border-color:#e2c080}
+.scene-stage-play[aria-pressed=true]{color:#fff0c2;border-color:#f6d081}
+.scene-stage-caption[hidden]{display:none}
+@media(max-height:500px){.scene-stage-editor{bottom:78px;max-height:calc(100dvh - 118px)}.scene-stage-caption{left:12px;transform:none;bottom:12px;width:36%;font-size:11px}}
+
+</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.5.6</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
 <section class="world"><div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="Hub tridimensional. Arraste para girar a câmera; use os botões para abrir as áreas."></canvas><div class="labels" id="labels"></div><div class="hero-tag" id="heroTag">MELINOR<small>AVATAR DE TESTE</small></div><div class="hud"><b>VERSUS STATION</b>SECTOR 01 · SADALA</div><div class="controls"><button id="orbit" aria-label="Giro automático" aria-pressed="false" title="Giro automático">⟳</button><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="reset" aria-label="Restaurar câmera" title="Restaurar câmera">⌂</button></div><div class="hint">↔ Arraste para girar · Toque em um portal</div></div>
 <aside class="panel" id="panel" tabindex="-1" hidden><div class="panel-head"><div class="section-icon" id="sectionIcon"></div><div><div class="eyebrow" id="sectionKicker"></div><h2 id="sectionName"></h2></div><button class="close" id="close" aria-label="Fechar">×</button></div><p id="sectionBody"></p><div id="sectionItems"></div><button class="action" id="sectionAction"></button></aside></section><nav class="nav" id="nav" aria-label="Áreas do ATLAS"></nav><footer class="footer"><span>Ambiente experimental · dados fictícios · sem acesso à sua ficha ou API.</span><a href="../">Dragon Ball Versus original ↗</a></footer></main><script>(function atlasPreview(){
 'use strict';
@@ -276,7 +298,7 @@ function block(parent,tag,cls,t){let n=el(tag,cls,t);parent.append(n);return n}
 function redact(v){let t=String(v??'');try{let k=localStorage.getItem('rpgGeminiKey');if(k)t=t.split(k).join('[CHAVE OCULTA]')}catch{}return t.replace(/AIza[0-9A-Za-z_-]{20,}/g,'[CHAVE OCULTA]').slice(0,500)}
 function failAction(label,e){window.AtlasErrorReport?.error('Versus 3D',label,e);msg('Falha em '+(label||'controle')+': '+redact(e?.message||e))}
 async function copySafe(t){try{await navigator.clipboard.writeText(t);return true}catch{}let a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:0;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
-function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.5.5\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
+function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.5.6\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
 async function checkGeminiConnection(model){
  const api=(localStorage.getItem('rpgGeminiKey')||'').trim();
  if(!api)throw new Error('Salve sua chave localmente antes de verificar.');
@@ -831,18 +853,211 @@ function originalLink(host){let a=block(host,'a','b-btn b-secondary','Abrir ferr
 function route(i,s=null){if(scene&&scene.id!==s?.id){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}room=i;scene=s;station=null;tab='write';notice='';restoreSelection();render();window.scrollTo(0,0)}
 function goHub(){if(scene){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}if(roomCleanup){roomCleanup();roomCleanup=null}room=-1;scene=null;viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=true;hub.hidden=false;refresh();restoreSelection();mountHUD(hub,null);refreshPowerLook();window.scrollTo(0,0)}
 function render(){if(roomCleanup){roomCleanup();roomCleanup=null}refresh();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=false;hub.hidden=true;let d=defs[room];root.style.setProperty('--room',d[2]);root.dataset.room=String(room);
-let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.5.5');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
+let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.5.6');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
 let world=block(root,'section','b-world');let space=block(world,'div','b-space');space.setAttribute('aria-hidden','true');block(space,'div','b-gridfloor');block(space,'div','b-gridwall');for(let i=0;i<5;i++){let ring=block(space,'div','b-ring');ring.style.setProperty('--i',i)}for(let i=0;i<6;i++){let p=block(space,'i','b-pillar');p.style.setProperty('--i',i)}
-let intro=block(world,'div','b-intro');block(intro,'span','b-kicker',room===4?'ARENA DE TREINO':d[0].toUpperCase()+' / '+(scene?'NÚCLEO NARRATIVO':'SETOR 0'+(room+1)));block(intro,'h1','',scene?scene.name:d[3]);block(intro,'p','b-muted',scene?'Escreva, consulte habilidades e revise sua narrativa.':d[4]);let spatial=block(world,'section','r-space');let body=block(world,'div','b-content r-console');body.hidden=!station;
+let intro=block(world,'div','b-intro');block(intro,'span','b-kicker',room===4?'ARENA DE TREINO':d[0].toUpperCase()+' / '+(scene?'NÚCLEO NARRATIVO':'SETOR 0'+(room+1)));block(intro,'h1','',scene?scene.name:d[3]);block(intro,'p','b-muted',scene?'Monte o cenário, escreva e encene no 3D.':d[4]);let spatial=block(world,'section','r-space');let body=block(world,'div','b-content r-console');body.hidden=!station;
 world.classList.toggle('r-focused',!!station);
 const closeStation=()=>{if(!station)return;station=null;body.hidden=true;world.classList.remove('r-focused');mountHUD(world,scene);if(roomCleanup?.exit)roomCleanup.exit();else render();};
-let stations=roomStations();roomCleanup=drawRoom(spatial,stations,hero.name,d[2],station,(st)=>{if(st.scene){route(0,st.scene);return}if(st.hud){let hud=world.querySelector('.g-hud');let ctl=hud?.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()});body.id='roomConsole';body.setAttribute('aria-label','Terminal interativo');mountHUD(world,scene);refreshPowerLook();if(!station){let quick=block(world,'nav','g-quick');quick.setAttribute('aria-label','Estações acessíveis');for(let st of stations.filter(st=>room!==4||!st.hud))quick.append(button(st.icon+' '+st.name,()=>{if(st.scene){route(0,st.scene);return}if(st.hud){let ctl=world.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}if(roomCleanup?.choose){roomCleanup.choose(st.id)}else{station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()}},'g-quick-btn'+(room===4&&st.id==='write'?' arena-primary':'')));}if(station){let bar=block(body,'div','r-console-head');let heading=block(bar,'div','r-terminal-title');block(heading,'small','r-mode','VISÃO EM PRIMEIRA PESSOA');block(heading,'strong','',stations.find(x=>x.id===station)?.name||'Estação de trabalho');bar.append(button('‹ Voltar ao 3D',closeStation,'b-btn b-secondary'))}
+let stations=roomStations();roomCleanup=drawRoom(spatial,stations,hero.name,d[2],station,(st)=>{if(st.scene){route(0,st.scene);return}if(st.hud){let hud=world.querySelector('.g-hud');let ctl=hud?.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()});body.id='roomConsole';body.setAttribute('aria-label','Terminal interativo');mountHUD(world,scene);refreshPowerLook();if(!station){let quick=block(world,'nav','g-quick');quick.setAttribute('aria-label','Estações acessíveis');for(let st of stations.filter(st=>room!==4||!st.hud))quick.append(button(st.icon+' '+st.name,()=>{if(st.scene){route(0,st.scene);return}if(st.hud){let ctl=world.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}if(roomCleanup?.choose){roomCleanup.choose(st.id)}else{station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()}},'g-quick-btn'+(room===4&&st.id==='write'?' arena-primary':'')));}if(scene&&!station){
+  const nav=world.querySelector('.g-quick');
+  nav.append(button('◇ Montar cenário',()=>stageEditor(world,scene),'g-quick-btn scene-stage-edit'));
+  nav.append(button('▶ Encenar no 3D',()=>{
+   if(spatial.dataset.stagePlaying==='true'){roomCleanup?.stopStage?.();return;}
+   world.querySelector('.scene-stage-editor')?.remove();
+   playStageFrom(scene);
+  },'g-quick-btn scene-stage-play'));
+ }
+ if(station){let bar=block(body,'div','r-console-head');let heading=block(bar,'div','r-terminal-title');block(heading,'small','r-mode','VISÃO EM PRIMEIRA PESSOA');block(heading,'strong','',stations.find(x=>x.id===station)?.name||'Estação de trabalho');bar.append(button('‹ Voltar ao 3D',closeStation,'b-btn b-secondary'))}
 if(!station){}else if(room===4&&station==='write'){if(scene)renderScene(body);else renderArenaPicker(body)}else if(station==='new'&&room===0&&!scene){let c=block(body,'section','b-card');block(c,'h2','','Nova cena');let label=block(c,'label','b-label','Nome da cena');let input=block(label,'input','b-input');input.type='text';input.placeholder='Ex.: Encontro em Sadala';let create=()=>{let name=input.value.trim();if(!name){msg('Informe o nome da cena.');return}let s={id:'b'+Date.now(),name,type:'Cena beta',hero:hero.id,log:[]};store.created.push(s);if(!save()){store.created.pop();return}route(0,s)};c.append(button('Criar e entrar na cena',create,'b-btn b-primary'));input.addEventListener('keydown',e=>{if(e.key==='Enter')create()})}else if(room===0&&scene){if(station==='skills'){statBox(body,scene);skillBar(body)}else renderScene(body)}else if(room===0)renderSceneList(body);else if(room===1){if(station==='lab'){renderLab(body);originalLink(body)}else{let f=block(body,'section','b-card');block(f,'h2','',hero.name);statBox(f,null);if(window.AtlasBulkArchive)window.AtlasBulkArchive.memory(f,hero);if(hero.ficha){let dt=block(f,'details','b-extra');block(dt,'summary','','Ficha original (consulta)');block(dt,'pre','b-sheet',hero.ficha)}originalLink(body)}}
 else if(room===2){let s=read('atlasSeasonMissions1',{}),se=s.season,card=block(body,'section','b-card');block(card,'h2','',se?.name||'Nenhuma temporada carregada');if(se?.context)block(card,'p','b-muted',se.context);for(let m of arr(se?.missions)){let b=block(card,'div','b-entry');block(b,'strong','',m.name);block(b,'small','',m.description||'');block(b,'small','b-muted','Limite diário: '+(m.max??'—'))}if(station==='operations'){let entries=arr(s.entries).filter(e=>e.character===hero.id&&e.season===se?.id);block(card,'h2','','Registros de operações');for(let e of entries.slice(-15).reverse())block(card,'div','b-entry',(arr(se?.missions).find(m=>m.id===e.mission)?.name||'Missão')+' · '+(e.status||'rascunho')+' · '+(e.day||''));if(!entries.length)block(card,'p','b-muted','Nenhum registro encontrado para este personagem.')}block(card,'p','b-muted','Consulta da temporada. Realizações e recompensas continuam no Dragon Ball Versus original.');originalLink(body)}
 else if(room===3){let c=block(body,'section','b-card');block(c,'h2','','Conexões do personagem');let soc=station==='people'?arr(read('atlasFichas42',[])).map(e=>({name:String(e.parsed?.character||e.original||'Ficha cadastrada').slice(0,100)})):arr(hero.soc);for(let p of soc){let b=block(c,'div','b-entry');block(b,'strong','',typeof p==='string'?p:p.name||p.nick||p.character||'Contato');if(typeof p==='object'&&p.note)block(b,'small','',p.note)}if(!soc.length)block(c,'p','b-muted','Nenhum contato na ficha.');block(c,'p','b-muted','Consulta local. Não há sincronização multiplayer ou WhatsApp ao vivo.');originalLink(body)}
 else if(room===4){let c=block(body,'section','b-card');block(c,'h2','','Leitura tática');if(station==='stats')statBox(c,null);else skillBar(c);block(c,'p','b-muted','Os gastos e buffs cadastrados aparecem no status de treino. O 3D não calcula dano a outros personagens.');originalLink(body)}
 else{let c=block(body,'section','b-card');block(c,'h2','','Console administrativo');for(let item of (station==='rules'?['Regras do RPG','Consulta do manual']:['Poderes e habilidades','Nerfs e balanceamento']))block(c,'div','b-entry',item);block(c,'p','b-muted','Ambiente visual de acesso. A edição administrativa permanece no Dragon Ball Versus original.');originalLink(body)}
 let footer=block(root,'footer','b-footer');block(footer,'span','', 'Beta · leitura do original, escrita isolada');block(footer,'span','b-notice',notice).id='bNotice';showNotice();}
+const STAGE_PRESETS={
+ arena:{label:'Arena de pedra',sky:'#122d45',horizon:'#4b748b',floor:'#38444d',light:'#7b93a0',accent:'#76dfcf',props:[['wall',-6,-4],['wall',6,-5],['rock',-4,5],['rock',5,4]]},
+ forest:{label:'Floresta',sky:'#142c36',horizon:'#658979',floor:'#284332',light:'#557a50',accent:'#82d884',props:[['tree',-6,-5],['tree',6,-5],['tree',-6,1],['tree',6,2],['tree',-5,-5],['rock',4,5],['tree',-4,5]]},
+ desert:{label:'Deserto',sky:'#593b4c',horizon:'#e6a171',floor:'#9a684e',light:'#d5a378',accent:'#ffcc88',props:[['rock',-6,-5],['rock',6,-5],['rock',-6,0],['rock',6,4],['rock',-5,4]]},
+ space:{label:'Planeta cósmico',sky:'#1b1539',horizon:'#6d4790',floor:'#3a3155',light:'#736092',accent:'#d29eff',props:[['crystal',-6,-5],['crystal',6,-5],['crystal',-6,2],['crystal',6,4],['rock',-5,4]]}
+};
+const STAGE_ROLES={ally:['Aliado','#62d8ff'],enemy:['Inimigo','#ff7775'],npc:['NPC','#ffd081']};
+const STAGE_OBJECTS={tree:['Árvore','▲'],rock:['Rocha','◆'],crystal:['Cristal','✧'],wall:['Pilar','▥']};
+const STAGE_ACTIONS={walk:'Avançar',back:'Recuar',jump:'Saltar',fly:'Voar',dash:'Disparar',hit:'Golpear',beam:'Energia',aura:'Aura',shield:'Barreira',heal:'Cura',land:'Pousar'};
+const stageClamp=v=>Math.max(-5,Math.min(5,Math.round(Number(v)||0)));
+const stageName=(v,max=45)=>String(v??'').trim().replace(/\s+/g,' ').slice(0,max);
+const stageNorm=v=>stageName(v,250).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const stageColor=(v,base)=>/^#[0-9a-f]{6}$/i.test(String(v))?String(v):base;
+function stageState(s){
+ const saved=local(s).stage3d;
+ const w=saved&&typeof saved==='object'?saved:{};
+ const preset=owns(STAGE_PRESETS,w.preset)?w.preset:'arena';
+ const pos=m=>({x:stageClamp(m.x),z:stageClamp(m.z)});
+ const player={id:'hero',name:hero.name,role:'hero',color:'#75e6c5',...pos(w.player||{x:0,z:2})};
+ const actors=arr(w.actors).filter(a=>a&&typeof a.id==='string'&&a.id!=='hero'&&owns(STAGE_ROLES,a.role)&&stageName(a.name)).slice(0,10)
+ .map(a=>({id:a.id,name:stageName(a.name),role:a.role,color:stageColor(a.color,STAGE_ROLES[a.role][1]),...pos(a)}));
+ const props=arr(w.props).filter(a=>a&&typeof a.id==='string'&&owns(STAGE_OBJECTS,a.kind)).slice(0,14)
+ .map(a=>({id:a.id,kind:a.kind,...pos(a)}));
+ return {preset,player,actors,props};
+}
+function editStage(s,next){
+ const l=local(s),old=l.stage3d;
+ l.stage3d=next;
+ if(save()){roomCleanup?.redraw?.();return true;}
+ if(old)l.stage3d=old;else delete l.stage3d;
+ return false;
+}
+function stageEditor(world,s){
+ const old=world.querySelector('.scene-stage-editor');if(old){old.remove();return;}
+ roomCleanup?.stopStage?.();
+ const panel=block(world,'section','scene-stage-editor');
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Montar cenário');
+ const head=block(panel,'header','scene-stage-head');block(head,'strong','','Montar cenário');
+ head.append(button('Fechar',()=>panel.remove(),'b-btn b-secondary'));
+ let w=stageState(s),selected='hero',draftName='',draftRole='ally',draftProp='rock';
+ const body=block(panel,'div','scene-stage-body');
+ const note=block(panel,'p','scene-stage-note','As alterações ficam salvas só nesta cena, neste navegador.');
+ note.setAttribute('aria-live','polite');
+ const select=(host,label,values,value)=>{
+  const l=block(host,'label','g-info-label',label),sel=block(l,'select','g-info-input');
+  for(const [id,caption] of values){let o=block(sel,'option','',caption);o.value=id;}
+  sel.setAttribute('aria-label',label);sel.value=value;return sel;
+ };
+ function persist(next,feedback,redraw=true){
+  if(!editStage(s,next)){note.textContent='Não foi possível salvar neste navegador.';return false;}
+  w=next;if(redraw)draw();note.textContent=feedback;return true;
+ }
+ function free(z){
+  const all=[w.player,...w.actors,...w.props];
+  for(const row of [z,z-1,z+1,0,-2,2])for(const x of [0,-2,2,-4,4,-1,1]){
+   if(row>=-5&&row<=5&&!all.some(a=>a.x===x&&a.z===row))return {x,z:row};
+  }
+  return {x:0,z};
+ }
+ function draw(){
+  body.replaceChildren();
+  const type=select(body,'Ambiente',Object.entries(STAGE_PRESETS).map(([id,p])=>[id,p.label]),w.preset);
+  type.onchange=()=>persist({...w,preset:type.value},STAGE_PRESETS[type.value].label+' salvo.');
+  const spawn=block(body,'details','scene-stage-section');
+  block(spawn,'summary','','＋ Adicionar boneco');
+  const inputLabel=block(spawn,'label','g-info-label','Nome do boneco');
+  const nameField=block(inputLabel,'input','g-info-input');nameField.maxLength=45;nameField.placeholder='Ex.: Vegeta';nameField.value=draftName;
+  const options=block(spawn,'datalist');options.id='versusStageCast';
+  [...new Set([...arr(source.chars).filter(c=>c?.id!==hero.id).map(c=>stageName(c?.name)),...arr(hero.soc).map(c=>stageName(typeof c==='string'?c:c?.name||c?.nick))].filter(Boolean))].slice(0,30)
+   .forEach(n=>{let o=block(options,'option');o.value=n});
+  nameField.setAttribute('list',options.id);nameField.oninput=()=>{draftName=nameField.value};
+  const role=select(spawn,'Papel na cena',Object.entries(STAGE_ROLES).map(([id,r])=>[id,r[0]]),draftRole);role.onchange=()=>{draftRole=role.value};
+  spawn.append(button('Adicionar boneco',()=>{
+   const name=stageName(draftName);
+   if(!name){note.textContent='Informe o nome do boneco.';nameField.focus();return}
+   if([w.player,...w.actors].some(a=>stageNorm(a.name)===stageNorm(name))){note.textContent='Já existe um boneco com esse nome.';return}
+   if(w.actors.length>=10){note.textContent='Limite de dez bonecos extras por cena.';return}
+   const id='actor:'+Date.now()+':'+Math.random().toString(36).slice(2,6);
+   const prev=selected;selected=id;
+   if(persist({...w,actors:[...w.actors,{id,name,role:draftRole,color:STAGE_ROLES[draftRole][1],...free(draftRole==='enemy'?-2:1)}]},name+' entrou na cena.')){
+    draftName='';const n=body.querySelector('input[list]');if(n)n.value='';
+   }else selected=prev;
+  },'b-btn b-primary'));
+  const addProp=block(body,'details','scene-stage-section');block(addProp,'summary','','＋ Adicionar objeto');
+  const prop=select(addProp,'Objeto',Object.entries(STAGE_OBJECTS).map(([id,p])=>[id,p[0]]),draftProp);prop.onchange=()=>{draftProp=prop.value};
+  addProp.append(button('Adicionar objeto',()=>{
+   if(w.props.length>=14){note.textContent='Limite de 14 objetos por cena.';return}
+   const id='prop:'+Date.now()+':'+Math.random().toString(36).slice(2,6);
+   const prev=selected;selected=id;
+   if(!persist({...w,props:[...w.props,{id,kind:draftProp,...free(-3)}]},STAGE_OBJECTS[draftProp][0]+' salvo na cena.'))selected=prev;
+  },'b-btn b-primary'));
+  const move=block(body,'section','scene-stage-section');
+  const entries=[w.player,...w.actors,...w.props];
+  const label=a=>a.kind?STAGE_OBJECTS[a.kind][0]:a.name+(a.role==='hero'?' (você)':' · '+STAGE_ROLES[a.role][0]);
+  if(!entries.some(a=>a.id===selected))selected='hero';
+  const selection=select(move,'Mover ou editar',entries.map(a=>[a.id,label(a)]),selected);
+  selection.onchange=()=>{selected=selection.value;draw();body.querySelector('.scene-stage-map')?.scrollIntoView({block:'nearest'});};
+  const entry=entries.find(a=>a.id===selected);
+  if(entry.role&&entry.role!=='hero'){
+   const colorLabel=block(move,'label','scene-stage-color','Cor do boneco');
+   const swatch=block(colorLabel,'input');swatch.type='color';swatch.value=entry.color;
+   swatch.onchange=()=>persist({...w,actors:w.actors.map(a=>a.id===entry.id?{...a,color:stageColor(swatch.value,entry.color)}:a)},'Cor salva.',false);
+  }
+  block(move,'small','b-muted','Toque num quadrado para posicionar. A parte de cima é o fundo do cenário.');
+  const map=block(move,'div','scene-stage-map');map.setAttribute('aria-label','Mapa para posicionar '+label(entry));
+  for(let z=-5;z<=5;z++)for(let x=-5;x<=5;x++){
+   const occupants=entries.filter(a=>a.x===x&&a.z===z);
+   const point=occupants.find(a=>a.id===selected)||occupants[0];
+   const symbol=point?.kind?STAGE_OBJECTS[point.kind][1]:point?.role==='ally'?'A':point?.role==='enemy'?'I':point?.role==='npc'?'N':point?'●':'';
+   const b=button(symbol,()=>{
+    const shift=a=>a.id===selected?{...a,x,z}:a;
+    persist({...w,player:shift(w.player),actors:w.actors.map(shift),props:w.props.map(shift)},label(entry)+' reposicionado.');
+   },'scene-stage-cell');
+   b.setAttribute('aria-label','Posição '+x+', '+z+(point?' · '+label(point):''));
+   b.setAttribute('aria-pressed',String(entry.x===x&&entry.z===z));map.append(b);
+   if(point?.color)b.style.setProperty('--mark',point.color);
+  }
+  if(entry.id!=='hero')move.append(button(entry.kind?'Remover objeto':'Remover boneco',()=>{
+   const last=selected;selected='hero';
+   if(!persist({...w,actors:w.actors.filter(a=>a.id!==entry.id),props:w.props.filter(a=>a.id!==entry.id)},label(entry)+' removido da cena.'))selected=last;
+  },'b-btn b-secondary'));
+ }
+ panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();panel.remove();}});
+ draw();
+}
+
+function stageSource(s){
+ const l=local(s);
+ return l.output.trim()||l.idea.trim()||String(l.history.at(-1)?.text||'').trim()||historyText(s).at(-1)||'';
+}
+const STAGE_VERBS={
+ walk:['ando','caminho','avanço','aproximo','sigo','anda','caminha','avança','aproxima','segue'],
+ back:['recuo','afasto','recua','afasta'],
+ jump:['pulo','salto','pula','salta'],
+ fly:['voo','decolo','levito','voa','decola','levita'],
+ dash:['corro','disparo','arranco','corre','dispara','arranca'],
+ hit:['soco','chuto','golpeio','ataco','soca','chuta','golpeia','ataca'],
+ beam:['lanço','carrego','libero','uso','lança','carrega','libera','usa'],
+ aura:['transformo','emano','transforma','emana'],
+ shield:['erguo','ativo','ergue','ativa'],
+ heal:['curo','restauro','cura','restaura'],
+ land:['pouso','aterrisso','pousa','aterrissa']
+};
+function stageScript(s,text){
+ const w=stageState(s),cast=[w.player,...w.actors];
+ const names=cast.map(a=>({actor:a,key:stageNorm(a.name)})).filter(a=>a.key).sort((a,b)=>b.key.length-a.key.length);
+ const verbs=new Map();for(const [kind,words] of Object.entries(STAGE_VERBS))for(const word of words)verbs.set(stageNorm(word),kind);
+ const lines=String(text||'').slice(0,12000).split(/\r?\n/).filter(line=>!/^\s*(?:>|"|“|[—–]|\*[^*])/.test(line)&&!/^\s*[^:]{1,26}:\s*["“]/.test(line));
+ const clauses=lines.flatMap(l=>l.split(/[.;!?]+\s*|,\s*(?=(?:eu\s+)?\S+)|\s+e\s+(?=(?:eu\s+)?\S+)/i)).slice(0,140);
+ const out=[];
+ const first=new Set(['ando','caminho','avanco','aproximo','sigo','recuo','afasto','pulo','salto','voo','decolo','levito','corro','disparo','arranco','soco','chuto','golpeio','ataco','lanco','carrego','libero','uso','transformo','emano','erguo','ativo','curo','restauro','pouso','aterrisso']);
+ for(const raw of clauses){
+  if(out.length>=12)break;
+  const excerpt=raw.replace(/^[\s_*]+|[\s_*]+$/g,'').trim();
+  let phrase=stageNorm(excerpt);
+  if(!phrase||/\b(?:nao|nunca|jamais|se eu|talvez|poderia|tentaria)\b/.test(phrase))continue;
+  const subject=names.find(n=>phrase.startsWith(n.key+' '));
+  if(subject)phrase=phrase.slice(subject.key.length).trim();
+  const candidate=phrase.replace(/^eu\s+/,'').replace(/^(?:me\s+)?(?:entao\s+)?/,'').replace(/^me\s+/,'');
+  const word=candidate.match(/^([a-z]+)/)?.[1]||'';
+  if(!subject&&!first.has(word))continue;
+  let kind=verbs.get(word);
+  if(!kind)continue;
+  if(kind==='beam'||kind==='shield'||kind==='dash'){
+   if(/\b(?:barreira|escudo)\b/.test(candidate))kind='shield';
+   else if(/\b(?:cura|curativo|curativa)\b/.test(candidate))kind='heal';
+   else if(/\b(?:aura|super saiyajin|ssj|orgulho saiyajin|transformacao)\b/.test(candidate))kind='aura';
+   else if(/\b(?:ki|kamehameha|energia|esfera|raio|galick|final flash|masenko)\b/.test(candidate))kind='beam';
+   else if(kind==='beam'||kind==='shield')continue;
+  }
+  const actor=subject?.actor||w.player;
+  const tail=' '+candidate.replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ';
+  const target=names.find(n=>n.actor.id!==actor.id&&tail.includes(' '+n.key.replace(/[^a-z0-9 ]/g,' ')+' '))?.actor;
+  out.push({kind,id:actor.id,into:target?.id||null,excerpt});
+ }
+ return out;
+}
+function playStageFrom(s,text=stageSource(s)){
+ const clips=stageScript(s,text);
+ if(!clips.length){msg('Não encontrei ações para encenar. Experimente: “Eu avanço até Vegeta. Eu salto. Eu lanço uma esfera de Ki.”');return;}
+ if(station){station=null;notice='';render();}
+ roomCleanup?.playStage?.(clips);
+}
+
 function roomStations(){
  const make=(id,name,icon,kind)=>({id,name,icon,kind});
  if(room===0&&scene)return [make('received','Narrações recebidas','◈','screen'),make('write','Escrever / gerar cena','✦','desk'),make('history','Memórias da cena','▤','archive'),{...make('skills','Arsenal','⚔','weapon'),hud:'skills'}];
@@ -874,11 +1089,154 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
  function line(v,c,w=1){ctx.beginPath();for(let i=1;i<v.length;i++){let a=view(v[i-1]),b=view(v[i]);if(a.depth<NEAR&&b.depth<NEAR)continue;if(a.depth<NEAR)a=cross(a,b);else if(b.depth<NEAR)b=cross(a,b);let p=screen(a),q=screen(b);ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y)}ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
  function closed(v){return [...v,v[0]]}
  function glow(v,c,r){let p=project(v);if(p.depth<NEAR)return;let g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*p.scale);g.addColorStop(0,rgba(c,.20));g.addColorStop(1,rgba(c,0));ctx.fillStyle=g;ctx.fillRect(p.x-r*p.scale,p.y-r*p.scale,r*p.scale*2,r*p.scale*2)}
- function choose(p){if(anim||fp>0)return;homeYaw=yaw;homePitch=pitch;look=p;drag=null;anim={p,x:ax,z:az,start:null,kind:'walk'};top.textContent='✧ '+name+' → '+p.name;dirty=true;buttons.forEach(b=>b.disabled=true)}
+ function choose(p){if(anim||fp>0)return;stopStage();homeYaw=yaw;homePitch=pitch;look=p;drag=null;anim={p,x:ax,z:az,start:null,kind:'walk'};top.textContent='✧ '+name+' → '+p.name;dirty=true;buttons.forEach(b=>b.disabled=true)}
  const buttons=ps.map(p=>{let b=button('',()=>choose(p),'r-label');b.setAttribute('aria-label','Interagir: '+p.name);b.setAttribute('aria-pressed',String(active===p.id));block(b,'span','',p.icon);block(b,'strong','',p.name);labels.append(b);return b});
  function resize(){let r=host.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.75);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);dirty=true}let ro=new ResizeObserver(resize);ro.observe(host);resize();
  cv.onpointerdown=e=>{if(anim||fp>0)return;drag={x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;yaw=drag.yaw+(drag.x-e.clientX)*.008;pitch=Math.max(.28,Math.min(.86,drag.pitch+(e.clientY-drag.y)*.004));dirty=true};cv.onpointerup=cv.onpointercancel=()=>drag=null;
- function draw(t){if(!W||!H)return;cam=camera();ctx.clearRect(0,0,W,H);let bg=ctx.createRadialGradient(W*.5,H*.4,0,W*.5,H*.4,Math.max(W,H)*.72);bg.addColorStop(0,room===4?'#162839':rgba(color,.15));bg.addColorStop(1,'#060e17');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const stageScene=scene;
+ let replay=null;
+ const stageCaption=stageScene?block(host,'div','scene-stage-caption'):null;
+ if(stageCaption){stageCaption.hidden=true;stageCaption.setAttribute('role','status');}
+ function terrainProp(type,x,z,tone){
+  if(type==='tree'){
+   box(x,0,z,.26,1.5,.26,'#866752',.17);
+   for(let j=0;j<3;j++){
+    const low=.80+j*.61,r=1.02-j*.22,base=ring(x,low,z,r,7);
+    for(let i=0;i<7;i++)poly([base[i],base[(i+1)%7],[x,low+1.26,z]],rgba(j%2?'#578f56':'#3f7451',.93),'#294e42');
+   }
+  }else if(type==='wall'){
+   box(x,0,z,1.10,.34,1.08,tone,.18);box(x,.32,z,.71,2.25,.67,'#8b8f91',.18);box(x,2.48,z,.85,.21,.83,tone,.18);
+  }else{
+   const crystal=type==='crystal',base=ring(x,.03,z,crystal?.53:.83,6),mid=ring(x,crystal?.72:.44,z,crystal?.39:.63,6);
+   for(let i=0;i<6;i++){
+    const k=(i+1)%6;
+    poly([base[i],base[k],mid[k],mid[i]],rgba(crystal?tone:'#838185',.54+i*.065),rgba(tone,.38));
+    poly([mid[i],mid[k],[x+.13,crystal?1.86:.81,z-.12]],rgba(crystal?tone:'#9d9694',.53+i*.065),rgba(tone,.4));
+   }
+  }
+ }
+ function stageAvatar(actor,pos,action){
+  const a=pos.angle??(actor.role==='hero'?Math.PI:.17),h=pos.h||0,x=pos.x,z=pos.z; 
+  const pulse=action?.pulse||0,walk=action?.kind==='walk'||action?.kind==='dash'||action?.kind==='back';
+  const sw=walk?Math.sin(pulse*14)*.22:0;
+  const push=['hit','beam','shield','heal'].includes(action?.kind)?Math.sin(pulse*Math.PI)*.38:0;
+  const avatarColor=actor.color, hair=actor.role==='hero'&&activeLook?.hair?activeLook.hair:action?.kind==='aura'&&action.gold?'#ffd634':'#28343d';
+  const b=(u,y,v,w,hh,d,c)=>box(x+u*Math.cos(a)+v*Math.sin(a),y+h,z-u*Math.sin(a)+v*Math.cos(a),w,hh,d,c,a);
+  glow([x,.03,z],avatarColor,.94);
+  b(-.20,.04,sw,.22,.64,.29,'#4a5c71');b(.20,.04,-sw,.22,.64,.29,'#4a5c71');
+  b(-.20,.01,.13+sw,.28,.17,.40,'#263744');b(.20,.01,.13-sw,.28,.17,.40,'#263744');
+  b(0,.65,0,.65,.66,.39,avatarColor);b(0,.65,.01,.67,.10,.43,'#e5bd71');
+  b(-.44,.76,-sw+.10,.23,.56,.28,'#687c91');b(.44,.76+push*.7,sw+push,.23,.52,.31,'#687c91');
+  b(0,1.32,0,.45,.42,.40,'#e7bd97');b(0,1.66,-.04,.50,.17,.45,hair);
+  const at=(u,y,v)=>[x+u*Math.cos(a)+v*Math.sin(a),y+h,z-u*Math.sin(a)+v*Math.cos(a)];
+  for(const [off,top] of [[-.17,1.99],[0,2.13],[.15,1.98]]){
+   poly([at(off-.11,1.72,-.10),at(off+.12,1.72,-.10),at(off-.07,top,-.17)],hair,rgba(avatarColor,.55));
+  }
+ }
+ function makeStageReplay(clips){
+  const st=stageState(stageScene),actors=[st.player,...st.actors],points=new Map(actors.map(a=>[a.id,{x:a.x,z:a.z,h:0}]));
+  const rows=clips.flatMap(clip=>{
+   const old=points.get(clip.id);if(!old)return [];
+   const other=points.get(clip.into),dx=other?other.x-old.x:0,dz=other?other.z-old.z:-1,dist=Math.hypot(dx,dz)||1;
+   const ux=dx/dist,uz=dz/dist;
+   const angle=Math.atan2(ux,uz);
+   let end={...old,angle};
+   if(['walk','dash','fly','back'].includes(clip.kind)){
+    const length=clip.kind==='back'?-1.8:other?Math.max(0,dist-(clip.kind==='dash'?1.15:1.6)):clip.kind==='dash'?2.5:1.2;
+    end.x=Math.max(-5,Math.min(5,old.x+ux*length));end.z=Math.max(-5,Math.min(5,old.z+uz*length));
+   }
+   if(clip.kind==='fly')end.h=1.35;
+   if(clip.kind==='land')end.h=0;
+   points.set(clip.id,end);
+   return [{...clip,old,end,other:{x:other?.x??old.x+ux*5,z:other?.z??old.z+uz*5,h:other?.h??old.h},angle}];
+  });
+  return {start:null,index:-1,rows,prior:new Map(),finished:false};
+ }
+ function stageMotion(t){
+  if(!replay)return {prior:new Map(),row:null,progress:0};
+  if(replay.start===null)replay.start=t;
+  const span=reduced?610:1060,i=Math.floor((t-replay.start)/span),pulse=Math.min(1,(t-replay.start)%span/span);
+  if(i!==replay.index){
+   const stop=Math.min(i,replay.rows.length);
+   for(let j=Math.max(0,replay.index);j<stop;j++){const m=replay.rows[j];replay.prior.set(m.id,m.end);}
+   replay.index=i;
+   const row=replay.rows[i];
+   if(row)stageCaption.textContent=(i+1)+'/'+replay.rows.length+' · '+row.excerpt;
+   else if(!replay.finished){
+    stageCaption.textContent='Encenação concluída · o cenário e o status não foram alterados.';
+    replay.finished=true;host.dataset.stagePlaying='false';
+    const ctl=host.closest('.b-world')?.querySelector('.scene-stage-play');
+    if(ctl){ctl.removeAttribute('aria-pressed');ctl.textContent='▶ Encenar no 3D';}
+   }
+  }
+  return {prior:replay.prior,row:replay.rows[i],progress:pulse};
+ }
+ function drawStage(t){
+  const st=stageState(stageScene),p=STAGE_PRESETS[st.preset];
+  host.dataset.stagePreset=st.preset;host.dataset.stageCast=String(st.actors.length+1);
+  const aria=p.label+' · Elenco: '+[st.player,...st.actors].map(a=>a.name).join(', ')+'. Arraste para girar a câmera.';
+  if(cv.getAttribute('aria-label')!==aria)cv.setAttribute('aria-label',aria);
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,p.sky);sky.addColorStop(.57,p.horizon);sky.addColorStop(1,p.floor);
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  const xp=W*.73,yp=H*.21,r=Math.min(W,H)*.075;
+  const sun=ctx.createRadialGradient(xp,yp,r*.25,xp,yp,r*1.85);
+  sun.addColorStop(0,rgba(p.accent,.75));sun.addColorStop(1,rgba(p.accent,0));
+  ctx.fillStyle=sun;ctx.fillRect(xp-r*1.9,yp-r*1.9,r*3.8,r*3.8);
+  if(st.preset==='space')for(let i=0;i<32;i++){ctx.fillStyle=rgba('#eedcff',.48);ctx.fillRect((i*5927%917)/917*W,(i*713%883)/883*H*.57,i%3===0?2:1,1);}
+  for(let j=0;j<2;j++){
+   ctx.beginPath();ctx.moveTo(0,H*.56);
+   for(let i=0;i<=12;i++){let x=i/12*W;ctx.lineTo(x,H*(.42+j*.055-Math.abs(Math.sin(i*1.73+yaw*.9+j))*(.12-j*.025)));}
+   ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=rgba(p.floor,.64+j*.12);ctx.fill();
+  }
+  faces=[];
+  poly([[-7,0,-7],[7,0,-7],[7,0,7],[-7,0,7]],p.floor,p.light);
+  for(let i=-6;i<=6;i+=2)for(let k=-6;k<=6;k+=2){
+   poly([[i-1,.001,k-1],[i+1,.001,k-1],[i+1,.001,k+1],[i-1,.001,k+1]],rgba(p.light,((i+k)/2)%2?.17:.10),rgba(p.light,st.preset==='arena'?.44:.15));
+  }
+  for(const [kind,x,z] of p.props)terrainProp(kind,x,z,p.accent);
+  for(const obj of st.props)terrainProp(obj.kind,obj.x,obj.z,p.accent);
+  const motion=stageMotion(t),row=motion.row,u=motion.progress,q=reduced?Number(u>.5):u*u*(3-2*u);
+  const posed=[st.player,...st.actors].map(actor=>{
+   let pos=motion.prior.get(actor.id)||{x:actor.x,z:actor.z,h:0};
+   const acting=row?.id===actor.id;
+   if(acting){
+    const {old,end}=row;
+    const arc=reduced?0:row.kind==='jump'?Math.sin(q*Math.PI)*1.15:0;
+    const impact=row.kind==='hit'&&!reduced?Math.sin(q*Math.PI)*.48:0;
+    pos={x:old.x+(end.x-old.x)*q+Math.sin(row.angle)*impact,z:old.z+(end.z-old.z)*q+Math.cos(row.angle)*impact,h:old.h+(end.h-old.h)*q+arc,angle:row.angle};
+   }
+   stageAvatar(actor,pos,acting?{kind:row.kind,pulse:u,gold:/super saiyajin|\bssj\b/i.test(row.excerpt)}:null);
+   return {actor,pos,acting};
+  });
+  faces.sort((a,b)=>b.depth-a.depth);
+  for(const f of faces){ctx.beginPath();f.p.forEach((pt,i)=>i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y));ctx.closePath();ctx.fillStyle=f.fill;ctx.fill();if(f.stroke){ctx.strokeStyle=f.stroke;ctx.lineWidth=.8;ctx.stroke();}}
+  for(const {actor,pos,acting} of posed){
+   const xy=project([pos.x,(pos.h||0)+1.19,pos.z]);
+   if(actor.role==='hero'){drawPrideAura(ctx,xy,t,reduced);drawPowerFX(ctx,xy,t,reduced);}
+   if(!acting||xy.depth<NEAR)continue;
+   if(row.kind==='beam'){
+    const dst=project([row.other.x,(row.other.h||0)+.99,row.other.z]);
+    const endX=xy.x+(dst.x-xy.x)*Math.min(1,q*2),endY=xy.y+(dst.y-xy.y)*Math.min(1,q*2);
+    for(const [c,width] of [['#2f9aff',11],['#b9fcff',4]]){ctx.beginPath();ctx.moveTo(xy.x,xy.y);ctx.lineTo(endX,endY);ctx.strokeStyle=c;ctx.lineWidth=width;ctx.stroke();}
+   }else if(['aura','shield','heal','hit'].includes(row.kind)){
+    const color=row.kind==='shield'?'#78eaff':row.kind==='heal'?'#87ff9b':row.kind==='hit'?'#ffad75':/super saiyajin|\bssj\b/i.test(row.excerpt)?'#ffd65b':'#ecfcff';
+    glow([pos.x,(pos.h||0)+1.1,pos.z],color,1.35);
+    const size=xy.scale*(row.kind==='shield'?1.03:.58+Math.sin(u*Math.PI)*.35);
+    ctx.beginPath();ctx.arc(xy.x,xy.y,size,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=2.1;ctx.stroke();
+   }
+  }
+  for(const {actor,pos} of posed){
+   const pt=project([pos.x,(pos.h||0)+2.42,pos.z]);if(pt.depth<NEAR)continue;
+   ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+   const title=actor.role==='hero'?actor.name:actor.name+' · '+STAGE_ROLES[actor.role][0];
+   const w=Math.min(ctx.measureText(title).width+14,Math.max(80,W*.52));
+   const x=Math.max(w/2+3,Math.min(W-w/2-3,pt.x));
+   ctx.fillStyle='#0a1520e8';ctx.fillRect(x-w/2,pt.y-9,w,18);ctx.fillStyle=actor.color;ctx.fillText(title,x,pt.y,w-8);
+  }
+ }
+
+ function draw(t){if(!W||!H)return;cam=camera();ctx.clearRect(0,0,W,H);if(stageScene&&fp<.12&&!anim){labels.style.visibility='hidden';drawStage(t);return}let bg=ctx.createRadialGradient(W*.5,H*.4,0,W*.5,H*.4,Math.max(W,H)*.72);bg.addColorStop(0,room===4?'#162839':rgba(color,.15));bg.addColorStop(1,'#060e17');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  for(let i=-7;i<=7;i++){line([[i,0,-7],[i,0,7]],rgba(color,.10));line([[-7,0,i],[7,0,i]],rgba(color,.10))}
  for(let r of [2.1,4.2,6.2])line(closed(ring(0,.015,0,r)),rgba(color,.3));for(let p of ps){line([[0,.03,0],[p.x,.03,p.z]],rgba(color,.34),1.3);glow([p.x,0,p.z],color,1.65)}
  faces=[];for(let i=0;i<10;i++){let a=i*Math.PI*2/10,x=Math.cos(a)*6.4,z=Math.sin(a)*6.4;box(x,0,z,.19,3.5,.19,'#344b57');box(x,3.42,z,.32,.1,.32,color)}
@@ -912,12 +1270,30 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
  if(fp<.68){const point=project([ax,1.05,az]);drawPrideAura(ctx,point,t,reduced);drawPowerFX(ctx,point,t,reduced)}
  labels.style.visibility=fp>.20?'hidden':'visible';let placed=[];for(let i=0;i<ps.length;i++){let p=ps[i],q=project([p.x,2.54,p.z]),b=buttons[i];let x=Math.max(52,Math.min(W-52,q.x)),y=Math.max(48,Math.min(H-55,q.y));for(let prev of placed)if(Math.abs(x-prev.x)<105&&Math.abs(y-prev.y)<32)y=Math.min(H-42,prev.y+35);placed.push({x,y});b.style.left=x+'px';b.style.top=y+'px';b.style.zIndex=String(50-Math.round(q.depth))}
  }
- function frame(t){if(dead)return;if(anim){if(anim.start===null)anim.start=t;let duration=anim.kind==='walk'?750:anim.kind==='zoom'?550:520;let p=Math.min(1,(t-anim.start)/(reduced?1:duration)),q=p*p*(3-2*p);
+ function frame(t){if(dead)return;if(replay&&!replay.finished)dirty=true;if(anim){if(anim.start===null)anim.start=t;let duration=anim.kind==='walk'?750:anim.kind==='zoom'?550:520;let p=Math.min(1,(t-anim.start)/(reduced?1:duration)),q=p*p*(3-2*p);
 if(anim.kind==='walk'){ax=anim.x+(anim.p.x*.66-anim.x)*q;az=anim.z+(anim.p.z*.66-anim.z)*q;step=p*22;if(p>=1){if(anim.p.scene||anim.p.hud){let st=anim.p;anim=null;look=null;buttons.forEach(b=>b.disabled=false);top.textContent='✧ '+name+' · TOQUE EM UMA ESTAÇÃO';onSelect(st);if(dead)return}else{anim.kind='zoom';anim.start=null;host.dataset.view='transition'}}}
 else if(anim.kind==='zoom'){fp=q;if(p>=1){fp=1;host.dataset.view='first';let st=anim.p;anim=null;draw(t);onSelect(st);if(dead)return}}
 else if(anim.kind==='exit'){fp=1-q;if(p>=1){fp=0;anim=null;look=null;host.dataset.view='third';buttons.forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed','false')});top.textContent='✧ '+name+' · TOQUE EM UMA ESTAÇÃO'}}
 dirty=true}if(dirty||(!reduced&&fp<.68&&t-lastFxFrame>=34&&(t<arenaPulse||t<(currentEffect?.until||0)||activeLook||prideSelected()))){draw(t);lastFxFrame=t;dirty=false}raf=requestAnimationFrame(frame)}
- raf=requestAnimationFrame(frame);let cleanup=()=>{dead=true;cancelAnimationFrame(raf);ro.disconnect()};cleanup.redraw=()=>{dirty=true};cleanup.choose=id=>{let p=ps.find(x=>x.id===id);if(p)choose(p)};cleanup.exit=()=>{if(dead||!fp)return;anim={kind:'exit',p:look,start:null};host.dataset.view='transition';buttons.forEach(b=>b.disabled=true);dirty=true};return cleanup;
+ raf=requestAnimationFrame(frame);let cleanup=()=>{dead=true;cancelAnimationFrame(raf);ro.disconnect()};cleanup.redraw=()=>{dirty=true};
+ function stopStage(){
+  replay=null;dirty=true;
+  if(stageCaption){stageCaption.hidden=true;host.dataset.stagePlaying='false';}
+  const ctl=host.closest('.b-world')?.querySelector('.scene-stage-play');
+    if(ctl){ctl.removeAttribute('aria-pressed');ctl.textContent='▶ Encenar no 3D';}
+ }
+ cleanup.stopStage=stopStage;
+ cleanup.playStage=clips=>{
+  if(!stageScene||fp>.12||anim)return;
+  replay=makeStageReplay(clips);
+  if(!replay.rows.length){replay=null;return;}
+  stageCaption.textContent='1/'+replay.rows.length+' · '+replay.rows[0].excerpt;
+  stageCaption.hidden=false;host.dataset.stagePlaying='true';
+  const ctl=host.closest('.b-world')?.querySelector('.scene-stage-play');
+  if(ctl){ctl.setAttribute('aria-pressed','true');ctl.textContent='■ Parar encenação';}
+  dirty=true;
+ };
+ cleanup.choose=id=>{let p=ps.find(x=>x.id===id);if(p)choose(p)};cleanup.exit=()=>{if(dead||!fp)return;anim={kind:'exit',p:look,start:null};host.dataset.view='transition';buttons.forEach(b=>b.disabled=true);dirty=true};return cleanup;
 }
 function renderSceneList(host){let list=readScenes();let tools=block(host,'div','b-actions');tools.append(button('+ Nova cena',()=>{let name=prompt('Nome da nova cena');if(!name?.trim())return;let s={id:'b'+Date.now(),name:name.trim(),type:'Cena beta',hero:hero.id,log:[]};store.created.push(s);save();route(0,s)},'b-btn b-primary'),button('Atualizar lista',render));if(window.AtlasBulkArchive)tools.append(button('🧠 Remover tudo e salvar na memória',()=>{if(busy.size)return msg('Aguarde a geração em andamento antes de arquivar.');if(!save())return;const r=window.AtlasBulkArchive.confirmArchive(hero.id);if(r?.count){alert(r.count+' cena(s) arquivada(s) na memória de '+r.name+'.');location.reload()}},'b-btn b-secondary'));let active=list.filter(s=>!s.archived&&!s.closed&&!s.finished&&!['closed','done','finished','archived','encerrada','finalizada','concluída'].includes(String(s.status||'').toLowerCase()));block(host,'p','b-muted',active.length+' cena(s) disponível(is) · dados locais, não conexão ao vivo');let grid=block(host,'div','b-portals');for(let s of active){let b=button('',()=>route(0,s),'b-portal');block(b,'span','b-portal-gem','✦');block(b,'strong','',s.name||'Cena sem nome');block(b,'small','',s.type||'Cena');block(b,'small','b-muted',s._origin?'Dragon Ball Versus original · leitura':'Criada na beta');grid.append(b)}if(!active.length)block(grid,'p','b-muted','Nenhuma cena disponível para este personagem. Crie uma cena de teste ou abra o Dragon Ball Versus original para conferir suas histórias.');}
 function arenaSelection(){
@@ -1228,9 +1604,11 @@ async function generate(s){
 }
 function renderScene(host){let l=local(scene),s=scene,k=key(s);let chamber=block(host,'div','b-chamber');let left=block(chamber,'aside','b-card b-side');block(left,'div','b-kicker','PERSONAGEM');avatar(left);let center=block(chamber,'section','b-card b-editor');center.dataset.sceneKey=k;if(room===4){center.classList.add('arena-editor');block(center,'p','arena-selection').setAttribute('aria-live','polite');arenaSelection()}let tabs=block(center,'div','b-tabs');for(let [v,t] of [['received','Recebidas'],['write','Minha cena'],['history','Histórico']])tabs.append(button(t,()=>{tab=v;render()},'b-btn '+(tab===v?'b-primary':'b-secondary')));if(tab==='received'){field(center,'Narrações recebidas',l.received,v=>{l.received=v;save()},'Cole as cenas dos outros participantes…');center.append(button('Preparar resposta',()=>{tab='write';render()},'b-btn b-primary'))}
 else if(tab==='history'){let rows=historyText(s);if(!rows.length)block(center,'p','b-muted','Nenhum registro ainda.');for(let t of rows){let det=block(center,'details','b-entry');block(det,'summary','',t.slice(0,95)+(t.length>95?'…':''));block(det,'pre','b-sheet',t)}}
-else{field(center,'Sua intenção',l.idea,v=>{l.idea=v;save()},'O que seu personagem pretende fazer?');let actions=block(center,'div','b-actions');let g=button(busy.has(k)?'✦ Gerando…':'✦ Gerar cena',()=>generate(s),'b-btn b-primary g-generate');g.disabled=busy.has(k);actions.append(g,button('Copiar prompt',()=>copy(promptText(s))),button('Conexão IA',diagnostics,'b-btn b-secondary'));let feedback=block(center,'p','g-scene-notice',notice);feedback.hidden=!notice;feedback.setAttribute('role','status');block(center,'div','b-energy g-generation-progress').hidden=!busy.has(k);let copyButton;let out=field(center,'Cena gerada / edição manual',l.output,v=>{l.output=v;if(copyButton&&room===4)copyButton.disabled=!v.trim();save()},'O resultado aparecerá aqui. Você também pode escrever manualmente.');out.rows=9;out.classList.add('g-scene-output');let actions2=block(center,'div','b-actions');copyButton=button(room===4?'Copiar pro WhatsApp':'Copiar cena',()=>copy(l.output),'b-btn b-primary'+(room===4?' arena-copy':''));if(room===4)copyButton.disabled=!l.output.trim();actions2.append(copyButton,button('Salvar no histórico',()=>{if(!l.output.trim())return msg('Escreva ou gere uma cena primeiro.');if(l.history.at(-1)?.text===l.output)return msg('Esta versão já está no histórico.');l.history.push({text:l.output,at:Date.now()});save();msg('Salvo na beta.')}));}
+else{field(center,'Sua intenção',l.idea,v=>{l.idea=v;save()},'O que seu personagem pretende fazer?');let actions=block(center,'div','b-actions');let g=button(busy.has(k)?'✦ Gerando…':'✦ Gerar cena',()=>generate(s),'b-btn b-primary g-generate');g.disabled=busy.has(k);actions.append(g,button('Copiar prompt',()=>copy(promptText(s))),button('Conexão IA',diagnostics,'b-btn b-secondary'));let feedback=block(center,'p','g-scene-notice',notice);feedback.hidden=!notice;feedback.setAttribute('role','status');block(center,'div','b-energy g-generation-progress').hidden=!busy.has(k);let copyButton;let out=field(center,'Cena gerada / edição manual',l.output,v=>{l.output=v;if(copyButton&&room===4)copyButton.disabled=!v.trim();save()},'O resultado aparecerá aqui. Você também pode escrever manualmente.');out.rows=9;out.classList.add('g-scene-output');let actions2=block(center,'div','b-actions');copyButton=button(room===4?'Copiar pro WhatsApp':'Copiar cena',()=>copy(l.output),'b-btn b-primary'+(room===4?' arena-copy':''));if(room===4)copyButton.disabled=!l.output.trim();actions2.append(copyButton,button('▶ Encenar no 3D',()=>playStageFrom(s),'b-btn b-secondary'),button('◇ Montar cenário',()=>{
+ station=null;render();const world=root.querySelector('.b-world');if(world)stageEditor(world,s);
+ },'b-btn b-secondary'),button('Salvar no histórico' ,()=>{if(!l.output.trim())return msg('Escreva ou gere uma cena primeiro.');if(l.history.at(-1)?.text===l.output)return msg('Esta versão já está no histórico.');l.history.push({text:l.output,at:Date.now()});save();msg('Salvo na beta.')}));}
 let right=block(chamber,'aside','b-card b-side b-info');block(right,'div','b-kicker','CANAL NARRATIVO');block(right,'strong','',s.name);block(right,'small','b-muted',s._origin?'Cena importada para consulta':'Cena exclusiva da beta');block(right,'p','b-muted','Os rascunhos não mexem no status. As ativações no 3D alteram só o status desta cena, não a ficha original.');skillBar(host)}
-document.querySelector('.preview').textContent='BETA 1.5.5';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
+document.querySelector('.preview').textContent='BETA 1.5.6';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
 refresh();restoreSelection();document.querySelector('.hero-tag').firstChild.textContent=String(hero.name||'Personagem').toUpperCase();mountHUD(hub,null);refreshPowerLook();let toast=block(document.body,'div','g-toast');toast.id='versusToast';toast.hidden=true;toast.setAttribute('role','status');document.body.append(button('⚙ IA / Erros',diagnostics,'g-debug-button'));window.addEventListener('error',e=>{if(e.error)failAction('JavaScript',e.error)});window.addEventListener('unhandledrejection',e=>failAction('ação assíncrona',e.reason));
 for(let parent of [$('labels'),$('nav')])parent.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let i=Array.from(parent.children).indexOf(b);if(i<0||i>5)return;e.preventDefault();e.stopImmediatePropagation();if(window.atlasTravel)window.atlasTravel(i,()=>route(i));else route(i)},true);
 document.addEventListener('keydown',e=>{if(!root.hidden&&e.key==='Escape'&&!['TEXTAREA','INPUT','SELECT'].includes(document.activeElement?.tagName)){if(document.querySelector('.g-debug-panel')){document.querySelector('.g-debug-panel').remove()}else if(document.querySelector('.g-info-overlay')){document.querySelector('.g-info-overlay').remove()}else if(station){document.querySelector('.r-console-head button')?.click()}else if(scene)route(0);else goHub()}});
