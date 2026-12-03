@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08131c"><title>ATLAS 3D · Laboratório visual</title>
+<style>
+:root{color-scheme:dark;--bg:#08131c;--fg:#edf8f6;--muted:#92aab1;--line:#243b46;--accent:#75e6c5;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,a:focus-visible{outline:2px solid #e8ca7a;outline-offset:4px}[hidden]{display:none!important}
+.shell{max-width:1500px;margin:auto;padding:16px clamp(12px,3vw,40px) 20px}.header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0 17px}.brand{display:flex;align-items:center;gap:11px}.emblem{width:43px;height:43px;border:1px solid #44786e;border-radius:12px;display:grid;place-items:center;color:#92f6d8;font-size:25px;background:#15312f;box-shadow:0 0 18px #57d7ad19}.brand strong{display:block;font-size:19px;letter-spacing:.13em}.brand small,.eyebrow{font-size:10px;color:#8eb6b4;letter-spacing:.17em;text-transform:uppercase;font-weight:700}.preview{border:1px solid #456052;color:#e9ce92;padding:5px 8px;border-radius:7px;font-size:10px;letter-spacing:.08em;white-space:nowrap}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:10px 0 14px}.intro h1{margin:5px 0;font-size:clamp(24px,4vw,40px);letter-spacing:-.05em;line-height:1.08}.intro p{margin:4px 0;color:var(--muted);font-size:13px}.live{font-size:11px;color:#a8d8c8;white-space:nowrap}.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#75e6c5;margin-right:5px}
+.world{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;min-height:410px;background:#060d16}.stage{height:clamp(410px,64vh,710px);position:relative;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas.grabbing{cursor:grabbing}.labels{position:absolute;inset:0;pointer-events:none}.portal-label{position:absolute;transform:translate(-50%,-50%);display:flex;gap:6px;align-items:center;background:#081922ed;border:1px solid var(--accent);border-radius:8px;padding:6px 9px;color:#f5ffff;pointer-events:auto;white-space:nowrap;font-weight:700;font-size:11px;box-shadow:0 3px 16px #0008}.portal-label.selected{background:var(--accent);color:#07191d}.portal-icon{color:var(--accent);font-size:15px}.selected .portal-icon{color:#07191d}.hero-tag{position:absolute;transform:translate(-50%,-50%);pointer-events:none;text-align:center;white-space:nowrap;color:#d4f5e7;font-weight:800;font-size:10px;letter-spacing:.1em;text-shadow:0 2px 5px #000;z-index:110}.hero-tag small{display:block;color:#b5a984;font-size:9px;letter-spacing:.07em}
+.hud{position:absolute;top:14px;left:15px;pointer-events:none;font-size:10px;letter-spacing:.1em;color:#75949d}.hud b{display:block;color:#e2f3f3;font-size:12px;letter-spacing:.08em;margin-bottom:4px}.controls{position:absolute;right:12px;top:12px;display:grid;gap:6px;z-index:120}.controls button{height:35px;min-width:35px;border:1px solid #3b5862;border-radius:9px;background:#0b1b27dd;color:#c9e2e5;font-size:15px}.controls button[aria-pressed=true]{border-color:#75e6c5;color:#75e6c5}.hint{position:absolute;bottom:11px;left:14px;font-size:11px;color:#a7bac2;pointer-events:none}.nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:10px}.nav button{border:1px solid var(--line);border-radius:12px;background:#0d1e29;padding:10px 3px;display:grid;justify-items:center;gap:4px;min-width:0}.nav button span{font-size:24px;color:var(--accent);line-height:1.2}.nav button small{font-size:10px;font-weight:700}.nav button.active{border-color:var(--accent);background:#18323b}
+.panel{position:absolute;z-index:130;right:13px;bottom:13px;width:min(325px,calc(100% - 26px));max-height:90%;overflow:auto;outline:0;background:#101f2aee;border:1px solid var(--accent);border-radius:15px;padding:16px;box-shadow:0 10px 40px #0009;backdrop-filter:blur(15px)}.panel-head{display:flex;align-items:center;gap:10px}.section-icon{font-size:26px;color:var(--accent);border:1px solid var(--accent);border-radius:10px;display:grid;place-items:center;width:45px;height:45px;flex:none}.panel h2{margin:0;font-size:23px}.panel .eyebrow{color:var(--accent);font-size:9px}.close{margin-left:auto;align-self:start;background:transparent;border:0;font-size:24px;color:#d7e4e6}.panel p{font-size:13px;line-height:1.5;color:#b2c7cc;margin:12px 0}.detail,.demo-choice{display:block;width:100%;text-align:left;background:#142b37;border:1px solid #2b424e;padding:10px;border-radius:9px;font-size:12px;margin:5px 0}.mission{display:flex;align-items:center;justify-content:space-between;gap:8px}.mission button{background:var(--accent);color:#08141b;border:0;border-radius:6px;padding:6px 9px;font-size:11px;font-weight:800}.mission button:disabled{opacity:.45}.bar{height:5px;border-radius:5px;background:#293f4a;margin-top:7px}.bar i{display:block;height:100%;background:var(--accent);border-radius:5px}.action{background:var(--accent);color:#08171c;border:0;border-radius:10px;padding:11px;width:100%;font-weight:800;margin-top:8px}.note{font-size:11px!important;color:#91aab2!important}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;color:#8da2ad;font-size:11px;line-height:1.4}.footer a{color:#b0e8d8;text-decoration:none;white-space:nowrap}
+@media(max-width:600px){.shell{padding:12px 10px 16px}.header{padding-bottom:10px}.brand strong{font-size:16px}.intro{margin:6px 0 10px}.intro p{font-size:11px}.live{display:none}.stage{height:clamp(380px,60vh,530px)}.world{min-height:380px;border-radius:15px}.portal-label{font-size:9px;padding:4px 6px;gap:4px}.portal-icon{font-size:12px}.panel{max-height:65%;bottom:8px;right:8px;width:calc(100% - 16px);padding:12px}.panel h2{font-size:19px}.panel p{margin:7px 0;font-size:12px}.panel .detail{padding:7px}.nav{gap:4px}.nav button{padding:8px 1px}.nav button span{font-size:19px}.nav button small{font-size:9px}.hint{font-size:9px}.controls button{min-width:31px;height:31px}.hud{font-size:8px}.hud b{font-size:10px}}
+</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>ATLAS / 3D</strong><small>Dragon RPG · Visual Lab</small></div></div><span class="preview">PROTÓTIPO 01</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
+<section class="world"><div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="Hub tridimensional. Arraste para girar a câmera; use os botões para abrir as áreas."></canvas><div class="labels" id="labels"></div><div class="hero-tag" id="heroTag">MELINOR<small>AVATAR DE TESTE</small></div><div class="hud"><b>ATLAS STATION</b>SECTOR 01 · SADALA</div><div class="controls"><button id="orbit" aria-label="Giro automático" aria-pressed="false" title="Giro automático">⟳</button><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="reset" aria-label="Restaurar câmera" title="Restaurar câmera">⌂</button></div><div class="hint">↔ Arraste para girar · Toque em um portal</div></div>
+<aside class="panel" id="panel" tabindex="-1" hidden><div class="panel-head"><div class="section-icon" id="sectionIcon"></div><div><div class="eyebrow" id="sectionKicker"></div><h2 id="sectionName"></h2></div><button class="close" id="close" aria-label="Fechar">×</button></div><p id="sectionBody"></p><div id="sectionItems"></div><button class="action" id="sectionAction"></button></aside></section><nav class="nav" id="nav" aria-label="Áreas do ATLAS"></nav><footer class="footer"><span>Ambiente experimental · dados fictícios · sem acesso à sua ficha ou API.</span><a href="../">ATLAS original ↗</a></footer></main><script>(function atlasPreview(){
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('scene'), ctx=canvas.getContext('2d'), stage=$('stage');
+const data=[
+{name:'Cenas',icon:'✦',color:'#75e6c5',desc:'Estúdio de escrita',body:'Escolha como iniciar uma cena, continue uma história ou revise suas respostas.',items:['Selecionar cena','Iniciar nova cena','Continuar cena recebida'],action:'Abrir estúdio'},
+{name:'Fichas',icon:'◈',color:'#69cfff',desc:'Arquivo de personagens',body:'Veja uma ficha de demonstração e explore os atributos do personagem.',items:['Melinor · Half Saiyajin','Level 56 · Rank A-2','HP 1.000 · Ki 336/560'],action:'Visualizar ficha'},
+{name:'Missões',icon:'▤',color:'#e8ca7a',desc:'Central de operações',body:'Temporada Apocalipse Chuvoso. Acompanhe o progresso diário de cada missão.',items:['Autodefesa · 0/2','Salvamento · 0/2','Interação · 0/5'],action:'Ver missões'},
+{name:'Social',icon:'◎',color:'#ba9bff',desc:'Comunicação e aliados',body:'Encontre jogadores, acompanhe encontros e organize suas interações.',items:['Jogadores','Cenas em andamento','Mensagens pendentes'],action:'Abrir comunicação'},
+{name:'Arena',icon:'⚔',color:'#ff917e',desc:'Simulador de combate',body:'Uma área de treinamento para visualizar o combate, os atributos e as técnicas.',items:['Combate','Técnicas','Calculadora de atributos'],action:'Entrar na arena'},
+{name:'ADM',icon:'◇',color:'#f4a3ce',desc:'Centro administrativo',body:'Área de demonstração das ferramentas de organização e balanceamento do RPG.',items:['Poderes e habilidades','Nerfs','Regras do universo'],action:'Abrir administração'}
+];
+const TAU=Math.PI*2, points=data.map((d,i)=>{let a=i*TAU/6;return {...d,x:5.2*Math.sin(a),z:5.2*Math.cos(a),a}});
+let yaw=.28,pitch=.63,zoom=1,selected=-1,targetYaw=null,auto=false,drag=null,dirty=true, W=0,H=0,DPR=1,frame=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const labels=[], nav=$('nav');const sampleProgress=[0,0,0];
+function select(i,move=true){
+ selected=i;const d=points[i];if(!d)return;auto=false;if(move){let desired=d.a+.3;while(desired-yaw>Math.PI)desired-=TAU;while(desired-yaw<-Math.PI)desired+=TAU;targetYaw=desired}
+ $('panel').hidden=false;$('panel').style.setProperty('--accent',d.color);
+ $('sectionIcon').textContent=d.icon;$('sectionName').textContent=d.name;$('sectionKicker').textContent=d.desc;$('sectionBody').textContent=d.body;
+ $('sectionItems').replaceChildren();for(const item of d.items){const li=document.createElement('div');li.className='detail';li.textContent=item;$('sectionItems').append(li)}
+ $('sectionAction').textContent=d.action;$('sectionAction').onclick=()=>showDetail(i);
+ $('panel').scrollTop=0;$('panel').focus({preventScroll:true});
+ labels.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));nav.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',i===j));dirty=true;
+}
+function showDetail(i){
+ const host=$('sectionItems');host.replaceChildren();const d=data[i];$('sectionAction').hidden=true;
+ if(i===2){['Autodefesa','Salvamento','Interação'].forEach((n,j)=>{const max=[2,2,5][j];const row=document.createElement('div');row.className='detail mission';const label=document.createElement('span'),b=document.createElement('button');label.textContent=n+' · '+sampleProgress[j]+'/'+max;b.textContent=j===2?'Começar':'Simular';b.disabled=sampleProgress[j]>=max;b.onclick=()=>{sampleProgress[j]=Math.min(max,sampleProgress[j]+1);showDetail(i)};row.append(label,b);host.append(row)})}
+ else if(i===1){[['HP',1000,1000],['Ki',336,560],['Velocidade',10000,15000]].forEach(([n,v,max])=>{const row=document.createElement('div');row.className='detail';const label=document.createElement('div');label.textContent=n+' · '+v.toLocaleString('pt-BR');const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('i');fill.style.width=(v/max*100)+'%';bar.append(fill);row.append(label,bar);host.append(row)})}
+ else{for(const item of d.items){const b=document.createElement('button');b.className='demo-choice';b.textContent=item;b.onclick=()=>{$('demoMessage').textContent='Demonstração: '+item+'. Nenhum dado real foi alterado.'};host.append(b)}}
+ const msg=document.createElement('p');msg.id='demoMessage';msg.className='note';msg.textContent='Dados de demonstração · sem conexão com a versão original.';host.append(msg);
+}
+function closePanel(){selected=-1;targetYaw=null;$('panel').hidden=true;$('sectionAction').hidden=false;labels.forEach(b=>b.setAttribute('aria-pressed','false'));nav.querySelectorAll('button').forEach(b=>b.classList.remove('active'));dirty=true}
+for(const [i,p] of points.entries()){
+ const b=document.createElement('button');b.className='portal-label';b.style.setProperty('--accent',p.color);b.innerHTML='<span class="portal-icon"></span><span class="portal-name"></span>';b.firstChild.textContent=p.icon;b.lastChild.textContent=p.name;b.setAttribute('aria-pressed','false');b.onclick=()=>{ $('sectionAction').hidden=false;select(i)};$('labels').append(b);labels.push(b);
+ const n=document.createElement('button');n.style.setProperty('--accent',p.color);n.innerHTML='<span></span><small></small>';n.firstChild.textContent=p.icon;n.lastChild.textContent=p.name;n.onclick=()=>{$('sectionAction').hidden=false;select(i)};nav.append(n);
+}
+$('close').onclick=closePanel;$('reset').onclick=()=>{closePanel();yaw=.28;pitch=.63;zoom=1;auto=false;dirty=true};$('orbit').onclick=()=>{auto=!auto;targetYaw=null;$('orbit').setAttribute('aria-pressed',String(auto));dirty=true};
+$('zoomIn').onclick=()=>{zoom=Math.min(1.65,zoom+.16);dirty=true};$('zoomOut').onclick=()=>{zoom=Math.max(.7,zoom-.16);dirty=true};
+function resize(){const rect=stage.getBoundingClientRect();W=rect.width;H=rect.height;DPR=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);dirty=true}
+new ResizeObserver(resize).observe(stage);resize();
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};auto=false;targetYaw=null;canvas.setPointerCapture(e.pointerId);canvas.classList.add('grabbing')});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(drag.x-e.clientX)*.007;pitch=Math.max(.30,Math.min(1.05,drag.pitch+(e.clientY-drag.y)*.004));dirty=true});
+function end(){drag=null;canvas.classList.remove('grabbing')}canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(1.65,zoom*Math.exp(-e.deltaY*.001)));dirty=true},{passive:false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if(e.target===canvas){if(e.key==='ArrowLeft')yaw-=.2;else if(e.key==='ArrowRight')yaw+=.2;else return;e.preventDefault();dirty=true}});
+function project(v){
+ const [x,y,z]=v, yy=y-.7, radial=x*Math.sin(yaw)+z*Math.cos(yaw), side=x*Math.cos(yaw)-z*Math.sin(yaw);
+ const depth=18-radial*Math.cos(pitch)-yy*Math.sin(pitch), up=yy*Math.cos(pitch)-radial*Math.sin(pitch);
+ const scale=Math.min(W/16,H/13.5)*18*zoom/Math.max(3,depth);
+ return {x:W*.5+side*scale,y:H*.49-up*scale,z:depth,scale};
+}
+function rgba(hex,a){return 'rgba('+parseInt(hex.slice(1,3),16)+','+parseInt(hex.slice(3,5),16)+','+parseInt(hex.slice(5,7),16)+','+a+')'}
+let faces=[];
+function poly(v,fill,stroke=null,width=1){const p=v.map(project);faces.push({p,depth:p.reduce((s,q)=>s+q.z,0)/p.length,fill,stroke,width})}
+function ring(x,y,z,r,n=48){return Array.from({length:n},(_,i)=>[x+Math.cos(i*TAU/n)*r,y,z+Math.sin(i*TAU/n)*r])}
+function cylinder(x,z,y,r,h,color,n=32){
+ const bottom=ring(x,y,z,r,n),top=ring(x,y+h,z,r,n);
+ for(let i=0;i<n;i++)poly([bottom[i],bottom[(i+1)%n],top[(i+1)%n],top[i]],rgba(color,.18+(.5+.5*Math.cos(i*TAU/n-yaw))*.16),rgba(color,.28),.5);
+ poly(top,'#142a32',rgba(color,.86),1.4);
+}
+function box(x,y,z,w,h,d,color,angle=0){
+ const v=[[-w/2,0,-d/2],[w/2,0,-d/2],[w/2,0,d/2],[-w/2,0,d/2],[-w/2,h,-d/2],[w/2,h,-d/2],[w/2,h,d/2],[-w/2,h,d/2]].map(([a,b,c])=>[x+a*Math.cos(angle)+c*Math.sin(angle),y+b,z-a*Math.sin(angle)+c*Math.cos(angle)]);
+ [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]].forEach((f,i)=>poly(f.map(j=>v[j]),rgba(color,[.48,.32,.60,.37,.82][i]),rgba(color,.55),.6))
+}
+function line(v,color,width=1){const p=v.map(project);ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+function glow(v,color,r){const p=project(v);const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*p.scale);g.addColorStop(0,rgba(color,.30));g.addColorStop(1,rgba(color,0));ctx.fillStyle=g;ctx.fillRect(p.x-r*p.scale,p.y-r*p.scale,r*p.scale*2,r*p.scale*2)}
+function draw(time){
+ if(!W||!H)return;ctx.clearRect(0,0,W,H);
+ const bg=ctx.createRadialGradient(W/2,H*.45,0,W/2,H*.45,Math.max(W,H)*.64);bg.addColorStop(0,'#102b35');bg.addColorStop(1,'#060d16');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ // Fixed deterministic stars and a world-space floor grid.
+ for(let i=0;i<110;i++){const x=((i*73.191)%100)/100*W,y=((i*29.713)%100)/100*H;ctx.fillStyle=i%7===0?'#72b8c9':'#415867';ctx.globalAlpha=.3+(i%5)*.11;ctx.fillRect(x,y,i%7===0?1.6:1,1)}ctx.globalAlpha=1;
+ for(let i=-12;i<=12;i++){line([[i,-.12,-12],[i,-.12,12]],'rgba(83,165,170,.075)');line([[-12,-.12,i],[12,-.12,i]],'rgba(83,165,170,.075)')}
+ for(const r of [3.2,5.2,7.2])line([...ring(0,-.07,0,r),ring(0,-.07,0,r)[0]],'rgba(110,210,200,.21)',1);
+ for(const p of points){line([[0,-.05,0],[p.x,-.05,p.z]],rgba(p.color,.23),1.5);glow([p.x,.2,p.z],p.color,1.7)}glow([0,.8,0],'#65e8be',2.8);
+ faces=[];cylinder(0,0,0,2.1,.28,'#50d4ac',48);cylinder(0,0,.28,1.65,.16,'#85f3d0',48);
+ for(let i=0;i<points.length;i++){const p=points[i],a=p.a;
+  cylinder(p.x,p.z,0,1.28,.20,p.color,6);
+  cylinder(p.x,p.z,.20,1.04,.09,p.color,6);
+  // Portal as a true spatial upright hexagonal ring, facing the center.
+  const tangent=[Math.cos(a),0,-Math.sin(a)];const back=[Math.sin(a)*.25,0,Math.cos(a)*.25];
+  const v=(r,j)=>[p.x+tangent[0]*Math.cos(j*TAU/6+Math.PI/6)*r+back[0],1.22+Math.sin(j*TAU/6+Math.PI/6)*r,p.z+tangent[2]*Math.cos(j*TAU/6+Math.PI/6)*r+back[2]];
+  for(let j=0;j<6;j++)poly([v(1.02,j),v(1.02,j+1),v(.84,j+1),v(.84,j)],rgba(p.color,i===selected?.92:.61),p.color,1);
+  poly(Array.from({length:6},(_,j)=>v(.81,j)),rgba(p.color,i===selected?.22:.085),rgba(p.color,.35));
+  box(p.x+tangent[0]*.8,.29,p.z+tangent[2]*.8,.18,.75,.18,p.color,a);
+  box(p.x-tangent[0]*.8,.29,p.z-tangent[2]*.8,.18,.75,.18,p.color,a);
+ }
+ // Central low-poly avatar, constructed from 3D geometry.
+ const bob=reduced?0:Math.sin(time*.0016)*.055;const y=.48+bob, a=.16;
+ box(-.23,y,0,.28,.68,.32,'#74868e',a);box(.23,y,0,.28,.68,.32,'#74868e',a);
+ box(-.23,y-.04,.09,.34,.18,.52,'#283b44',a);box(.23,y-.04,.09,.34,.18,.52,'#283b44',a);
+ box(0,y+.68,0,.72,.78,.43,'#5fe1bb',a);box(0,y+.67,0,.77,.12,.49,'#d5b66b',a);
+ box(-.51,y+.72,0,.25,.70,.28,'#718b91',a);box(.51,y+.72,0,.25,.70,.28,'#718b91',a);
+ box(0,y+1.46,0,.48,.50,.43,'#e2b591',a);
+ const base=ring(0,y+1.83,0,.37,7);for(let i=0;i<7;i++)poly([base[i],base[(i+1)%7],[Math.cos(i*TAU/7)*.20,y+2.33+(i%3)*.1,Math.sin(i*TAU/7)*.20]],'#20313e','#728695',.7);
+ faces.sort((a,b)=>b.depth-a.depth);
+ for(const f of faces){ctx.beginPath();f.p.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();if(f.fill){ctx.fillStyle=f.fill;ctx.fill()}if(f.stroke){ctx.strokeStyle=f.stroke;ctx.lineWidth=f.width;ctx.stroke()}}
+ for(let i=0;i<points.length;i++){const p=points[i],q=project([p.x,2.48,p.z]);const b=labels[i];b.style.left=q.x+'px';b.style.top=q.y+'px';b.style.zIndex=String(Math.round(100-q.z));b.style.opacity=q.z>21?.78:1;b.classList.toggle('selected',selected===i)}
+ const p=project([0,3.02+bob,0]);$('heroTag').style.left=p.x+'px';$('heroTag').style.top=p.y+'px';
+}
+function loop(t){if(auto&&!reduced){yaw+=.004;dirty=true}if(targetYaw!==null){const d=targetYaw-yaw;if(reduced||Math.abs(d)<.005){yaw=targetYaw;targetYaw=null}else yaw+=d*.09;dirty=true}if(dirty||(!reduced&&frame++%3===0)){draw(t);dirty=false}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+})();</script></body></html>
