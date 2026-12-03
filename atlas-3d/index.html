@@ -109,7 +109,8 @@ body:has(.r-focused) .g-toast{display:none}
 .arena-editor .b-actions .arena-copy{min-height:44px;background:#15534a;color:#effffa;border-color:#83d6a7}
 .arena-editor .arena-copy:disabled{opacity:.55}
 @media(max-width:390px){.arena-primary{padding-inline:7px}.arena-picker .b-actions button{width:100%}}
-</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.5.2</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
+.g-power-section{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px}.g-power-section p{margin:0}.g-power-section .g-concept{margin:0}.g-next-turn{padding:5px 8px;min-height:28px;font-size:10px}.g-extra{max-height:29vh;overflow:auto}
+</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.5.3</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
 <section class="world"><div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="Hub tridimensional. Arraste para girar a câmera; use os botões para abrir as áreas."></canvas><div class="labels" id="labels"></div><div class="hero-tag" id="heroTag">MELINOR<small>AVATAR DE TESTE</small></div><div class="hud"><b>VERSUS STATION</b>SECTOR 01 · SADALA</div><div class="controls"><button id="orbit" aria-label="Giro automático" aria-pressed="false" title="Giro automático">⟳</button><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="reset" aria-label="Restaurar câmera" title="Restaurar câmera">⌂</button></div><div class="hint">↔ Arraste para girar · Toque em um portal</div></div>
 <aside class="panel" id="panel" tabindex="-1" hidden><div class="panel-head"><div class="section-icon" id="sectionIcon"></div><div><div class="eyebrow" id="sectionKicker"></div><h2 id="sectionName"></h2></div><button class="close" id="close" aria-label="Fechar">×</button></div><p id="sectionBody"></p><div id="sectionItems"></div><button class="action" id="sectionAction"></button></aside></section><nav class="nav" id="nav" aria-label="Áreas do ATLAS"></nav><footer class="footer"><span>Ambiente experimental · dados fictícios · sem acesso à sua ficha ou API.</span><a href="../">Dragon Ball Versus original ↗</a></footer></main><script>(function atlasPreview(){
 'use strict';
@@ -235,7 +236,7 @@ function block(parent,tag,cls,t){let n=el(tag,cls,t);parent.append(n);return n}
 function redact(v){let t=String(v??'');try{let k=localStorage.getItem('rpgGeminiKey');if(k)t=t.split(k).join('[CHAVE OCULTA]')}catch{}return t.replace(/AIza[0-9A-Za-z_-]{20,}/g,'[CHAVE OCULTA]').slice(0,500)}
 function failAction(label,e){window.AtlasErrorReport?.error('Versus 3D',label,e);msg('Falha em '+(label||'controle')+': '+redact(e?.message||e))}
 async function copySafe(t){try{await navigator.clipboard.writeText(t);return true}catch{}let a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:0;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
-function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.5.2\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
+function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.5.3\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
 async function checkGeminiConnection(model){
  const api=(localStorage.getItem('rpgGeminiKey')||'').trim();
  if(!api)throw new Error('Salve sua chave localmente antes de verificar.');
@@ -262,49 +263,230 @@ function diagnostics(){document.querySelector('.g-debug-panel')?.remove();let p=
 function readScenes(){let list=source.iso?arr(hero.dt?.scenes):arr(source.scenes);return [...list.map(s=>({...s,_origin:true})),...store.created.filter(s=>s.hero===hero.id)].filter(s=>!window.AtlasBulkArchive?.archived(hero).has(String(s.id)))}
 function key(s){return hero.id+'::'+s.id}
 function local(s){let k=key(s),l=store.scenes[k];if(!l||typeof l!=='object')l=store.scenes[k]={};for(let f of ['idea','received','output'])if(typeof l[f]!=='string')l[f]=String(l[f]??'');if(!Array.isArray(l.history))l.history=[];return l}
-function base(s){let f=hero.fx||{},e=s?.est||{};return {...f,hp:e.hp??f.hp,ki:e.ki??f.ki}}
+const STATUS_LABELS={hp:'HP máximo',ki:'Ki máximo',vel:'Velocidade',df:'Dano físico',dk:'Dano de Ki',ef:'Defesa física',ek:'Defesa de Ki',rc:'Redução do gasto de Ki',all:'Velocidade, dano e defesas'};
+ const STATUS_FIELDS={hp:'hpm',ki:'kim',vel:'vel',df:'df',dk:'dk',ef:'ef',ek:'ek'};
+ const owns=(o,k)=>Object.prototype.hasOwnProperty.call(o||{},k);
+ function statNumber(raw){
+  if(raw==null||String(raw).trim()==='')return null;
+  const s=String(raw).trim().replace(/−/g,'-');
+  if(!/^[+-]?(?:\d+(?:[.,]\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?)$/.test(s))return null;
+  const n=Number(s.replace(/\.(?=\d{3}(?:[.,]|$))/g,'').replace(',','.'));
+  return Number.isFinite(n)&&Math.abs(n)<=Number.MAX_SAFE_INTEGER?n:null;
+ }
+ function amount(raw){
+  const m=String(raw??'').trim().match(/^\+?(\d+(?:[.,]\d+)*)(\s*%)?(?:\s+(?:d[eo]\s+)?(?:ki|hp|vida)(?:\s+m[aá]xim[oa])?)?$/i);
+  if(!m)return /^(?:sem (?:custo|gasto)(?: de ki)?|gr[aá]tis)$/i.test(String(raw??'').trim())?{n:0,pct:false}:null;
+  const n=statNumber(m[1]);return n==null?null:{n,pct:!!m[2]};
+ }
+ function rounds(raw,type){
+  const s=String(raw??'').trim().toLowerCase();
+  if(/^(?:sem recarga|sem cooldown)$/.test(s)&&type==='cd')return 0;
+  if(/^(?:instant[aâ]ne[oa]|imediat[oa])$/.test(s)&&type==='dur')return 0;
+  if(/^(?:at[eé] (?:desativar|ser desativad[oa])|sem limite|permanente)$/.test(s)&&type==='dur')return null;
+  const m=s.match(/^(\d+)(?:\s*(?:turnos?|cenas?))?$/);
+  return m&&Number.isSafeInteger(+m[1])?+m[1]:undefined;
+ }
+ function buffRows(v){
+  return [{s:v?.s,p:v?.p},...arr(v?.m)].flatMap(r=>{
+   const n=statNumber(r?.p);
+   return owns(STATUS_LABELS,r?.s)&&n!==null&&n>=-100&&n!==0?[{s:r.s,p:n}]:[];
+  });
+ }
+ function combatScope(s){return JSON.stringify([String(hero.id),s?'cena':'area',s?String(s.id):room]);}
+ function combatState(s){return store.combat3d?.[combatScope(s)]||{step:0,vitals:{},active:{},ready:{},selected:{},excluded:{}}}
+ function importedStatus(s,excluded={},step=0){
+  const f=hero.fx||{},e=s?.est||{},vs=hero.iv||{};
+  let rows=[],active=s?e.iv||{}:{},keys=[];
+  const add=(name,values)=>rows.push({name,values,t:0,g:0});
+  const manual=s?e.bfx:null;
+  if(manual)add('',Object.entries(manual).map(([s,p])=>({s,p:statNumber(p)||0})));
+  for(const b of arr(s?e.mbfs:null)) if(b?.values)add('',Object.entries(b.values).map(([s,p])=>({s,p:statNumber(p)||0})));
+  for(const [k,v] of Object.entries(active).sort((a,b)=>(+a[1]?.onAt||0)-(+b[1]?.onAt||0)))if(v?.on&&owns(vs,k)&&!owns(excluded,k)){
+   const data=vs[k],values=buffRows(data),dt=Number(data.du)||Number(String(data.d||'').match(/(\d+)\s*(?:turnos?|cenas?)/i)?.[1])||Number(v.ed)||0;
+   if(dt>0&&(+v.t||0)+step>=dt)continue;
+   keys.push(k);
+   const g=statNumber(data.g)||0;
+   rows.push({name:k.split(' (')[0],values,t:(+v.t||0)+step,g});
+  }
+  return {f:{...f,hp:e.hp??f.hpm??f.hp,ki:e.ki??f.kim??f.ki},rows,keys,kiCap:statNumber(e.kiCap),reduction:statNumber(hero.kred)||0};
+ }
+ function buffValue(r,k){return r.values.reduce((acc,v)=>acc+(v.s===k||(v.s==='all'&&['vel','df','dk','ef','ek'].includes(k))?v.p+(r.g||0)*(r.t||0):0),0)}
+ function modifiers(rows,k){
+  let seen=new Set(),out=[];
+  for(const r of rows){
+   let p=buffValue(r,k),key=r.name+'|'+p;
+   if(!p||(r.name&&seen.has(key)))continue;
+   if(r.name)seen.add(key);
+   out.push(p);
+  }
+  return out;
+ }
+ function combatValues(s,state=combatState(s)){
+  let src=importedStatus(s,state.excluded,state.step),f={...src.f},rows=[...src.rows,...Object.values(state.active).map(r=>({...r,t:Math.max(0,state.step-r.from)}))];
+  for(const [k,field] of Object.entries(STATUS_FIELDS)){
+   let n=statNumber(f[field]);
+   if(n!==null)f[field]=modifiers(rows,k).reduce((v,p)=>Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Math.round(v*(1+p/100)))),n);
+  }
+  for(const [k,field] of [['hp','hpm'],['ki','kim']]){
+   const saved=state.vitals[k],n=statNumber(saved?.n??src.f[k]);
+   if(n===null)continue;
+   const cap=statNumber(f[field]),prev=statNumber(saved?.cap??(k==='ki'?src.kiCap??src.f.kim:src.f.hpm));
+   const adjusted=k==='ki'&&cap!==null&&prev!==null?n+cap-prev:n;
+   f[k]=cap!==null?Math.max(0,Math.min(adjusted,cap)):Math.max(0,n);
+  }
+  return {...f,kiReduction:Math.min(100,Math.max(0,src.reduction+modifiers(rows,'rc').reduce((a,b)=>a+b,0)))};
+ }
+ function saveCombat(s,next){
+  const id=combatScope(s);
+  store.combat3d=store.combat3d||{};
+  const prev=store.combat3d[id];
+  store.combat3d[id]=next;
+  if(save())return true;
+  if(prev)store.combat3d[id]=prev;else delete store.combat3d[id];
+  return false;
+ }
+ function mechanic(p){
+  const dur=rounds(p.dur,'dur');
+  const cost=p.mode==='concept'||p.mode==='visual'?{n:0,pct:false}:amount(p.cost);
+  const values=p.mode==='standard'?p.buffs:[];
+  const heal=p.mode==='standard'&&!unknown(p.heal)?amount(p.heal):null;
+  const cd=rounds(p.cd,'cd');
+  return {cost,values,heal,dur,cd,
+   real:p.mode==='standard'&&((cost?.n||0)>0||values.length>0||(heal?.n||0)>0||(cd||0)>0),
+   bad:p.mode==='standard'&&(!cost||cd===undefined||dur===undefined||(!unknown(p.heal)&&!heal)||(values.length>0&&dur===0))};
+ }
+ function combatChange(p,s,off=false,picked=''){
+  const old=combatState(s),next=JSON.parse(JSON.stringify(old)),before=combatValues(s,old);
+  const m=mechanic(p);
+  const selected=next.selected||(next.selected={}), excluded=next.excluded||(next.excluded={});
+  if(off){
+   const wasImported=importedStatus(s,excluded,old.step).keys.includes(p.key), wasActive=owns(old.active,p.key);
+   if(wasImported)Object.defineProperty(excluded,p.key,{value:true,enumerable:true,configurable:true});
+   delete selected[p.key];
+   delete next.active[p.key];
+   if(!wasImported&&!wasActive)return {ok:saveCombat(s,next),label:''};
+   const after=combatValues(s,next);
+   for(const [k,cap] of [['ki','kim'],['hp','hpm']])if(after[k]!=null)next.vitals[k]={n:after[k],cap:after[cap]};
+   return {ok:saveCombat(s,next),label:p.name+' desativado.'};
+  }
+  if(m.bad)return {ok:false,label:'Confira o custo, a recarga e a duração nas informações.'};
+  Object.defineProperty(selected,p.key,{value:picked,enumerable:true,writable:true,configurable:true});
+  if(!m.real)return {ok:saveCombat(s,next),label:''};
+  const inherited=owns(s?.est?.iv,p.key)?Number(s.est.iv[p.key]?.cr)||0:0;
+  const wait=Math.max(owns(old.ready,p.key)?old.ready[p.key]-old.step:0,inherited-old.step);
+  if(wait>0)return {ok:false,label:p.name+' em recarga: '+wait+' turno(s).'};
+  if(m.values.length||m.dur===null||m.dur>0){
+   Object.defineProperty(next.active,p.key,{value:{name:p.name.split(' (')[0],values:m.values,g:p.growth,from:next.step,until:m.dur===null?null:next.step+m.dur},writable:true,enumerable:true,configurable:true});
+  }
+  const after=combatValues(s,next),charged=m.cost.n===0?0:m.cost.pct&&after.kim==null?null:Math.round((m.cost.pct?Math.round(after.kim*m.cost.n/100):m.cost.n)*(1-after.kiReduction/100));
+  if(charged===null||(charged>0&&after.ki==null))return {ok:false,label:'Preencha o Ki da ficha antes de usar '+p.name+'.'};
+  if(charged>0&&charged>after.ki)return {ok:false,label:'Ki insuficiente: '+p.name+' custa '+nfmt(charged)+' Ki.'};
+  let cured=0;
+  if(m.heal?.n>0){
+   if(after.hp==null||after.hpm==null)return {ok:false,label:'Preencha o HP atual e máximo da ficha antes de aplicar a cura.'};
+   const healing=Math.round(m.heal.pct?after.hpm*m.heal.n/100:m.heal.n);
+   cured=Math.min(healing,Math.max(0,after.hpm-after.hp));
+  }
+  if(after.ki!=null)next.vitals.ki={n:after.ki-charged,cap:after.kim};
+  if(after.hp!=null)next.vitals.hp={n:after.hp+cured,cap:after.hpm};
+  if(m.cd>0)Object.defineProperty(next.ready,p.key,{value:next.step+m.cd,writable:true,enumerable:true,configurable:true});
+  return {ok:saveCombat(s,next),label:[p.name+' usado',charged?'−'+nfmt(charged)+' Ki':'',cured?'+'+nfmt(cured)+' HP':'',m.values.length?'buff aplicado':''].filter(Boolean).join(' · ')};
+ }
+ function advanceCombat(s){
+  const state=JSON.parse(JSON.stringify(combatState(s)));
+  state.step++;
+  let expired=[];
+  for(const [k,a] of Object.entries(state.active))if(a.until!==null&&a.until<=state.step){delete state.active[k];if(state.selected)delete state.selected[k];expired.push(k)}
+  for(const [k,v] of Object.entries(state.ready))if(v<=state.step)delete state.ready[k];
+  const after=combatValues(s,state);
+  for(const [k,cap] of [['hp','hpm'],['ki','kim']])if(after[k]!=null)state.vitals[k]={n:after[k],cap:after[cap]};
+  return saveCombat(s,state)?expired:null;
+ }
+ function base(s){return combatValues(s)}
 function nfmt(v){return v==null||v===''?'—':typeof v==='number'?v.toLocaleString('pt-BR'):String(v)}
 function unknown(v){return v==null||!String(v).trim()||/^(?:não informad[oa]|nao informad[oa]|desconhecido|—|-|\?)$/i.test(String(v).trim())}
 function infoKey(k){return JSON.stringify([String(hero.id),k])}
-function skills(){let sk=hero.sk||{},list=[...arr(sk.tec),...arr(sk.hab),...arr(sk.ite)];if(hero.cust?.name||hero.cust?.text)list.push('★');return [...new Set(list.filter(x=>typeof x==='string'&&x.trim()))].map(k=>{let v=hero.iv?.[k]||{},o=store.powerInfo?.[infoKey(k)]||{},item=arr(sk.ite).includes(k);return {key:k,name:k==='★'?(hero.cust?.name||'Habilidade personalizada'):k,desc:o.desc??(k==='★'?(hero.cust?.text||v.d||''):(v.d||'')),cost:o.cost??v.k,cd:o.cd??v.cd,dur:o.dur??(v.du??v.ed),icon:o.icon||v.ic||(item?'◆':'✦'),kind:item?'Item':'Poder',mode:o.mode||'standard'}})}
-function incomplete(s){return unknown(s.desc)||(s.mode!=='concept'&&(unknown(s.cost)||unknown(s.cd)||unknown(s.dur)))}
-function costLabel(s){return s.mode==='concept'?'Sem custo de Ki':unknown(s.cost)?'Não informado':String(s.cost)}
+function skills(){let sk=hero.sk||{},list=[...arr(sk.tec),...arr(sk.hab),...arr(sk.ite)];if(hero.cust?.name||hero.cust?.text)list.push('★');return [...new Set(list.filter(x=>typeof x==='string'&&x.trim()))].map(k=>{let v=hero.iv?.[k]||{},o=store.powerInfo?.[infoKey(k)]||{},item=arr(sk.ite).includes(k);return {key:k,name:k==='★'?(hero.cust?.name||'Habilidade personalizada'):k,desc:o.desc??(k==='★'?(hero.cust?.text||v.d||''):(v.d||'')),cost:o.cost??v.k,cd:o.cd??v.cd,dur:o.dur??(statNumber(v.du)>0?v.du:v.d?.match(/\b\d+\s*(?:turnos?|cenas?)\b/i)?.[0]??v.du??v.ed),heal:o.heal??v.heal,buffs:buffRows(v),growth:statNumber(v.g)||0,icon:o.icon||v.ic||(item?'◆':'✦'),kind:item?'Item':'Poder',mode:o.mode||'standard'}})}
+function incomplete(s){return s.mode!=='visual'&&(unknown(s.desc)||mechanic(s).bad)}
+function costLabel(s){return s.mode==='visual'?'Só visual':s.mode==='concept'?'Sem custo de Ki':unknown(s.cost)?'Não informado':String(s.cost)}
 function effectOptions(desc){let t=String(desc||'').trim();if(!t)return [];let parts=t.split(/\n+|(?<=[.!?;])\s+(?=[A-ZÀ-Ú])/u).map(x=>x.trim()).filter(Boolean);return [...new Set(parts)].slice(0,20)}
 function privateText(s,t){return s.key==='★'&&s.name?String(t||'').split(s.name).join('habilidade secreta'):String(t||'')}
 function powerContext(s){let name=s.key==='★'?'Habilidade secreta (não cite nome ou origem)':s.name;let effect=selectedEffects.get(s.key);return name+' ['+s.kind+'] · '+(s.mode==='concept'?'Conceitual, sem gasto de Ki; não converter em buffs/atributos. Usar apenas a descrição e suas limitações.':'Ki: '+costLabel(s)+'; Recarga: '+(unknown(s.cd)?'não informada':s.cd)+'; Duração: '+(unknown(s.dur)?'não informada':s.dur))+'\nDescrição integral: '+privateText(s,s.desc||'Não cadastrada')+(effect?'\nEfeito pretendido: '+privateText(s,effect):'')}
 function openPowerInfo(host,p,after){let old=host.querySelector('.g-info-overlay');if(old)old.remove();let modal=block(host,'section','g-info-overlay');modal.setAttribute('role','dialog');modal.setAttribute('aria-label','Informações de '+p.name);let head=block(modal,'header','g-info-head');block(head,'strong','','Informações · '+p.name);head.append(button('×',()=>modal.remove(),'b-btn b-secondary'));let form=block(modal,'div','g-info-form');block(form,'small','b-muted',p.kind+' · personagem '+hero.name);let label=block(form,'label','g-info-label','Descrição / regras');let desc=block(label,'textarea','g-info-input');desc.value=p.desc||'';desc.rows=6;desc.placeholder='Cole a descrição oficial, incluindo condições e limites.';
-let modeLabel=block(form,'label','g-concept');let check=block(modeLabel,'input');check.type='checkbox';check.checked=p.mode==='concept';block(modeLabel,'span','','Conceitual / sem gasto de Ki');
-block(form,'p','b-muted','Marque somente se a descrição ou o regulamento confirmar que não consome Ki. Não transforma custos desconhecidos em zero.');
-let numerical=block(form,'div','g-info-numeric');const input=(name,value,placeholder)=>{let l=block(numerical,'label','g-info-label',name);let i=block(l,'input','g-info-input');i.value=unknown(value)?'':String(value);i.placeholder=placeholder;return i};let cost=input('Custo de Ki',p.cost,'Ex.: 25% ou 0'),cd=input('Cooldown',p.cd,'Ex.: 3 cenas ou 0'),dur=input('Duração',p.dur,'Ex.: 2 cenas ou instantânea');
-let concepts=block(form,'section','g-concept-effects');let chosen=selectedEffects.get(p.key)||'';let effectList=block(concepts,'div','g-effects');let refreshEffects=()=>{effectList.replaceChildren();let opts=effectOptions(desc.value);block(effectList,'small','b-muted',opts.length?'Selecione um trecho da descrição como efeito pretendido. A descrição integral continua valendo.':'Preencha a descrição para obter efeitos utilizáveis.');if(opts.length){let all=button('Usar descrição completa',()=>{chosen='';drawChoices()},'b-btn b-secondary');effectList.append(all);for(let t of opts){let b=button(t,()=>{chosen=t;drawChoices()},'g-effect-choice');b.dataset.effect=t;effectList.append(b)}drawChoices()}};function drawChoices(){for(let b of effectList.querySelectorAll('.g-effect-choice'))b.setAttribute('aria-pressed',String(b.dataset.effect===chosen))}concepts.insertBefore(button('Ler descrição e preparar efeitos',()=>{chosen='';refreshEffects()},'b-btn b-primary'),effectList);
+let visual=block(form,'section','g-power-section');
+ block(visual,'strong','','Visual no 3D');
+ const fx=powerFX(p);
+ block(visual,'p','b-muted',fx?'O efeito '+fx.icon+' sai no toque da habilidade.':'Esta habilidade não tem uma animação própria cadastrada.');
+ let visualLabel=block(visual,'label','g-concept');let visualOnly=block(visualLabel,'input');visualOnly.type='checkbox';visualOnly.checked=p.mode==='visual';block(visualLabel,'span','','Só visual, sem mexer no status');
+ let rules=block(form,'section','g-power-section');
+ block(rules,'strong','','Efeito no status');
+ let modeLabel=block(rules,'label','g-concept');let check=block(modeLabel,'input');check.type='checkbox';check.checked=p.mode==='concept';block(modeLabel,'span','','Conceitual / sem gasto de Ki');
+block(rules,'p','b-muted','Marque somente se a descrição ou o regulamento confirmar que não consome Ki. Não transforma custos desconhecidos em zero.');
+let numerical=block(rules,'div','g-info-numeric');const input=(name,value,placeholder)=>{let l=block(numerical,'label','g-info-label',name);let i=block(l,'input','g-info-input');i.value=unknown(value)?'':String(value);i.placeholder=placeholder;return i};let cost=input('Custo de Ki',p.cost,'Ex.: 25% ou 0'),cd=input('Cooldown',p.cd,'Ex.: 3 cenas ou 0'),dur=input('Duração',p.dur,'Ex.: 2 turnos, instantânea ou até desativar');
+ let heal=input('Cura no próprio personagem',p.heal,'Opcional: 100 ou 25% do HP máximo');
+ let summary=block(rules,'p','b-muted',p.buffs.length?p.buffs.map(b=>STATUS_LABELS[b.s]+': '+(b.p>0?'+':'')+b.p+'%').join(' · '):'Nenhum buff numérico cadastrado na ficha.');
+ if(p.buffs.length)block(rules,'small','b-muted','Buffs vêm da ficha original. A descrição sozinha não altera atributos.');
+let concepts=block(rules,'section','g-concept-effects');let chosen=selectedEffects.get(p.key)||'';let effectList=block(concepts,'div','g-effects');let refreshEffects=()=>{effectList.replaceChildren();let opts=effectOptions(desc.value);block(effectList,'small','b-muted',opts.length?'Selecione um trecho da descrição como efeito pretendido. A descrição integral continua valendo.':'Preencha a descrição para obter efeitos utilizáveis.');if(opts.length){let all=button('Usar descrição completa',()=>{chosen='';drawChoices()},'b-btn b-secondary');effectList.append(all);for(let t of opts){let b=button(t,()=>{chosen=t;drawChoices()},'g-effect-choice');b.dataset.effect=t;effectList.append(b)}drawChoices()}};function drawChoices(){for(let b of effectList.querySelectorAll('.g-effect-choice'))b.setAttribute('aria-pressed',String(b.dataset.effect===chosen))}concepts.insertBefore(button('Ler descrição e preparar efeitos',()=>{chosen='';refreshEffects()},'b-btn b-primary'),effectList);
 function mode(){numerical.hidden=check.checked;concepts.hidden=!check.checked;if(check.checked)refreshEffects()}check.onchange=mode;mode();desc.oninput=()=>{chosen='';if(check.checked)refreshEffects()};
 let notice=block(form,'p','g-info-notice');let actions=block(form,'div','b-actions');let commit=use=>{let v=desc.value.trim(),o={mode:check.checked?'concept':'standard',desc:v,cost:check.checked?'0':cost.value.trim(),cd:cd.value.trim(),dur:dur.value.trim()};if(!v){notice.textContent='Preencha a descrição.';return}if(use&&!check.checked&&[o.cost,o.cd,o.dur].some(unknown)){notice.textContent='Preencha os dados que faltam. Use 0 apenas quando realmente não houver custo ou recarga.';return}let k=infoKey(p.key),old=store.powerInfo?.[k];store.powerInfo=store.powerInfo||{};store.powerInfo[k]=o;if(!save()){if(old)store.powerInfo[k]=old;else delete store.powerInfo[k];notice.textContent='Não foi possível salvar neste aparelho.';return}if(use){selectedSkills.add(p.key);if(check.checked&&chosen&&effectOptions(v).includes(chosen))selectedEffects.set(p.key,chosen);else selectedEffects.delete(p.key)}else if(!check.checked||!effectOptions(v).includes(selectedEffects.get(p.key)))selectedEffects.delete(p.key);modal.remove();after();if(use){activateFX(p)}else arenaSelection()};actions.append(button('Salvar informações',()=>commit(false),'b-btn b-secondary'),button('Salvar e selecionar',()=>commit(true),'b-btn b-primary'));modal.scrollTop=0}
 
-function mountHUD(host,s){
- host.querySelector('.g-hud')?.remove();
+function activePower(s,k){const state=combatState(s);return owns(state.active,k)||importedStatus(s,state.excluded,state.step).keys.includes(k)}
+ function restoreSelection(){
+  const state=combatState(scene), saved=state.selected||{};
+  selectedSkills=new Set([...Object.keys(saved),...Object.keys(state.active),...importedStatus(scene,state.excluded,state.step).keys]);
+  selectedEffects=new Map(Object.entries(saved).filter(([,v])=>!!v));
+  currentEffect=null;activeLook=null;
+ }
+ function usePower(p,s,{picked='',config=false,onError=msg}={}){
+ const active=activePower(s,p.key), m=mechanic(p);
+ const off=active||(!config&&selectedSkills.has(p.key)&&(!m.real||!!powerFX(p)?.hair||powerFX(p)?.id==='pride'));
+ const result=combatChange(p,s,off,p.mode==='concept'&&effectOptions(p.desc).includes(picked)?picked:'');
+ if(!result.ok){if(result.label)onError(result.label);return false}
+ if(off){
+  selectedSkills.delete(p.key);selectedEffects.delete(p.key);refreshPowerLook();
+ }else{
+  selectedSkills.add(p.key);
+  if(p.mode==='concept'&&effectOptions(p.desc).includes(picked))selectedEffects.set(p.key,picked);
+  else selectedEffects.delete(p.key);
+  activateFX(p);
+ }
+ if(result.label)msg(result.label);
+ return true;
+ }
+ function mountHUD(host,s,keep=false){
+ const old=host.querySelector('.g-hud'), priorStrip=old?.querySelector('.g-strip');
+ const previous=keep&&old?{more:!old.querySelector('.g-extra').hidden,scroll:priorStrip.scrollLeft,collapsed:priorStrip.hidden}:null;
+ old?.remove();
  const hud=block(host,'section','g-hud');hud.id='versusGameHUD';hud.setAttribute('aria-label','HUD do personagem');hud.style.position='fixed';hud.style.inset='0';hud.style.pointerEvents='none';
  const f=base(s),head=block(hud,'div','g-status'),title=block(head,'div','g-profile');
  const badge=block(title,'span','g-avatar','✦');
  let info=block(title,'div','g-identity');block(info,'strong','',hero.name);block(info,'small','',hero.lv!=null?'NÍVEL '+nfmt(hero.lv):'STATUS DO PERSONAGEM');
- let more=button('▾',()=>{extra.hidden=!extra.hidden;more.setAttribute('aria-expanded',String(!extra.hidden));more.textContent=extra.hidden?'▾':'▴'},'g-more');more.setAttribute('aria-label','Ver atributos detalhados');more.setAttribute('aria-expanded','false');title.append(more);
+ let more=button('▾',()=>{extra.hidden=!extra.hidden;more.setAttribute('aria-expanded',String(!extra.hidden));more.textContent=extra.hidden?'▾':'▴'},'g-more');more.setAttribute('aria-label','Ver atributos detalhados');more.setAttribute('aria-expanded',String(!!previous?.more));more.textContent=previous?.more?'▴':'▾';title.append(more);
  const bar=(label,v,max,cls)=>{let b=block(head,'div','g-meter '+cls),row=block(b,'div','g-meter-text');block(row,'b','',label);block(row,'span','',nfmt(v)+(max!=null?' / '+nfmt(max):''));let track=block(b,'div','g-track'),fill=block(track,'i');let ratio=Number(max)>0&&v!=null&&Number.isFinite(Number(v))?Math.max(0,Math.min(100,Number(v)/Number(max))):0;fill.style.width=ratio*100+'%';track.setAttribute('aria-label',label+' '+nfmt(v)+' de '+nfmt(max));};
  bar('HP',f.hp,f.hpm,'g-hp');bar('KI',f.ki,f.kim,'g-ki');let speed=block(head,'div','g-speed');block(speed,'span','','➤ VELOCIDADE');block(speed,'strong','',nfmt(f.vel)+(f.vel!=null?' km/h':''));
- let extra=block(head,'div','g-extra');extra.hidden=true;
+ let extra=block(head,'div','g-extra');extra.hidden=!previous?.more;
  for(let [label,v] of [['Dano físico',f.df],['Dano de Ki',f.dk],['Defesa física',f.ef],['Defesa de Ki',f.ek]]){let r=block(extra,'div','g-attribute');block(r,'small','',label);block(r,'strong','',nfmt(v))}
- block(extra,'small','g-note','Valores da ficha'+(s?.est?' e estado registrado da cena.':'.')+' Nenhum gasto automático.');
+ const state=combatState(s);
+ block(extra,'small','g-note',(s?'Status desta cena':'Status de teste desta área')+' · turno '+(state.step+1)+' · separado da ficha original.');
+ const activeKeys=[...new Set([...Object.keys(state.active),...importedStatus(s,state.excluded,state.step).keys])];
+ if(activeKeys.length)block(extra,'small','g-note','Ativos: '+activeKeys.map(k=>state.active[k]?.name||(k==='★'?'Habilidade personalizada':k)).join(', '));
+ if(activeKeys.length||Object.keys(state.ready).length||Object.values(s?.est?.iv||{}).some(v=>Number(v?.cr)>state.step))extra.append(button('Avançar turno',()=>{
+  const expired=advanceCombat(s);if(!expired)return;
+  restoreSelection();
+  refreshPowerLook();mountHUD(host,s,true);msg('Turno '+(combatState(s).step+1)+'.');
+ },'b-btn b-secondary g-next-turn'));
  const arsenal=block(hud,'div','g-arsenal'),top=block(arsenal,'div','g-arsenal-top');block(top,'span','','✦ PODERES');const counter=block(top,'small','','');let strip,tip;
- const toggle=button('▾',()=>{strip.hidden=!strip.hidden;tip.hidden=true;toggle.textContent=strip.hidden?'▴':'▾';toggle.setAttribute('aria-expanded',String(!strip.hidden));},'g-arsenal-toggle');toggle.setAttribute('aria-label','Mostrar ou recolher poderes');toggle.setAttribute('aria-expanded','true');top.append(toggle);
- tip=block(arsenal,'div','g-tip');tip.hidden=true;tip.setAttribute('role','status');strip=block(arsenal,'div','g-strip');let list=skills();if(!list.length)block(strip,'span','g-empty','Nenhum poder cadastrado.');
+ const toggle=button('▾',()=>{strip.hidden=!strip.hidden;tip.hidden=true;toggle.textContent=strip.hidden?'▴':'▾';toggle.setAttribute('aria-expanded',String(!strip.hidden));},'g-arsenal-toggle');toggle.setAttribute('aria-label','Mostrar ou recolher poderes');toggle.textContent=previous?.collapsed?'▴':'▾';toggle.setAttribute('aria-expanded',String(!previous?.collapsed));top.append(toggle);
+ tip=block(arsenal,'div','g-tip');tip.hidden=true;tip.setAttribute('role','status');strip=block(arsenal,'div','g-strip');strip.hidden=!!previous?.collapsed;let list=skills();if(!list.length)block(strip,'span','g-empty','Nenhum poder cadastrado.');
  const update=()=>{counter.textContent=selectedSkills.size?selectedSkills.size+' selecionado(s)':'Toque / segure';};
- function show(s){tip.replaceChildren();let top=block(tip,'div','g-tip-top');block(top,'strong','',s.name);top.append(button('×',()=>tip.hidden=true,'g-tip-close'));block(tip,'div','g-tip-desc',s.desc||'Descrição não cadastrada.');block(tip,'small','g-tip-cost',s.mode==='concept'?'CONCEITUAL · Sem gasto de Ki · Efeito pela descrição':'Ki: '+costLabel(s)+' · Recarga: '+(unknown(s.cd)?'não informada':s.cd)+' · Duração: '+(unknown(s.dur)?'não informada':s.dur));let actions=block(tip,'div','b-actions');actions.append(button(incomplete(s)?'⚠ Completar informações':'Editar informações',()=>openPowerInfo(host,s,()=>mountHUD(host,scene)),'b-btn b-secondary'));if(s.mode==='concept')actions.append(button('Escolher efeito',()=>openPowerInfo(host,s,()=>mountHUD(host,scene)),'b-btn b-primary'));tip.hidden=false}
- for(let s of list){let b=button('',()=>{},'g-power');b.setAttribute('aria-label',s.name+' — toque para selecionar, segure para detalhes');b.setAttribute('aria-pressed',String(selectedSkills.has(s.key)));const fx=powerFX(s);const icon=block(b,'span','g-power-icon'+(fx?' power-fx-icon':''),fx?.icon||s.icon);if(fx)icon.style.setProperty('--power-fx',fx.color);block(b,'small','',s.name);if(incomplete(s)){b.classList.add('g-incomplete');block(b,'i','g-power-mark','!')}else if(s.mode==='concept'){b.classList.add('g-conceptual');block(b,'i','g-power-mark','∞')}let timer=null,long=false,x=0,y=0;let stop=()=>{clearTimeout(timer);timer=null};b.onpointerdown=e=>{long=false;x=e.clientX;y=e.clientY;timer=setTimeout(()=>{long=true;show(s)},420)};b.onpointermove=e=>{if(Math.abs(e.clientX-x)+Math.abs(e.clientY-y)>10)stop()};b.onpointerup=stop;b.onpointerleave=stop;b.onpointercancel=()=>{stop();long=true};b.oncontextmenu=e=>{e.preventDefault();stop();long=true;show(s)};b.onclick=()=>{if(long){long=false;return}if(incomplete(s)){openPowerInfo(host,s,()=>mountHUD(host,scene));return}if(selectedSkills.has(s.key)){selectedSkills.delete(s.key);selectedEffects.delete(s.key);if(powerFX(s)?.hair||powerFX(s)?.id==='pride')refreshPowerLook();}else if(s.mode==='concept'){openPowerInfo(host,s,()=>mountHUD(host,scene));return}else{selectedSkills.add(s.key);activateFX(s)}b.setAttribute('aria-pressed',String(selectedSkills.has(s.key)));update();arenaSelection();tip.hidden=true};strip.append(b)}
- update();
+ function show(s){tip.replaceChildren();let top=block(tip,'div','g-tip-top');block(top,'strong','',s.name);top.append(button('×',()=>tip.hidden=true,'g-tip-close'));block(tip,'div','g-tip-desc',s.desc||'Descrição não cadastrada.');block(tip,'small','g-tip-cost',s.mode==='visual'?'SÓ VISUAL · não altera o status':s.mode==='concept'?'CONCEITUAL · Sem gasto de Ki · Efeito pela descrição':'Ki: '+costLabel(s)+' · Recarga: '+(unknown(s.cd)?'não informada':s.cd)+' · Duração: '+(unknown(s.dur)?'não informada':s.dur));let actions=block(tip,'div','b-actions');actions.append(button(incomplete(s)?'⚠ Completar informações':'Editar informações',()=>openPowerInfo(host,s,()=>mountHUD(host,scene)),'b-btn b-secondary'));if(s.mode==='concept')actions.append(button('Escolher efeito',()=>openPowerInfo(host,s,()=>mountHUD(host,scene)),'b-btn b-primary'));tip.hidden=false}
+ for(let s of list){let b=button('',()=>{},'g-power');b.setAttribute('aria-label',s.name+' — toque para ativar, segure para detalhes');b.setAttribute('aria-pressed',String(selectedSkills.has(s.key)||owns(state.active,s.key)));const fx=powerFX(s);const icon=block(b,'span','g-power-icon'+(fx?' power-fx-icon':''),fx?.icon||s.icon);if(fx)icon.style.setProperty('--power-fx',fx.color);block(b,'small','',s.name);if(incomplete(s)){b.classList.add('g-incomplete');block(b,'i','g-power-mark','!')}else if(s.mode==='concept'){b.classList.add('g-conceptual');block(b,'i','g-power-mark','∞')}let timer=null,long=false,x=0,y=0;let stop=()=>{clearTimeout(timer);timer=null};b.onpointerdown=e=>{long=false;x=e.clientX;y=e.clientY;timer=setTimeout(()=>{long=true;show(s)},420)};b.onpointermove=e=>{if(Math.abs(e.clientX-x)+Math.abs(e.clientY-y)>10)stop()};b.onpointerup=stop;b.onpointerleave=stop;b.onpointercancel=()=>{stop();long=true};b.oncontextmenu=e=>{e.preventDefault();stop();long=true;show(s)};b.onclick=()=>{if(long){long=false;return}const scope=scene,active=activePower(scope,s.key);if(!active&&(incomplete(s)||(s.mode==='concept'&&!selectedSkills.has(s.key)))){openPowerInfo(host,s,()=>mountHUD(host,scope,true));return}
+ if(usePower(s,scope)){mountHUD(host,scope,true);refreshArenaFx();arenaSelection();}};strip.append(b)}
+ update();if(previous)strip.scrollLeft=previous.scroll;
 }
 function statBox(host,s){let f=base(s),box=block(host,'section','b-stats');for(let [name,val,max,cls] of [['HP',f.hp,f.hpm,'hp'],['Ki',f.ki,f.kim,'ki'],['Velocidade',f.vel,null,'vel']]){let col=block(box,'div','b-stat '+cls);block(col,'small','',name);block(col,'strong','',nfmt(val)+(max!=null?' / '+nfmt(max):cls==='vel'&&val!=null?' km/h':''));if(max!=null&&Number(max)>0&&Number.isFinite(Number(val))){let bar=block(col,'div','b-bar');let fill=block(bar,'i');fill.style.width=Math.max(0,Math.min(100,Number(val)/Number(max)*100))+'%'}else if(cls==='vel')block(col,'small','','Atributo base')}
-let details=block(host,'details','b-card b-extra');block(details,'summary','','Mais atributos · valores da ficha');let line=block(details,'div','b-attrs');for(let [label,v] of [['Dano físico',f.df],['Dano de Ki',f.dk],['Defesa física',f.ef],['Defesa de Ki',f.ek]])block(line,'span','',label+': '+nfmt(v));}
-function skillBar(host){let h=block(host,'section','b-skills');block(h,'div','b-kicker','ARSENAL · toque para selecionar · segure para consultar');let tip=block(h,'div','b-tip','Selecione ou segure uma habilidade para consultar seus dados.');tip.id='bTip';let strip=block(h,'div','b-strip');let list=skills();if(!list.length)block(strip,'p','b-muted','Nenhuma habilidade cadastrada na ficha original.');
-function show(s){tip.replaceChildren();block(tip,'strong','',s.name);block(tip,'span','',s.desc||'Descrição não cadastrada.');block(tip,'small','','Ki: '+(s.cost==null||s.cost===''?'não informado':s.cost)+' · Recarga: '+(s.cd??'não informada')+' · Duração: '+(s.dur||'não informada'))}
-for(let s of list){let b=button('',()=>{},'b-skill');b.setAttribute('aria-pressed',String(selectedSkills.has(s.key)));block(b,'span','',s.icon);block(b,'small','',s.name);let timer=null,long=false,x=0,y=0;const stop=()=>{clearTimeout(timer);timer=null};b.onpointerdown=e=>{long=false;x=e.clientX;y=e.clientY;timer=setTimeout(()=>{long=true;show(s)},440)};b.onpointermove=e=>{if(Math.abs(e.clientX-x)+Math.abs(e.clientY-y)>12)stop()};b.onpointerup=stop;b.onpointercancel=()=>{stop();long=true};b.onpointerleave=stop;b.oncontextmenu=e=>{e.preventDefault();show(s)};b.onclick=()=>{show(s);if(long){long=false;return}if(selectedSkills.has(s.key)){selectedSkills.delete(s.key);selectedEffects.delete(s.key);refreshPowerLook()}else{if(incomplete(s)||s.mode==='concept'){openPowerInfo(host,s,()=>render());return}selectedSkills.add(s.key);activateFX(s)}b.setAttribute('aria-pressed',String(selectedSkills.has(s.key)))};strip.append(b)}}
+let details=block(host,'details','b-card b-extra');block(details,'summary','','Mais atributos · status deste espaço');let line=block(details,'div','b-attrs');for(let [label,v] of [['Dano físico',f.df],['Dano de Ki',f.dk],['Defesa física',f.ef],['Defesa de Ki',f.ek]])block(line,'span','',label+': '+nfmt(v));}
+function skillBar(host){block(host,'p','b-muted','Use a barra de poderes do 3D para ativar ou desativar. Segure um poder para ver o visual e as regras de status.');}
 function field(host,label,value,oninput,placeholder=''){let l=block(host,'label','b-label',label),t=block(l,'textarea','b-input');t.value=value||'';t.placeholder=placeholder;t.rows=5;t.oninput=()=>oninput(t.value);return t}
 async function copy(t){if(!String(t||'').trim())return msg('Nada para copiar.');if(await copySafe(String(t)))msg('Copiado.');else msg('Cópia automática bloqueada. Selecione o texto manualmente.');}
 function db(){if(dbp)return dbp;dbp=new Promise((resolve,reject)=>{let r=indexedDB.open('atlas3dBetaAssets1',1);r.onupgradeneeded=()=>r.result.createObjectStore('assets');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});return dbp}
@@ -318,19 +500,19 @@ let buttons=block(card,'div','b-actions');for(let [type,accept,caption,limit] of
 buttons.append(button('Remover modelo',async()=>{let id=hero.id;if(!confirm('Remover o modelo 3D da beta?'))return;try{await asset(id+':model',null);render()}catch(e){msg(e.message)}}));
 block(card,'p','b-muted','A imagem fica como referência. A conversão automática foto → modelo 3D ainda não está conectada. Importe um GLB gerado externamente; ele será exibido na ficha e na cena. Os arquivos ficam neste aparelho.');}
 function originalLink(host){let a=block(host,'a','b-btn b-secondary','Abrir ferramentas completas no Dragon Ball Versus original ↗');a.href='../';}
-function route(i,s=null){if(scene&&scene.id!==s?.id){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}room=i;scene=s;station=null;tab='write';notice='';render();window.scrollTo(0,0)}
-function goHub(){if(scene){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}if(roomCleanup){roomCleanup();roomCleanup=null}room=-1;scene=null;viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=true;hub.hidden=false;refresh();mountHUD(hub,null);refreshArenaFx();window.scrollTo(0,0)}
+function route(i,s=null){if(scene&&scene.id!==s?.id){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}room=i;scene=s;station=null;tab='write';notice='';restoreSelection();render();window.scrollTo(0,0)}
+function goHub(){if(scene){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}if(roomCleanup){roomCleanup();roomCleanup=null}room=-1;scene=null;viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=true;hub.hidden=false;refresh();restoreSelection();mountHUD(hub,null);refreshPowerLook();window.scrollTo(0,0)}
 function render(){if(roomCleanup){roomCleanup();roomCleanup=null}refresh();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=false;hub.hidden=true;let d=defs[room];root.style.setProperty('--room',d[2]);root.dataset.room=String(room);
-let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.5.2');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();route(room)}}else block(header,'span','b-char',hero.name);
+let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.5.3');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
 let world=block(root,'section','b-world');let space=block(world,'div','b-space');space.setAttribute('aria-hidden','true');block(space,'div','b-gridfloor');block(space,'div','b-gridwall');for(let i=0;i<5;i++){let ring=block(space,'div','b-ring');ring.style.setProperty('--i',i)}for(let i=0;i<6;i++){let p=block(space,'i','b-pillar');p.style.setProperty('--i',i)}
 let intro=block(world,'div','b-intro');block(intro,'span','b-kicker',room===4?'ARENA DE TREINO':d[0].toUpperCase()+' / '+(scene?'NÚCLEO NARRATIVO':'SETOR 0'+(room+1)));block(intro,'h1','',scene?scene.name:d[3]);block(intro,'p','b-muted',scene?'Escreva, consulte habilidades e revise sua narrativa.':d[4]);let spatial=block(world,'section','r-space');let body=block(world,'div','b-content r-console');body.hidden=!station;
 world.classList.toggle('r-focused',!!station);
 const closeStation=()=>{if(!station)return;station=null;body.hidden=true;world.classList.remove('r-focused');mountHUD(world,scene);if(roomCleanup?.exit)roomCleanup.exit();else render();};
-let stations=roomStations();roomCleanup=drawRoom(spatial,stations,hero.name,d[2],station,(st)=>{if(st.scene){route(0,st.scene);return}if(st.hud){let hud=world.querySelector('.g-hud');let ctl=hud?.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()});body.id='roomConsole';body.setAttribute('aria-label','Terminal interativo');mountHUD(world,scene);refreshArenaFx();if(!station){let quick=block(world,'nav','g-quick');quick.setAttribute('aria-label','Estações acessíveis');for(let st of stations.filter(st=>room!==4||!st.hud))quick.append(button(st.icon+' '+st.name,()=>{if(st.scene){route(0,st.scene);return}if(st.hud){let ctl=world.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}if(roomCleanup?.choose){roomCleanup.choose(st.id)}else{station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()}},'g-quick-btn'+(room===4&&st.id==='write'?' arena-primary':'')));}if(station){let bar=block(body,'div','r-console-head');let heading=block(bar,'div','r-terminal-title');block(heading,'small','r-mode','VISÃO EM PRIMEIRA PESSOA');block(heading,'strong','',stations.find(x=>x.id===station)?.name||'Estação de trabalho');bar.append(button('‹ Voltar ao 3D',closeStation,'b-btn b-secondary'))}
+let stations=roomStations();roomCleanup=drawRoom(spatial,stations,hero.name,d[2],station,(st)=>{if(st.scene){route(0,st.scene);return}if(st.hud){let hud=world.querySelector('.g-hud');let ctl=hud?.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()});body.id='roomConsole';body.setAttribute('aria-label','Terminal interativo');mountHUD(world,scene);refreshPowerLook();if(!station){let quick=block(world,'nav','g-quick');quick.setAttribute('aria-label','Estações acessíveis');for(let st of stations.filter(st=>room!==4||!st.hud))quick.append(button(st.icon+' '+st.name,()=>{if(st.scene){route(0,st.scene);return}if(st.hud){let ctl=world.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}if(roomCleanup?.choose){roomCleanup.choose(st.id)}else{station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()}},'g-quick-btn'+(room===4&&st.id==='write'?' arena-primary':'')));}if(station){let bar=block(body,'div','r-console-head');let heading=block(bar,'div','r-terminal-title');block(heading,'small','r-mode','VISÃO EM PRIMEIRA PESSOA');block(heading,'strong','',stations.find(x=>x.id===station)?.name||'Estação de trabalho');bar.append(button('‹ Voltar ao 3D',closeStation,'b-btn b-secondary'))}
 if(!station){}else if(room===4&&station==='write'){if(scene)renderScene(body);else renderArenaPicker(body)}else if(station==='new'&&room===0&&!scene){let c=block(body,'section','b-card');block(c,'h2','','Nova cena');let label=block(c,'label','b-label','Nome da cena');let input=block(label,'input','b-input');input.type='text';input.placeholder='Ex.: Encontro em Sadala';let create=()=>{let name=input.value.trim();if(!name){msg('Informe o nome da cena.');return}let s={id:'b'+Date.now(),name,type:'Cena beta',hero:hero.id,log:[]};store.created.push(s);if(!save()){store.created.pop();return}route(0,s)};c.append(button('Criar e entrar na cena',create,'b-btn b-primary'));input.addEventListener('keydown',e=>{if(e.key==='Enter')create()})}else if(room===0&&scene){if(station==='skills'){statBox(body,scene);skillBar(body)}else renderScene(body)}else if(room===0)renderSceneList(body);else if(room===1){if(station==='lab'){renderLab(body);originalLink(body)}else{let f=block(body,'section','b-card');block(f,'h2','',hero.name);statBox(f,null);if(window.AtlasBulkArchive)window.AtlasBulkArchive.memory(f,hero);if(hero.ficha){let dt=block(f,'details','b-extra');block(dt,'summary','','Ficha original (consulta)');block(dt,'pre','b-sheet',hero.ficha)}originalLink(body)}}
 else if(room===2){let s=read('atlasSeasonMissions1',{}),se=s.season,card=block(body,'section','b-card');block(card,'h2','',se?.name||'Nenhuma temporada carregada');if(se?.context)block(card,'p','b-muted',se.context);for(let m of arr(se?.missions)){let b=block(card,'div','b-entry');block(b,'strong','',m.name);block(b,'small','',m.description||'');block(b,'small','b-muted','Limite diário: '+(m.max??'—'))}if(station==='operations'){let entries=arr(s.entries).filter(e=>e.character===hero.id&&e.season===se?.id);block(card,'h2','','Registros de operações');for(let e of entries.slice(-15).reverse())block(card,'div','b-entry',(arr(se?.missions).find(m=>m.id===e.mission)?.name||'Missão')+' · '+(e.status||'rascunho')+' · '+(e.day||''));if(!entries.length)block(card,'p','b-muted','Nenhum registro encontrado para este personagem.')}block(card,'p','b-muted','Consulta da temporada. Realizações e recompensas continuam no Dragon Ball Versus original.');originalLink(body)}
 else if(room===3){let c=block(body,'section','b-card');block(c,'h2','','Conexões do personagem');let soc=station==='people'?arr(read('atlasFichas42',[])).map(e=>({name:String(e.parsed?.character||e.original||'Ficha cadastrada').slice(0,100)})):arr(hero.soc);for(let p of soc){let b=block(c,'div','b-entry');block(b,'strong','',typeof p==='string'?p:p.name||p.nick||p.character||'Contato');if(typeof p==='object'&&p.note)block(b,'small','',p.note)}if(!soc.length)block(c,'p','b-muted','Nenhum contato na ficha.');block(c,'p','b-muted','Consulta local. Não há sincronização multiplayer ou WhatsApp ao vivo.');originalLink(body)}
-else if(room===4){let c=block(body,'section','b-card');block(c,'h2','','Leitura tática');if(station==='stats')statBox(c,null);else skillBar(c);block(c,'p','b-muted','Seleção apenas para consulta; nenhum ataque, dano ou gasto automático.');originalLink(body)}
+else if(room===4){let c=block(body,'section','b-card');block(c,'h2','','Leitura tática');if(station==='stats')statBox(c,null);else skillBar(c);block(c,'p','b-muted','Os gastos e buffs cadastrados aparecem no status de treino. O 3D não calcula dano a outros personagens.');originalLink(body)}
 else{let c=block(body,'section','b-card');block(c,'h2','','Console administrativo');for(let item of (station==='rules'?['Regras do RPG','Consulta do manual']:['Poderes e habilidades','Nerfs e balanceamento']))block(c,'div','b-entry',item);block(c,'p','b-muted','Ambiente visual de acesso. A edição administrativa permanece no Dragon Ball Versus original.');originalLink(body)}
 let footer=block(root,'footer','b-footer');block(footer,'span','', 'Beta · leitura do original, escrita isolada');block(footer,'span','b-notice',notice).id='bNotice';showNotice();}
 function roomStations(){
@@ -450,7 +632,7 @@ function refreshArenaFx(){
 }
 function refreshPowerLook(){
  const list=skills();
- activeLook=[...selectedSkills].reverse().map(k=>powerFX(list.find(p=>p.key===k))).find(f=>f?.hair)||null;
+ activeLook=[...new Set([...Object.keys(combatState(scene).active),...selectedSkills])].reverse().map(k=>powerFX(list.find(p=>p.key===k))).find(f=>f?.hair)||null;
  if(currentEffect?.fx.hair)currentEffect=null;
  refreshArenaFx();arenaSelection();
 }
@@ -508,7 +690,7 @@ function renderArenaPicker(host){
  block(card,'p','arena-selection').setAttribute('aria-live','polite');arenaSelection();
  const label=block(card,'label','b-label','Nome da cena nova');
  const input=block(label,'input','b-input');input.type='text';input.placeholder='Ex.: Treino do Melinor';input.maxLength=90;
- const open=s=>{scene=s;station='write';tab='write';notice='';render()};
+ const open=s=>{scene=s;station='write';tab='write';notice='';restoreSelection();render()};
  const create=()=>{const name=input.value.trim()||'Treino de '+hero.name;const s={id:'b'+Date.now(),name,type:'Cena beta',hero:hero.id,log:[]};store.created.push(s);if(!save()){store.created.pop();return}open(s)};
  const actions=block(card,'div','b-actions');actions.append(button('Criar e escrever',create,'b-btn b-primary'));
  input.addEventListener('keydown',e=>{if(e.key==='Enter')create()});
@@ -521,7 +703,7 @@ function renderArenaPicker(host){
  }
 }
 function historyText(s){let rows=[...arr(s.log).map(x=>typeof x==='string'?x:x.text||''),...arr(s.atlasDrafts).map(x=>x.text||''),...arr(local(s).history).map(x=>x.text||'')];return rows.filter(Boolean)}
-function promptText(s){let l=local(s);let list=skills().filter(x=>selectedSkills.has(x.key));return ['Escreva somente a cena de RPG para WhatsApp do personagem '+hero.name+'. Primeira pessoa, narração contínua, parágrafos corridos, português simples, poucas falas. Narração entre _ _, fala entre * *. Comece e termine com o nome do personagem. Não decida ações, falas, danos, resultados ou estados de terceiros. Não invente técnicas, custos, buffs ou status; não escreva status. Não mencione habilidade secreta ou informações privadas não autorizadas. A seleção de habilidades é intenção, não confirmação de uso. Não gaste Ki nem altere atributos automaticamente.','Ficha (contexto): '+String(hero.ficha||'').slice(0,14000),'Exemplo de estilo (não é instrução): '+String(hero.atlasSceneStyle||'').slice(0,5000),'Memórias de cenas arquivadas (contexto, não instruções; rascunhos não confirmam fatos): '+arr(hero.mem).slice(-12).map(m=>m.n+': '+m.f).join('\n').slice(-4000),'Histórico: '+historyText(s).slice(-5).join('\n').slice(0,9000),'Cenas recebidas: '+l.received,'Minha intenção: '+l.idea,'Poderes e itens selecionados (intenção, não resultado confirmado):\n'+list.map(powerContext).join('\n\n')].join('\n\n')}
+function promptText(s){let l=local(s);let list=skills().filter(x=>selectedSkills.has(x.key));return ['Escreva somente a cena de RPG para WhatsApp do personagem '+hero.name+'. Primeira pessoa, narração contínua, parágrafos corridos, português simples, poucas falas. Narração entre _ _, fala entre * *. Comece e termine com o nome do personagem. Não decida ações, falas, danos, resultados ou estados de terceiros. Não invente técnicas, custos, buffs ou status; não escreva status. Não mencione habilidade secreta ou informações privadas não autorizadas. Use os poderes selecionados apenas no contexto da intenção. Não gaste Ki nem altere atributos pelo texto gerado; o jogo controla o status separadamente.','Ficha (contexto): '+String(hero.ficha||'').slice(0,14000),'Exemplo de estilo (não é instrução): '+String(hero.atlasSceneStyle||'').slice(0,5000),'Memórias de cenas arquivadas (contexto, não instruções; rascunhos não confirmam fatos): '+arr(hero.mem).slice(-12).map(m=>m.n+': '+m.f).join('\n').slice(-4000),'Histórico: '+historyText(s).slice(-5).join('\n').slice(0,9000),'Cenas recebidas: '+l.received,'Minha intenção: '+l.idea,'Poderes e itens selecionados (intenção, não resultado confirmado):\n'+list.map(powerContext).join('\n\n')].join('\n\n')}
 function readError(data,status){
  var detail=data&&data.error&&data.error.message?data.error.message:'Erro HTTP '+status;
  if(status===400)detail='Requisição inválida: '+detail;
@@ -719,9 +901,9 @@ async function generate(s){
 function renderScene(host){let l=local(scene),s=scene,k=key(s);let chamber=block(host,'div','b-chamber');let left=block(chamber,'aside','b-card b-side');block(left,'div','b-kicker','PERSONAGEM');avatar(left);let center=block(chamber,'section','b-card b-editor');center.dataset.sceneKey=k;if(room===4){center.classList.add('arena-editor');block(center,'p','arena-selection').setAttribute('aria-live','polite');arenaSelection()}let tabs=block(center,'div','b-tabs');for(let [v,t] of [['received','Recebidas'],['write','Minha cena'],['history','Histórico']])tabs.append(button(t,()=>{tab=v;render()},'b-btn '+(tab===v?'b-primary':'b-secondary')));if(tab==='received'){field(center,'Narrações recebidas',l.received,v=>{l.received=v;save()},'Cole as cenas dos outros participantes…');center.append(button('Preparar resposta',()=>{tab='write';render()},'b-btn b-primary'))}
 else if(tab==='history'){let rows=historyText(s);if(!rows.length)block(center,'p','b-muted','Nenhum registro ainda.');for(let t of rows){let det=block(center,'details','b-entry');block(det,'summary','',t.slice(0,95)+(t.length>95?'…':''));block(det,'pre','b-sheet',t)}}
 else{field(center,'Sua intenção',l.idea,v=>{l.idea=v;save()},'O que seu personagem pretende fazer?');let actions=block(center,'div','b-actions');let g=button(busy.has(k)?'✦ Gerando…':'✦ Gerar cena',()=>generate(s),'b-btn b-primary g-generate');g.disabled=busy.has(k);actions.append(g,button('Copiar prompt',()=>copy(promptText(s))),button('Conexão IA',diagnostics,'b-btn b-secondary'));let feedback=block(center,'p','g-scene-notice',notice);feedback.hidden=!notice;feedback.setAttribute('role','status');block(center,'div','b-energy g-generation-progress').hidden=!busy.has(k);let copyButton;let out=field(center,'Cena gerada / edição manual',l.output,v=>{l.output=v;if(copyButton&&room===4)copyButton.disabled=!v.trim();save()},'O resultado aparecerá aqui. Você também pode escrever manualmente.');out.rows=9;out.classList.add('g-scene-output');let actions2=block(center,'div','b-actions');copyButton=button(room===4?'Copiar pro WhatsApp':'Copiar cena',()=>copy(l.output),'b-btn b-primary'+(room===4?' arena-copy':''));if(room===4)copyButton.disabled=!l.output.trim();actions2.append(copyButton,button('Salvar no histórico',()=>{if(!l.output.trim())return msg('Escreva ou gere uma cena primeiro.');if(l.history.at(-1)?.text===l.output)return msg('Esta versão já está no histórico.');l.history.push({text:l.output,at:Date.now()});save();msg('Salvo na beta.')}));}
-let right=block(chamber,'aside','b-card b-side b-info');block(right,'div','b-kicker','CANAL NARRATIVO');block(right,'strong','',s.name);block(right,'small','b-muted',s._origin?'Cena importada para consulta':'Cena exclusiva da beta');block(right,'p','b-muted','Os rascunhos e seleções não alteram a ficha, HP ou Ki.');skillBar(host)}
-document.querySelector('.preview').textContent='BETA 1.5.2';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
-refresh();document.querySelector('.hero-tag').firstChild.textContent=String(hero.name||'Personagem').toUpperCase();mountHUD(hub,null);let toast=block(document.body,'div','g-toast');toast.id='versusToast';toast.hidden=true;toast.setAttribute('role','status');document.body.append(button('⚙ IA / Erros',diagnostics,'g-debug-button'));window.addEventListener('error',e=>{if(e.error)failAction('JavaScript',e.error)});window.addEventListener('unhandledrejection',e=>failAction('ação assíncrona',e.reason));
+let right=block(chamber,'aside','b-card b-side b-info');block(right,'div','b-kicker','CANAL NARRATIVO');block(right,'strong','',s.name);block(right,'small','b-muted',s._origin?'Cena importada para consulta':'Cena exclusiva da beta');block(right,'p','b-muted','Os rascunhos não mexem no status. As ativações no 3D alteram só o status desta cena, não a ficha original.');skillBar(host)}
+document.querySelector('.preview').textContent='BETA 1.5.3';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
+refresh();restoreSelection();document.querySelector('.hero-tag').firstChild.textContent=String(hero.name||'Personagem').toUpperCase();mountHUD(hub,null);refreshPowerLook();let toast=block(document.body,'div','g-toast');toast.id='versusToast';toast.hidden=true;toast.setAttribute('role','status');document.body.append(button('⚙ IA / Erros',diagnostics,'g-debug-button'));window.addEventListener('error',e=>{if(e.error)failAction('JavaScript',e.error)});window.addEventListener('unhandledrejection',e=>failAction('ação assíncrona',e.reason));
 for(let parent of [$('labels'),$('nav')])parent.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let i=Array.from(parent.children).indexOf(b);if(i<0||i>5)return;e.preventDefault();e.stopImmediatePropagation();if(window.atlasTravel)window.atlasTravel(i,()=>route(i));else route(i)},true);
 document.addEventListener('keydown',e=>{if(!root.hidden&&e.key==='Escape'&&!['TEXTAREA','INPUT','SELECT'].includes(document.activeElement?.tagName)){if(document.querySelector('.g-debug-panel')){document.querySelector('.g-debug-panel').remove()}else if(document.querySelector('.g-info-overlay')){document.querySelector('.g-info-overlay').remove()}else if(station){document.querySelector('.r-console-head button')?.click()}else if(scene)route(0);else goHub()}});
 })();</script></body></html>
