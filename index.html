@@ -99,7 +99,8 @@
     core.onerror=function(){fail('core.js')};document.body.appendChild(core);
   }
   game.onerror=function(){fail('rpg.js')};
-  document.body.appendChild(game);
+  const report=document.createElement('script');report.src='relatorio-erros.js?t='+tick;
+  const boot=function(){document.body.appendChild(game);};report.onload=boot;report.onerror=boot;document.body.appendChild(report);
 })();
 </script>
 </body>

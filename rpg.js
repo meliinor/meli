@@ -966,6 +966,9 @@ function geminiWait(ms){return new Promise(function(resolve){setTimeout(resolve,
 async function callGemini(prompt,onText,timeoutMs,maxTokens){
   var k=(localStorage.getItem(KEY)||'').trim();
   var selected=localStorage.getItem(MODEL)||sel.value||'gemini-3.6-flash';
+  var report=window.AtlasErrorReport, requestId=Date.now().toString(36)+Math.random().toString(36).slice(2,7), started=Date.now();
+  report?.record('Gemini','início',{requestId,selectedModel:selected,promptChars:String(prompt||'').length,maxTokens:Number(maxTokens)||0,online:navigator.onLine});
+  if(!k){report?.record('Gemini','chave ausente',{requestId});}
   if(!k)throw new Error('Conecte o Gemini na página Início → Conectar Gemini. Sem uma chave válida, a geração automática não funciona.');
   var total=timeoutMs||210000;
   var requested=Number(maxTokens||localStorage.getItem(OUTPUT)||8192)||8192;
@@ -993,6 +996,7 @@ async function callGemini(prompt,onText,timeoutMs,maxTokens){
         var hosted=/\.github\.io$/i.test(location.hostname);
         var geminiUrl=hosted?'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent':'/gemini_proxy?model='+encodeURIComponent(model);
         var geminiHeaders=hosted?{'Content-Type':'application/json','x-goog-api-key':k}:{'Content-Type':'application/json','x-api-key':k,'x-rpg-timeout':String(proxySeconds)};
+        report?.record('Gemini','tentativa',{requestId,model,attempt:tries,transport:hosted?'API direta':'proxy local',endpoint:hosted?'generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent':'/gemini_proxy',maxTokens:tokens,elapsedMs:Date.now()-started,online:navigator.onLine});
         res=await fetch(geminiUrl,{
           method:'POST',
           headers:geminiHeaders,
@@ -1003,9 +1007,11 @@ async function callGemini(prompt,onText,timeoutMs,maxTokens){
           signal:controller.signal
         });
       }catch(net){
+        report?.error('Gemini','fetch sem resposta HTTP',net,{requestId,model,attempt:tries,elapsedMs:Date.now()-started,online:navigator.onLine});
         if(net&&net.name==='AbortError')throw new Error('A conexão excedeu '+Math.ceil(total/1000)+' segundos. Tente novamente mais tarde.');
         throw new Error((/\.github\.io$/i.test(location.hostname)?'Não consegui contatar o Gemini diretamente. Confira sua chave e conexão. Detalhe: ':'Não consegui acessar a ponte local. Confira se o Termux está executando python server.py. Detalhe: ')+(net&&net.message||net));
       }
+      report?.record('Gemini','resposta HTTP',{requestId,model,attempt:tries,status:res.status,elapsedMs:Date.now()-started});
       try{data=await res.json();}catch(e){
         throw new Error('Servidor respondeu HTTP '+res.status+', mas o conteúdo não era JSON. Verifique se o server.py está ativo.');
       }
@@ -1050,6 +1056,7 @@ async function callGemini(prompt,onText,timeoutMs,maxTokens){
       }
       var candidate=data&&data.candidates&&data.candidates[0]||{};
       var reason=candidate.finishReason||'desconhecido';
+      report?.record('Gemini','resposta sem texto',{requestId,model,finishReason:reason});
       if(reason==='MAX_TOKENS'&&!tokenRetried&&deadline-Date.now()>15000){
         tokenRetried=true;
         tokens=Math.min(65536,Math.max(tokens+4096,tokens*2));
@@ -1065,7 +1072,7 @@ async function callGemini(prompt,onText,timeoutMs,maxTokens){
     }
     if(lastTransient)throw new Error('O Google continua sobrecarregado (HTTP '+lastTransient+') após novas tentativas e modelos alternativos. Sua cena não foi alterada. Tente novamente mais tarde.');
     throw new Error('O tempo da geração acabou antes de encontrar um modelo disponível. Sua cena não foi alterada. Tente novamente mais tarde.');
-  }catch(err){finishGeminiNotice();throw err;}
+  }catch(err){report?.error('Gemini','geração encerrada',err,{requestId,attempt:tries,elapsedMs:Date.now()-started});finishGeminiNotice();throw err;}
   finally{clearTimeout(timer);}
 }
 document.getElementById('gemTest').onclick=async function(){

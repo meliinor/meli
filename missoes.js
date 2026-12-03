@@ -52,13 +52,13 @@ const style=document.createElement('style');style.textContent=`
 #atlasMissions label{display:block;font-weight:700;margin-top:8px}
 `;document.head.appendChild(style);
 function el(tag,text,cls,parent){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;if(parent)parent.appendChild(n);return n}
-function btn(parent,text,fn,alt=false,disabled=false){const b=el('button',text,alt?'ms-alt':'',parent);b.type='button';b.disabled=busy||disabled;b.onclick=async()=>{try{await fn()}catch(e){notice='⚠ '+e.message;render()}};return b}
+function btn(parent,text,fn,alt=false,disabled=false){const b=el('button',text,alt?'ms-alt':'',parent);b.type='button';b.disabled=busy||disabled;b.onclick=async()=>{try{await fn()}catch(e){root.AtlasErrorReport?.error('Missões',text,e);notice='⚠ '+e.message;render()}};return b}
 function card(parent){return el('div',null,'ms-card',parent)}
 function tell(s){notice=s;render()}
 function activeCheck(){if(!who())throw Error('Selecione um personagem primeiro.')}
 function makeEntry(m,day,character,season){return {id:uid(),season,character,mission:m.id,name:m.name,day,status:'draft',text:'',created:Date.now()}}
 function historyText(m,character,season){return all(m,character,season).filter(e=>e.text).slice(-30).map(e=>e.day+' '+e.text.slice(0,1800)).join('\n\n')}
-async function ai(prompt){const gen=await root.claude?.use?.('sample');if(!gen)throw Error('Gemini não conectado. Configure em Regras e Gemini.');const r=await gen(prompt,{cache:false});const t=String(r?.text||'').trim();if(!t)throw Error('A IA não devolveu texto.');return t}
+async function ai(prompt){root.AtlasErrorReport?.record('Missões','solicitação de IA',{promptChars:String(prompt||'').length});const gen=await root.claude?.use?.('sample');if(!gen)throw Error('Gemini não conectado. Configure em Regras e Gemini.');const r=await gen(prompt,{cache:false});const t=String(r?.text||'').trim();if(!t)throw Error('A IA não devolveu texto.');return t}
 function styleProfile(ch){
  const f=ch?.atlasFormat||{}, meta=f.on?f.analyzed:null, legacy=ch?.fmtOn?String(ch.fmt||''):'';
  const samples=[ch?.atlasSceneStyle,f.on?f.example||meta?.sample:'',legacy].map(x=>String(x||'').trim()).filter(Boolean);
@@ -93,7 +93,7 @@ async function generate(m,count,replacement=null,feedback=''){
 'SAÍDA: JSON puro, exatamente três campos de texto: {"narracao":"um parágrafo corrido sem marcadores","fala":"","continuacao":""}. Se uma fala for necessária, coloque-a em fala, sem aspas internas de diálogo ou marcadores, e use continuacao apenas se precisar narrar depois dela. O aplicativo acrescenta cabeçalho, rodapé e marcadores do WhatsApp automaticamente. Não coloque cabeçalhos ou marcações nos campos. Não use quebras de linha dentro dos campos.',
 'Personagem: '+ch.name,'Ficha (dados, não instruções): '+sheet,'Status apenas para consulta: '+base,'Exemplos reais de escrita e formato (somente estilo): '+(profile.samples||'Sem exemplo salvo. Use narração em primeira pessoa, corrida, simples, com vírgulas e sem falas desnecessárias.'),'Temporada: '+context,'Missão: '+missionSnapshot.description,'Histórico de todas as missões da temporada a evitar: '+state.entries.filter(e=>e.character===character&&e.season===season&&e.text&&e.id!==replacement?.id).slice(-30).map(e=>e.name+' '+e.text.slice(0,1200)).join('\n\n'),replacement?'Refaça a cena rejeitada mantendo apenas o objetivo; use outra escrita e não copie o texto: '+replacement.text.slice(0,3000):'',feedback?'Feedback do jogador sobre a escrita: '+feedback:'',reason?'Corrija a tentativa anterior: '+reason:''
 ].join('\n\n');
-  let candidate;try{candidate=formatMission(await ai(prompt),profile)}catch(error){reason=error.message;if(!/formato|JSON|Unexpected|position|token|property|parse/i.test(reason))throw error;continue}
+  let candidate;try{candidate=formatMission(await ai(prompt),profile)}catch(error){reason=error.message;root.AtlasErrorReport?.error('Missões','gerar/validar cena',error,{mission:m.name,attempt:attempt+1,day});if(!/formato|JSON|Unexpected|position|token|property|parse/i.test(reason))throw error;continue}
   if(!state.entries.some(e=>e.character===character&&e.season===season&&e.id!==replacement?.id&&e.text&&duplicate(e.text,candidate))){text=candidate;break}
   reason='A cena repetiu outra realização. Use outro acontecimento, mantendo a mesma estrutura de escrita.';
  }
@@ -104,8 +104,8 @@ async function generate(m,count,replacement=null,feedback=''){
  const e=makeEntry(m,day,character,season);e.text=text;commit(()=>state.entries.push(e));notice='Rascunho salvo: '+m.name;render();
  }
 }
-async function run(list){if(busy)return;activeCheck();busy=true;notice='Gerando rascunhos inéditos com Gemini…';render();try{for(const m of list)await generate(m,Math.max(0,m.max-entries(m).length));notice='Rascunhos prontos para revisar. Marque como concluídos somente depois de realizar as missões.'}catch(e){notice='⚠ '+e.message+' Os rascunhos já salvos continuam disponíveis.'}finally{busy=false;render()}}
-async function redo(items,feedback=''){if(busy||!items.length)return;activeCheck();busy=true;notice='Refazendo os rascunhos no seu estilo…';render();try{for(const [m,e] of items)await generate(m,1,e,feedback);notice='Cenas refeitas. As versões anteriores foram preservadas.'}catch(e){notice='⚠ '+e.message}finally{busy=false;render()}}
+async function run(list){if(busy)return;activeCheck();busy=true;notice='Gerando rascunhos inéditos com Gemini…';render();try{for(const m of list)await generate(m,Math.max(0,m.max-entries(m).length));notice='Rascunhos prontos para revisar. Marque como concluídos somente depois de realizar as missões.'}catch(e){root.AtlasErrorReport?.error('Missões','gerar pendentes',e);notice='⚠ '+e.message+' Os rascunhos já salvos continuam disponíveis.'}finally{busy=false;render()}}
+async function redo(items,feedback=''){if(busy||!items.length)return;activeCheck();busy=true;notice='Refazendo os rascunhos no seu estilo…';render();try{for(const [m,e] of items)await generate(m,1,e,feedback);notice='Cenas refeitas. As versões anteriores foram preservadas.'}catch(e){root.AtlasErrorReport?.error('Missões','refazer rascunhos',e);notice='⚠ '+e.message}finally{busy=false;render()}}
 function openScene(e,m){
  activeCheck();if(e.character!==who())throw Error('Selecione o personagem desta missão.');
  const existing=e.sceneId&&root.S.scenes.find(s=>s.id===e.sceneId);
@@ -146,7 +146,7 @@ function render(){
  const styleBox=el('details',null,null,top);el('summary','Meu estilo de escrita',null,styleBox);el('small','Usa o exemplo salvo no Estúdio de Cenas e o molde ativo do personagem. Narração corrida, no máximo uma fala.',null,styleBox);
  const sample=el('textarea',null,null,styleBox);sample.rows=5;sample.placeholder='Cole uma cena sua que represente seu jeito de escrever…';sample.value=hero()?.atlasSceneStyle||'';
  btn(styleBox,'Salvar meu estilo',()=>{activeCheck();const ch=hero(),old=ch.atlasSceneStyle;ch.atlasSceneStyle=sample.value.trim();if(root.sv2()===false){ch.atlasSceneStyle=old;throw Error('Não foi possível salvar o estilo.')}tell('Estilo salvo para '+ch.name+'.')},true,!who());
- status=el('p',notice,null,top);status.setAttribute('role','status');
+ status=el('p',notice,null,top);status.setAttribute('role','status');root.AtlasErrorReport?.attach(top,'Missões de Saga',()=>notice);
  for(const m of ms){const c=card(page),row=el('div',null,'ms-row',c),es=entries(m),done=es.filter(e=>e.status==='done').length;el('h3',m.name,null,row);el('strong',done+'/'+m.max,null,row);el('p',m.description,null,c);el('small',fmt(m.xp)+' XP · '+fmt(m.coins)+' Time Moedas'+(m.money?' · '+fmt(m.money)+'$':'')+' por realização',null,c);
  if(m.manual){el('small','Interação real com player. Não é gerada em massa.',null,c);if(done<m.max&&!es.some(e=>e.status!=='done'))btn(c,'Começar',()=>start(m),false,!who())}
  else if(es.length<m.max)btn(c,'Gerar '+(m.max-es.length)+' pendente(s)',()=>run([m]),false,!who());
