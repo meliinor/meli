@@ -748,6 +748,7 @@ var _cl9=ctxLog;ctxLog=function(){var b=brTxt(),l=_cl9();return b?"Memória de c
 function drawBrain(){var c=cc(),m=c.mem=c.mem||[];CB.innerHTML="";CB.appendChild(el("h3","🧠 Cérebro de "+c.name+" ("+m.length+")"));
 CB.appendChild(el("p","Cenas arquivadas viram resumos curtos e entram no contexto das próximas cenas. Só este personagem usa estas memórias.","hint"));
 if(!m.length)CB.appendChild(el("p","Nada arquivado ainda. Abra uma cena e use Arquivar no cérebro.","hint"));
+if(window.AtlasBulkArchive)window.AtlasBulkArchive.memory(CB,c);
 m.forEach(function(e,i){var d=el("div","","ent");d.appendChild(el("span",e.n+": "+e.f));var x=el("button","×");x.setAttribute("aria-label","Apagar");x.onclick=function(){m.splice(i,1);sv2();drawBrain()};d.appendChild(x);CB.appendChild(d)});
 if(m.length>=3){var cb=el("button","Compactar cérebro","sec"),cm=el("p","","hint");cb.style.cssText="width:100%;margin-top:8px";cb.onclick=async function(){cb.disabled=true;cm.textContent="Compactando…";try{var sm=await claude.use("sample");if(!sm){cm.textContent="O gerador não está disponível agora.";cb.disabled=false;return}var r=await sm("Junte estas memórias de um personagem de RPG em um resumo único de até 600 caracteres, cronológico, só com o que importa para o futuro (relações, lesões, itens, promessas, inimigos, locais). Responda só com o resumo.\n\n"+m.map(function(e){return e.n+": "+e.f}).join("\n"),{cache:false});var t=r.text.trim();if(t){c.mem=[{n:"Resumo geral",f:t}];sv2();drawBrain()}else{cm.textContent="Resposta vazia. Tente de novo.";cb.disabled=false}}catch(e){cm.textContent="Não consegui compactar agora.";cb.disabled=false}};CB.appendChild(cb);CB.appendChild(cm)}}
 function arq(c,pn){var bx=el("div","","card");bx.style.marginTop="10px";pn.appendChild(bx);bx.appendChild(el("p","Resumindo a cena para o cérebro…","hint"));
@@ -1712,6 +1713,7 @@ window.AtlasManualAI={consumeManual:function(){var v=manualNext;manualNext=false
   const list=(window.S.scenes||[]).slice().reverse().filter(c=>String(c.name||'').toLocaleLowerCase('pt-BR').includes(q));
   const holder=$('asList');holder.innerHTML='';
   $('asCount').textContent=list.length+' '+(list.length===1?'cena encontrada':'cenas encontradas');
+  if(window.AtlasBulkArchive){const bulk=document.createElement('button');bulk.type='button';bulk.className='as-item';bulk.textContent='🧠 Remover tudo e salvar na memória';bulk.onclick=()=>window.AtlasBulkArchive.original();holder.appendChild(bulk);}
   if(!list.length){const msg=document.createElement('p');msg.textContent='Nenhuma cena encontrada. Você pode iniciar uma nova na tela anterior.';holder.appendChild(msg)}
   list.slice(0,showAmount).forEach(c=>{
    const b=document.createElement('button');b.type='button';b.className='as-item';

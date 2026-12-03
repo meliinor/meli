@@ -86,6 +86,7 @@ function renderSocial(){const open=sceneList().filter(c=>!isClosed(c));const pen
 function renderMyScenes(host,open){
  const box=document.createElement('section');box.className='ap-card';box.innerHTML='<h2>📋 Cenas em que participo</h2><p class="ap-muted">Todas as cenas abertas, com participantes e pendências. Clique para continuar ou vincular alguém à cena.</p>';
  if(!open.length)box.innerHTML+='<p class="ap-muted">Nenhuma cena aberta. Inicie uma cena ou reabra uma antiga.</p>';
+ if(root.AtlasBulkArchive){const row=document.createElement('div');row.className='ap-row';appendButton(row,'🧠 Remover tudo e salvar na memória',()=>root.AtlasBulkArchive.original(),'secondary');box.appendChild(row);}
  for(const c of open){const el=document.createElement('div');el.className='ap-item';const waiting=arr(c.inbox).filter(m=>!m.done).length;
  el.innerHTML=`<strong>${safe(c.name)}</strong><div class="ap-muted">${safe(activeNames(c).join(', ')||'Sem participantes vinculados')} · ${waiting?waiting+' pendência(s)':'Sem pendências'}</div>`;
  const row=document.createElement('div');row.className='ap-row';appendButton(row,'Abrir cena',()=>sceneToEditor(c),'');appendButton(row,'Guardar mensagem',()=>{tab='pending';renderSocial();$('apScene').value=c.id},'secondary');appendButton(row,'Participantes',()=>{tab='online';renderSocial()},'secondary');el.appendChild(row);box.appendChild(el)}host.appendChild(box);
