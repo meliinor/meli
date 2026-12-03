@@ -110,7 +110,34 @@ body:has(.r-focused) .g-toast{display:none}
 .arena-editor .arena-copy:disabled{opacity:.55}
 @media(max-width:390px){.arena-primary{padding-inline:7px}.arena-picker .b-actions button{width:100%}}
 .g-power-section{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px}.g-power-section p{margin:0}.g-power-section .g-concept{margin:0}.g-next-turn{padding:5px 8px;min-height:28px;font-size:10px}.g-extra{max-height:29vh;overflow:auto}
-</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.5.3</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
+
+.g-hud .g-arsenal{border-radius:10px;border-top:2px solid var(--hud-edge);box-shadow:0 8px 28px #06101bd9}
+.g-arsenal-top .g-bag-toggle{min-height:29px;padding:0 8px;font-size:11px;letter-spacing:0;color:#d6fff3;border-color:#6aada6;background:#183943;white-space:nowrap}
+.g-hotbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+.g-hotbar .g-power{width:100%;touch-action:manipulation}
+.g-slot-number{position:absolute;top:3px;left:4px;font-size:9px;color:#9cbbb9;line-height:1;pointer-events:none}
+.g-slot-empty{border-style:dashed;background:#101e29;color:#81acae}
+.g-slot-target{outline:1px solid #ffd783}
+.g-bag{position:absolute;bottom:calc(100% + 6px);left:0;right:0;max-height:min(48dvh,430px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px;background:#10232ff7;border:1px solid #79c5be;border-radius:12px;color:#edf9fa;box-shadow:0 9px 35px #000a;scrollbar-width:thin}
+.g-bag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#e2fff6}
+.g-bag-hint,.g-bag-empty{color:#add0cf;font-size:11px;margin:6px 0}
+.g-bag-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-bottom:6px}
+.g-bag-tab,.g-bag-small{min-height:34px;padding:4px 7px;border:1px solid #4f7379;border-radius:6px;background:#16303d;color:#e0f8f2;font-size:11px;touch-action:manipulation;cursor:pointer}
+.g-bag-tab[aria-pressed=true]{border-color:#83edcc;background:#224c48;color:#e7fff0}
+.g-bag-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:stretch;gap:5px;margin:4px 0}
+.g-bag-row .g-bag-power{height:auto;min-height:42px;width:100%;flex-direction:row;justify-content:flex-start;padding:4px 19px 4px 7px;touch-action:pan-y}
+.g-bag-power small{text-align:left;white-space:normal;display:block;font-size:11px;overflow-wrap:anywhere}
+.g-bag-power .g-power-icon{font-size:17px;flex:none;min-width:23px}
+.g-bag-info{min-width:35px}.g-bag-pin{white-space:nowrap;min-width:49px;color:#b9ffe7}
+.g-quick-info{z-index:5}
+.g-hud .g-bag[hidden],.g-hud .g-quick-info[hidden]{display:none!important}
+@media(max-height:500px){
+ .g-bag{max-height:min(55dvh,360px)}.shell .g-bag{max-height:41dvh}
+ .g-bag-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.g-bag-tab{min-height:30px;padding:2px;font-size:10px}
+ .g-bag-toggle{min-height:25px!important}
+}
+
+</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.5.4</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
 <section class="world"><div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="Hub tridimensional. Arraste para girar a câmera; use os botões para abrir as áreas."></canvas><div class="labels" id="labels"></div><div class="hero-tag" id="heroTag">MELINOR<small>AVATAR DE TESTE</small></div><div class="hud"><b>VERSUS STATION</b>SECTOR 01 · SADALA</div><div class="controls"><button id="orbit" aria-label="Giro automático" aria-pressed="false" title="Giro automático">⟳</button><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="reset" aria-label="Restaurar câmera" title="Restaurar câmera">⌂</button></div><div class="hint">↔ Arraste para girar · Toque em um portal</div></div>
 <aside class="panel" id="panel" tabindex="-1" hidden><div class="panel-head"><div class="section-icon" id="sectionIcon"></div><div><div class="eyebrow" id="sectionKicker"></div><h2 id="sectionName"></h2></div><button class="close" id="close" aria-label="Fechar">×</button></div><p id="sectionBody"></p><div id="sectionItems"></div><button class="action" id="sectionAction"></button></aside></section><nav class="nav" id="nav" aria-label="Áreas do ATLAS"></nav><footer class="footer"><span>Ambiente experimental · dados fictícios · sem acesso à sua ficha ou API.</span><a href="../">Dragon Ball Versus original ↗</a></footer></main><script>(function atlasPreview(){
 'use strict';
@@ -236,7 +263,7 @@ function block(parent,tag,cls,t){let n=el(tag,cls,t);parent.append(n);return n}
 function redact(v){let t=String(v??'');try{let k=localStorage.getItem('rpgGeminiKey');if(k)t=t.split(k).join('[CHAVE OCULTA]')}catch{}return t.replace(/AIza[0-9A-Za-z_-]{20,}/g,'[CHAVE OCULTA]').slice(0,500)}
 function failAction(label,e){window.AtlasErrorReport?.error('Versus 3D',label,e);msg('Falha em '+(label||'controle')+': '+redact(e?.message||e))}
 async function copySafe(t){try{await navigator.clipboard.writeText(t);return true}catch{}let a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:0;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
-function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.5.3\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
+function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.5.4\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
 async function checkGeminiConnection(model){
  const api=(localStorage.getItem('rpgGeminiKey')||'').trim();
  if(!api)throw new Error('Salve sua chave localmente antes de verificar.');
@@ -406,13 +433,48 @@ const STATUS_LABELS={hp:'HP máximo',ki:'Ki máximo',vel:'Velocidade',df:'Dano f
 function nfmt(v){return v==null||v===''?'—':typeof v==='number'?v.toLocaleString('pt-BR'):String(v)}
 function unknown(v){return v==null||!String(v).trim()||/^(?:não informad[oa]|nao informad[oa]|desconhecido|—|-|\?)$/i.test(String(v).trim())}
 function infoKey(k){return JSON.stringify([String(hero.id),k])}
-function skills(){let sk=hero.sk||{},list=[...arr(sk.tec),...arr(sk.hab),...arr(sk.ite)];if(hero.cust?.name||hero.cust?.text)list.push('★');return [...new Set(list.filter(x=>typeof x==='string'&&x.trim()))].map(k=>{let v=hero.iv?.[k]||{},o=store.powerInfo?.[infoKey(k)]||{},item=arr(sk.ite).includes(k);return {key:k,name:k==='★'?(hero.cust?.name||'Habilidade personalizada'):k,desc:o.desc??(k==='★'?(hero.cust?.text||v.d||''):(v.d||'')),cost:o.cost??v.k,cd:o.cd??v.cd,dur:o.dur??(statNumber(v.du)>0?v.du:v.d?.match(/\b\d+\s*(?:turnos?|cenas?)\b/i)?.[0]??v.du??v.ed),heal:o.heal??v.heal,buffs:buffRows(v),growth:statNumber(v.g)||0,icon:o.icon||v.ic||(item?'◆':'✦'),kind:item?'Item':'Poder',mode:o.mode||'standard'}})}
+const LOADOUT_SIZE=5;
+const POWER_GROUPS=[
+ ['form','Transformações','⚡'],['tech','Técnicas','✦'],['ability','Habilidades','◆'],['item','Itens','▣']
+];
+const bagTabs=new Map();
+function powerGroup(p){
+ if(POWER_GROUPS.some(([id])=>id===p.category))return p.category;
+ if(p.kind==='Item')return 'item';
+ const name=String(p.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/[!\s]+$/,'');
+ if(powerFX(p)?.hair||/^(?:transformacao\s*:|super[\s-]+sai?yaji[nm]\b|ssj(?:[0-9]|[-\s]|$)|(?:ssg|ssb)(?:\b|\d)|(?:golden\s+)?oozaru\b|(?:ultra|mega)\s+instinto\b|instinto superior\b|ego superior\b|(?:forma\s+)?beast\b|dai\s+(?:ni|san)\b)/.test(name))return 'form';
+ return p.sheetCategory==='tec'?'tech':'ability';
+}
+function getLoadout(){
+ const data=store.hotbar3d?.[JSON.stringify(String(hero.id))],ids=new Set(skills().map(p=>p.key)),used=new Set();
+ return Array.from({length:LOADOUT_SIZE},(_,i)=>{
+  const k=arr(data)[i];
+  if(!ids.has(k)||used.has(k))return null;
+  used.add(k);return k;
+ });
+}
+function saveLoadout(keys){
+ const id=JSON.stringify(String(hero.id));
+ store.hotbar3d=store.hotbar3d||{};
+ const last=store.hotbar3d[id];
+ store.hotbar3d[id]=keys.slice(0,LOADOUT_SIZE);
+ if(save())return true;
+ if(last)store.hotbar3d[id]=last;else delete store.hotbar3d[id];
+ return false;
+}
+function skills(){let sk=hero.sk||{},list=[...arr(sk.tec),...arr(sk.hab),...arr(sk.ite)];if(hero.cust?.name||hero.cust?.text)list.push('★');return [...new Set(list.filter(x=>typeof x==='string'&&x.trim()))].map(k=>{let v=hero.iv?.[k]||{},o=store.powerInfo?.[infoKey(k)]||{},item=arr(sk.ite).includes(k);return {key:k,name:k==='★'?(hero.cust?.name||'Habilidade personalizada'):k,desc:o.desc??(k==='★'?(hero.cust?.text||v.d||''):(v.d||'')),cost:o.cost??v.k,cd:o.cd??v.cd,dur:o.dur??(statNumber(v.du)>0?v.du:v.d?.match(/\b\d+\s*(?:turnos?|cenas?)\b/i)?.[0]??v.du??v.ed),heal:o.heal??v.heal,buffs:buffRows(v),growth:statNumber(v.g)||0,icon:o.icon||v.ic||(item?'◆':'✦'),kind:item?'Item':'Poder',sheetCategory:arr(sk.tec).includes(k)?'tec':'hab',category:o.category,mode:o.mode||'standard'}})}
 function incomplete(s){return s.mode!=='visual'&&(unknown(s.desc)||mechanic(s).bad)}
 function costLabel(s){return s.mode==='visual'?'Só visual':s.mode==='concept'?'Sem custo de Ki':unknown(s.cost)?'Não informado':String(s.cost)}
 function effectOptions(desc){let t=String(desc||'').trim();if(!t)return [];let parts=t.split(/\n+|(?<=[.!?;])\s+(?=[A-ZÀ-Ú])/u).map(x=>x.trim()).filter(Boolean);return [...new Set(parts)].slice(0,20)}
 function privateText(s,t){return s.key==='★'&&s.name?String(t||'').split(s.name).join('habilidade secreta'):String(t||'')}
 function powerContext(s){let name=s.key==='★'?'Habilidade secreta (não cite nome ou origem)':s.name;let effect=selectedEffects.get(s.key);return name+' ['+s.kind+'] · '+(s.mode==='concept'?'Conceitual, sem gasto de Ki; não converter em buffs/atributos. Usar apenas a descrição e suas limitações.':'Ki: '+costLabel(s)+'; Recarga: '+(unknown(s.cd)?'não informada':s.cd)+'; Duração: '+(unknown(s.dur)?'não informada':s.dur))+'\nDescrição integral: '+privateText(s,s.desc||'Não cadastrada')+(effect?'\nEfeito pretendido: '+privateText(s,effect):'')}
 function openPowerInfo(host,p,after){let old=host.querySelector('.g-info-overlay');if(old)old.remove();let modal=block(host,'section','g-info-overlay');modal.setAttribute('role','dialog');modal.setAttribute('aria-label','Informações de '+p.name);let head=block(modal,'header','g-info-head');block(head,'strong','','Informações · '+p.name);head.append(button('×',()=>modal.remove(),'b-btn b-secondary'));let form=block(modal,'div','g-info-form');block(form,'small','b-muted',p.kind+' · personagem '+hero.name);let label=block(form,'label','g-info-label','Descrição / regras');let desc=block(label,'textarea','g-info-input');desc.value=p.desc||'';desc.rows=6;desc.placeholder='Cole a descrição oficial, incluindo condições e limites.';
+ let categoryLabel=block(form,'label','g-info-label','Categoria na Mochila');
+ let category=block(categoryLabel,'select','g-info-input');
+ for(let [id,title] of [['','Automática · '+POWER_GROUPS.find(([id])=>id===powerGroup({...p,category:''}))[1]],...POWER_GROUPS]){
+  let option=block(category,'option','',title);option.value=id;
+ }
+ category.value=p.category||'';
 let visual=block(form,'section','g-power-section');
  block(visual,'strong','','Visual no 3D');
  const fx=powerFX(p);
@@ -427,8 +489,31 @@ let numerical=block(rules,'div','g-info-numeric');const input=(name,value,placeh
  let summary=block(rules,'p','b-muted',p.buffs.length?p.buffs.map(b=>STATUS_LABELS[b.s]+': '+(b.p>0?'+':'')+b.p+'%').join(' · '):'Nenhum buff numérico cadastrado na ficha.');
  if(p.buffs.length)block(rules,'small','b-muted','Buffs vêm da ficha original. A descrição sozinha não altera atributos.');
 let concepts=block(rules,'section','g-concept-effects');let chosen=selectedEffects.get(p.key)||'';let effectList=block(concepts,'div','g-effects');let refreshEffects=()=>{effectList.replaceChildren();let opts=effectOptions(desc.value);block(effectList,'small','b-muted',opts.length?'Selecione um trecho da descrição como efeito pretendido. A descrição integral continua valendo.':'Preencha a descrição para obter efeitos utilizáveis.');if(opts.length){let all=button('Usar descrição completa',()=>{chosen='';drawChoices()},'b-btn b-secondary');effectList.append(all);for(let t of opts){let b=button(t,()=>{chosen=t;drawChoices()},'g-effect-choice');b.dataset.effect=t;effectList.append(b)}drawChoices()}};function drawChoices(){for(let b of effectList.querySelectorAll('.g-effect-choice'))b.setAttribute('aria-pressed',String(b.dataset.effect===chosen))}concepts.insertBefore(button('Ler descrição e preparar efeitos',()=>{chosen='';refreshEffects()},'b-btn b-primary'),effectList);
-function mode(){numerical.hidden=check.checked;concepts.hidden=!check.checked;if(check.checked)refreshEffects()}check.onchange=mode;mode();desc.oninput=()=>{chosen='';if(check.checked)refreshEffects()};
-let notice=block(form,'p','g-info-notice');let actions=block(form,'div','b-actions');let commit=use=>{let v=desc.value.trim(),o={mode:check.checked?'concept':'standard',desc:v,cost:check.checked?'0':cost.value.trim(),cd:cd.value.trim(),dur:dur.value.trim()};if(!v){notice.textContent='Preencha a descrição.';return}if(use&&!check.checked&&[o.cost,o.cd,o.dur].some(unknown)){notice.textContent='Preencha os dados que faltam. Use 0 apenas quando realmente não houver custo ou recarga.';return}let k=infoKey(p.key),old=store.powerInfo?.[k];store.powerInfo=store.powerInfo||{};store.powerInfo[k]=o;if(!save()){if(old)store.powerInfo[k]=old;else delete store.powerInfo[k];notice.textContent='Não foi possível salvar neste aparelho.';return}if(use){selectedSkills.add(p.key);if(check.checked&&chosen&&effectOptions(v).includes(chosen))selectedEffects.set(p.key,chosen);else selectedEffects.delete(p.key)}else if(!check.checked||!effectOptions(v).includes(selectedEffects.get(p.key)))selectedEffects.delete(p.key);modal.remove();after();if(use){activateFX(p)}else arenaSelection()};actions.append(button('Salvar informações',()=>commit(false),'b-btn b-secondary'),button('Salvar e selecionar',()=>commit(true),'b-btn b-primary'));modal.scrollTop=0}
+function mode(){
+  numerical.hidden=visualOnly.checked||check.checked;
+  check.disabled=visualOnly.checked;summary.hidden=visualOnly.checked||check.checked;
+  concepts.hidden=visualOnly.checked||!check.checked;if(!concepts.hidden)refreshEffects();
+ }
+ check.onchange=visualOnly.onchange=mode;mode();desc.oninput=()=>{chosen='';if(!concepts.hidden)refreshEffects()};
+ const feedback=block(form,'p','g-info-notice');const actions=block(form,'div','b-actions');
+ const commit=use=>{
+  const v=desc.value.trim(),next={mode:visualOnly.checked?'visual':check.checked?'concept':'standard',
+    desc:v,cost:cost.value.trim(),cd:cd.value.trim(),dur:dur.value.trim(),heal:heal.value.trim(),category:category.value};
+  const updated={...p,...next};
+  if(next.mode!=='visual'&&!v){feedback.textContent='Preencha a descrição.';return}
+  if(use&&mechanic(updated).bad){
+   feedback.textContent=updated.buffs.length&&rounds(updated.dur,'dur')===0?'Informe a duração do buff em turnos ou use “até desativar”.':'Confira Ki, recarga, duração e cura. Use 0 só se não houver custo ou recarga.';
+   return;
+  }
+  const k=infoKey(p.key),old=store.powerInfo?.[k];
+  store.powerInfo=store.powerInfo||{};store.powerInfo[k]=next;
+  if(!save()){if(old)store.powerInfo[k]=old;else delete store.powerInfo[k];feedback.textContent='Não foi possível salvar neste aparelho.';return}
+  if(use&&!usePower(updated,scene,{picked:chosen,config:true,onError:t=>{feedback.textContent=t}}))return;
+  modal.remove();after(use);
+ };
+ actions.append(button('Salvar informações',()=>commit(false),'b-btn b-secondary'),button('Salvar e ativar',()=>commit(true),'b-btn b-primary'));
+ modal.scrollTop=0;
+}
 
 function activePower(s,k){const state=combatState(s);return owns(state.active,k)||importedStatus(s,state.excluded,state.step).keys.includes(k)}
  function restoreSelection(){
@@ -439,6 +524,7 @@ function activePower(s,k){const state=combatState(s);return owns(state.active,k)
  }
  function usePower(p,s,{picked='',config=false,onError=msg}={}){
  const active=activePower(s,p.key), m=mechanic(p);
+ if(config&&active){msg(p.name+' já está ativo.');return true;}
  const off=active||(!config&&selectedSkills.has(p.key)&&(!m.real||!!powerFX(p)?.hair||powerFX(p)?.id==='pride'));
  const result=combatChange(p,s,off,p.mode==='concept'&&effectOptions(p.desc).includes(picked)?picked:'');
  if(!result.ok){if(result.label)onError(result.label);return false}
@@ -454,8 +540,8 @@ function activePower(s,k){const state=combatState(s);return owns(state.active,k)
  return true;
  }
  function mountHUD(host,s,keep=false){
- const old=host.querySelector('.g-hud'), priorStrip=old?.querySelector('.g-strip');
- const previous=keep&&old?{more:!old.querySelector('.g-extra').hidden,scroll:priorStrip.scrollLeft,collapsed:priorStrip.hidden}:null;
+ const old=host.querySelector('.g-hud');
+ const previous=keep&&old?{more:!old.querySelector('.g-extra').hidden}:null;
  old?.remove();
  const hud=block(host,'section','g-hud');hud.id='versusGameHUD';hud.setAttribute('aria-label','HUD do personagem');hud.style.position='fixed';hud.style.inset='0';hud.style.pointerEvents='none';
  const f=base(s),head=block(hud,'div','g-status'),title=block(head,'div','g-profile');
@@ -475,18 +561,145 @@ function activePower(s,k){const state=combatState(s);return owns(state.active,k)
   restoreSelection();
   refreshPowerLook();mountHUD(host,s,true);msg('Turno '+(combatState(s).step+1)+'.');
  },'b-btn b-secondary g-next-turn'));
- const arsenal=block(hud,'div','g-arsenal'),top=block(arsenal,'div','g-arsenal-top');block(top,'span','','✦ PODERES');const counter=block(top,'small','','');let strip,tip;
- const toggle=button('▾',()=>{strip.hidden=!strip.hidden;tip.hidden=true;toggle.textContent=strip.hidden?'▴':'▾';toggle.setAttribute('aria-expanded',String(!strip.hidden));},'g-arsenal-toggle');toggle.setAttribute('aria-label','Mostrar ou recolher poderes');toggle.textContent=previous?.collapsed?'▴':'▾';toggle.setAttribute('aria-expanded',String(!previous?.collapsed));top.append(toggle);
- tip=block(arsenal,'div','g-tip');tip.hidden=true;tip.setAttribute('role','status');strip=block(arsenal,'div','g-strip');strip.hidden=!!previous?.collapsed;let list=skills();if(!list.length)block(strip,'span','g-empty','Nenhum poder cadastrado.');
- const update=()=>{counter.textContent=selectedSkills.size?selectedSkills.size+' selecionado(s)':'Toque / segure';};
- function show(s){tip.replaceChildren();let top=block(tip,'div','g-tip-top');block(top,'strong','',s.name);top.append(button('×',()=>tip.hidden=true,'g-tip-close'));block(tip,'div','g-tip-desc',s.desc||'Descrição não cadastrada.');block(tip,'small','g-tip-cost',s.mode==='visual'?'SÓ VISUAL · não altera o status':s.mode==='concept'?'CONCEITUAL · Sem gasto de Ki · Efeito pela descrição':'Ki: '+costLabel(s)+' · Recarga: '+(unknown(s.cd)?'não informada':s.cd)+' · Duração: '+(unknown(s.dur)?'não informada':s.dur));let actions=block(tip,'div','b-actions');actions.append(button(incomplete(s)?'⚠ Completar informações':'Editar informações',()=>openPowerInfo(host,s,()=>mountHUD(host,scene)),'b-btn b-secondary'));if(s.mode==='concept')actions.append(button('Escolher efeito',()=>openPowerInfo(host,s,()=>mountHUD(host,scene)),'b-btn b-primary'));tip.hidden=false}
- for(let s of list){let b=button('',()=>{},'g-power');b.setAttribute('aria-label',s.name+' — toque para ativar, segure para detalhes');b.setAttribute('aria-pressed',String(selectedSkills.has(s.key)||owns(state.active,s.key)));const fx=powerFX(s);const icon=block(b,'span','g-power-icon'+(fx?' power-fx-icon':''),fx?.icon||s.icon);if(fx)icon.style.setProperty('--power-fx',fx.color);block(b,'small','',s.name);if(incomplete(s)){b.classList.add('g-incomplete');block(b,'i','g-power-mark','!')}else if(s.mode==='concept'){b.classList.add('g-conceptual');block(b,'i','g-power-mark','∞')}let timer=null,long=false,x=0,y=0;let stop=()=>{clearTimeout(timer);timer=null};b.onpointerdown=e=>{long=false;x=e.clientX;y=e.clientY;timer=setTimeout(()=>{long=true;show(s)},420)};b.onpointermove=e=>{if(Math.abs(e.clientX-x)+Math.abs(e.clientY-y)>10)stop()};b.onpointerup=stop;b.onpointerleave=stop;b.onpointercancel=()=>{stop();long=true};b.oncontextmenu=e=>{e.preventDefault();stop();long=true;show(s)};b.onclick=()=>{if(long){long=false;return}const scope=scene,active=activePower(scope,s.key);if(!active&&(incomplete(s)||(s.mode==='concept'&&!selectedSkills.has(s.key)))){openPowerInfo(host,s,()=>mountHUD(host,scope,true));return}
- if(usePower(s,scope)){mountHUD(host,scope,true);refreshArenaFx();arenaSelection();}};strip.append(b)}
- update();if(previous)strip.scrollLeft=previous.scroll;
+ mountArsenal(hud,host,s);
 }
+function mountArsenal(hud,host,sceneHere){
+ const arsenal=block(hud,'section','g-arsenal');
+ arsenal.setAttribute('aria-label','Arsenal do personagem');
+ const header=block(arsenal,'div','g-arsenal-top');
+ block(header,'span','','✦ BARRA RÁPIDA');
+ const counter=block(header,'small','','');
+ const bagButton=button('▣ Mochila ▴',()=>setBag(bag.hidden),'g-arsenal-toggle g-bag-toggle');
+ bagButton.setAttribute('aria-controls','versusPowerBag');
+ header.append(bagButton);
+ const strip=block(arsenal,'div','g-strip g-hotbar');
+ strip.setAttribute('aria-label','Barra rápida');
+ const bag=block(arsenal,'section','g-bag');
+ bag.id='versusPowerBag';bag.hidden=true;bag.setAttribute('aria-label','Mochila de poderes');
+ const bagHead=block(bag,'header','g-bag-head');
+ block(bagHead,'strong','','Mochila de poderes');
+ bagHead.append(button('Fechar',()=>{setBag(false);bagButton.focus()},'g-bag-small'));
+ const hint=block(bag,'p','g-bag-hint');
+ hint.setAttribute('aria-live','polite');
+ const tabs=block(bag,'div','g-bag-tabs');
+ tabs.setAttribute('aria-label','Categorias de poderes');
+ const items=block(bag,'div','g-bag-items');
+ const tip=block(arsenal,'section','g-tip g-quick-info');tip.hidden=true;tip.setAttribute('aria-label','Detalhes do poder');
+ const heroKey=String(hero.id);
+ let group=bagTabs.get(heroKey)||'',slotChoice=null,pending=null;
+ function setBag(open,slot=null){
+  tip.hidden=true;bag.hidden=!open;slotChoice=open?slot:null;const redraw=!!pending;pending=null;
+  bagButton.textContent=open?'▣ Mochila ▾':'▣ Mochila ▴';
+  bagButton.setAttribute('aria-expanded',String(open));
+  if(redraw)drawBar();
+  if(open)drawBag();
+ }
+ arsenal.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(!tip.hidden){tip.hidden=true;e.stopPropagation();}
+  else if(!bag.hidden){setBag(false);bagButton.focus();e.stopPropagation();}
+ });
+ const uiRefresh=(used=true)=>{
+  const reopen=!used&&!bag.hidden;
+  mountHUD(host,sceneHere,true);refreshArenaFx();arenaSelection();
+  if(reopen)host.querySelector('.g-bag-toggle')?.click();
+ };
+ function inform(p){
+  tip.replaceChildren();const top=block(tip,'div','g-tip-top');block(top,'strong','',p.name);
+  const close=button('×',()=>{tip.hidden=true},'g-tip-close');close.setAttribute('aria-label','Fechar detalhes');top.append(close);
+  block(tip,'div','g-tip-desc',p.desc||'Descrição não cadastrada.');
+  block(tip,'small','g-tip-cost',p.mode==='visual'?'Só visual':p.mode==='concept'?'Conceitual · sem gasto de Ki':'Ki: '+costLabel(p)+' · Recarga: '+(p.cd??'não informada')+' · Duração: '+(p.dur??'não informada'));
+  const actions=block(tip,'div','b-actions');
+  actions.append(button(incomplete(p)?'Completar informações':'Editar informações',()=>openPowerInfo(host,p,uiRefresh),'b-btn b-secondary'));
+  if(getLoadout().includes(p.key))actions.append(button('Tirar da barra',()=>{
+   const keys=getLoadout().map(k=>k===p.key?null:k);
+   if(saveLoadout(keys)){tip.hidden=true;drawBar();if(!bag.hidden)drawBag();}
+  },'b-btn b-secondary'));
+  tip.hidden=false;
+ }
+ function activate(p){
+  if(!activePower(sceneHere,p.key)&&(incomplete(p)||(p.mode==='concept'&&!selectedSkills.has(p.key)))){
+   openPowerInfo(host,p,uiRefresh);return;
+  }
+  if(usePower(p,sceneHere))uiRefresh();
+ }
+ function addOrSwap(p,slot){
+  const keys=getLoadout(), at=slot??keys.indexOf(null);
+  if(at<0){pending=p;hint.textContent='Barra cheia. Escolha abaixo o espaço que vai receber '+p.name+'.';drawBar();return}
+  if(keys.includes(p.key))return;
+  keys[at]=p.key;
+  if(!saveLoadout(keys))return;
+  slotChoice=null;pending=null;tip.hidden=true;drawBar();drawBag();
+  hint.textContent=p.name+' foi para o espaço '+(at+1)+'.';
+ }
+ function powerControl(p,i){
+  const b=button('',()=>{},'g-power'+(i==null?' g-bag-power':''));
+  b.setAttribute('aria-label',p.name+' — toque para ativar, segure para detalhes');
+  b.setAttribute('aria-pressed',String(selectedSkills.has(p.key)||activePower(sceneHere,p.key)));
+  const fx=powerFX(p),icon=block(b,'span','g-power-icon'+(fx?' power-fx-icon':''),fx?.icon||p.icon);
+  if(fx)icon.style.setProperty('--power-fx',fx.color);
+  block(b,'small','',p.name);
+  if(i!=null)block(b,'span','g-slot-number',String(i+1)).setAttribute('aria-hidden','true');
+  const missing=incomplete(p);
+  if(missing||p.mode==='concept'){
+   b.classList.add(missing?'g-incomplete':'g-conceptual');block(b,'i','g-power-mark',missing?'!':'∞');
+  }
+  let timer=null,long=false,x=0,y=0;
+  const stop=()=>{clearTimeout(timer);timer=null};
+  b.onpointerdown=e=>{long=false;x=e.clientX;y=e.clientY;timer=setTimeout(()=>{long=true;inform(p)},420)};
+  b.onpointermove=e=>{if(Math.abs(e.clientX-x)+Math.abs(e.clientY-y)>10)stop()};
+  b.onpointerup=b.onpointerleave=stop;b.onpointercancel=()=>{stop();long=true};
+  b.oncontextmenu=e=>{e.preventDefault();stop();long=true;inform(p)};
+  b.onclick=()=>{if(long){long=false;return}if(i!=null&&pending){addOrSwap(pending,i);return}activate(p)};
+  return b;
+ }
+ function drawBar(){
+  strip.replaceChildren();const list=skills(),keys=getLoadout();
+  counter.textContent=keys.filter(Boolean).length+' / '+LOADOUT_SIZE;
+  keys.forEach((k,i)=>{
+   const p=list.find(p=>p.key===k);
+   if(p){
+    let b=powerControl(p,i);
+    if(pending){b.classList.add('g-slot-target');b.setAttribute('aria-label','Trocar espaço '+(i+1)+' ('+p.name+')');}
+    strip.append(b);
+   }else{
+    const b=button('',()=>setBag(true,i),'g-power g-slot-empty');
+    b.setAttribute('aria-label','Escolher poder para o espaço '+(i+1));
+    block(b,'span','g-slot-number',String(i+1)).setAttribute('aria-hidden','true');
+    block(b,'span','g-power-icon','＋');strip.append(b);
+   }
+  });
+ }
+ function drawBag(){
+  const pinned=getLoadout(),available=skills().filter(p=>!pinned.includes(p.key));
+  const grouped=new Map(POWER_GROUPS.map(([id])=>[id,[]]));
+  for(const p of available)grouped.get(powerGroup(p)).push(p);
+  if(!group||!grouped.has(group))group=POWER_GROUPS.find(([id])=>grouped.get(id).length)?.[0]||'form';
+  tabs.replaceChildren();items.replaceChildren();
+  hint.textContent=slotChoice!=null?'Escolha um poder para o espaço '+(slotChoice+1)+'.':'Toque no poder para usar. Use + Barra para criar um atalho.';
+  if(pending)hint.textContent='Barra cheia. Escolha abaixo o espaço que vai receber '+pending.name+'.';
+  for(const [id,name,icon] of POWER_GROUPS){
+   const b=button(icon+' '+name+' '+grouped.get(id).length,()=>{
+    group=id;bagTabs.set(heroKey,id);tip.hidden=true;drawBag();
+    tabs.querySelector('[aria-pressed="true"]')?.focus();
+   },'g-bag-tab');
+   b.setAttribute('aria-pressed',String(group===id));tabs.append(b);
+  }
+  const entries=grouped.get(group);
+  if(!entries.length)block(items,'p','g-bag-empty',available.length?'Nada nesta categoria fora da barra.':'Nenhum poder fora da barra.');
+  for(const p of entries){
+   const row=block(items,'div','g-bag-row');row.append(powerControl(p,null));
+   const info=button('ⓘ',()=>inform(p),'g-bag-small g-bag-info');info.setAttribute('aria-label','Detalhes de '+p.name);
+   const pin=button('+ Barra',()=>addOrSwap(p,slotChoice),'g-bag-small g-bag-pin');pin.setAttribute('aria-label','Colocar '+p.name+' na barra');
+   row.append(info,pin);
+  }
+ }
+ setBag(false);drawBar();
+}
+
 function statBox(host,s){let f=base(s),box=block(host,'section','b-stats');for(let [name,val,max,cls] of [['HP',f.hp,f.hpm,'hp'],['Ki',f.ki,f.kim,'ki'],['Velocidade',f.vel,null,'vel']]){let col=block(box,'div','b-stat '+cls);block(col,'small','',name);block(col,'strong','',nfmt(val)+(max!=null?' / '+nfmt(max):cls==='vel'&&val!=null?' km/h':''));if(max!=null&&Number(max)>0&&Number.isFinite(Number(val))){let bar=block(col,'div','b-bar');let fill=block(bar,'i');fill.style.width=Math.max(0,Math.min(100,Number(val)/Number(max)*100))+'%'}else if(cls==='vel')block(col,'small','','Atributo base')}
 let details=block(host,'details','b-card b-extra');block(details,'summary','','Mais atributos · status deste espaço');let line=block(details,'div','b-attrs');for(let [label,v] of [['Dano físico',f.df],['Dano de Ki',f.dk],['Defesa física',f.ef],['Defesa de Ki',f.ek]])block(line,'span','',label+': '+nfmt(v));}
-function skillBar(host){block(host,'p','b-muted','Use a barra de poderes do 3D para ativar ou desativar. Segure um poder para ver o visual e as regras de status.');}
+function skillBar(host){block(host,'p','b-muted','Use a Barra rápida ou abra a Mochila para ativar um poder. Segure o atalho para ver detalhes ou tirar da barra.');}
 function field(host,label,value,oninput,placeholder=''){let l=block(host,'label','b-label',label),t=block(l,'textarea','b-input');t.value=value||'';t.placeholder=placeholder;t.rows=5;t.oninput=()=>oninput(t.value);return t}
 async function copy(t){if(!String(t||'').trim())return msg('Nada para copiar.');if(await copySafe(String(t)))msg('Copiado.');else msg('Cópia automática bloqueada. Selecione o texto manualmente.');}
 function db(){if(dbp)return dbp;dbp=new Promise((resolve,reject)=>{let r=indexedDB.open('atlas3dBetaAssets1',1);r.onupgradeneeded=()=>r.result.createObjectStore('assets');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});return dbp}
@@ -503,7 +716,7 @@ function originalLink(host){let a=block(host,'a','b-btn b-secondary','Abrir ferr
 function route(i,s=null){if(scene&&scene.id!==s?.id){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}room=i;scene=s;station=null;tab='write';notice='';restoreSelection();render();window.scrollTo(0,0)}
 function goHub(){if(scene){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}if(roomCleanup){roomCleanup();roomCleanup=null}room=-1;scene=null;viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=true;hub.hidden=false;refresh();restoreSelection();mountHUD(hub,null);refreshPowerLook();window.scrollTo(0,0)}
 function render(){if(roomCleanup){roomCleanup();roomCleanup=null}refresh();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=false;hub.hidden=true;let d=defs[room];root.style.setProperty('--room',d[2]);root.dataset.room=String(room);
-let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.5.3');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
+let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.5.4');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
 let world=block(root,'section','b-world');let space=block(world,'div','b-space');space.setAttribute('aria-hidden','true');block(space,'div','b-gridfloor');block(space,'div','b-gridwall');for(let i=0;i<5;i++){let ring=block(space,'div','b-ring');ring.style.setProperty('--i',i)}for(let i=0;i<6;i++){let p=block(space,'i','b-pillar');p.style.setProperty('--i',i)}
 let intro=block(world,'div','b-intro');block(intro,'span','b-kicker',room===4?'ARENA DE TREINO':d[0].toUpperCase()+' / '+(scene?'NÚCLEO NARRATIVO':'SETOR 0'+(room+1)));block(intro,'h1','',scene?scene.name:d[3]);block(intro,'p','b-muted',scene?'Escreva, consulte habilidades e revise sua narrativa.':d[4]);let spatial=block(world,'section','r-space');let body=block(world,'div','b-content r-console');body.hidden=!station;
 world.classList.toggle('r-focused',!!station);
@@ -596,7 +809,7 @@ function arenaSelection(){
  const display=root.querySelector('.arena-selection');
  if(!display)return;
  const picked=skills().filter(p=>selectedSkills.has(p.key));
- display.replaceChildren(el('small','',picked.length?'Poderes selecionados:':'Toque num poder no HUD para incluir na cena. É opcional.'));
+ display.replaceChildren(el('small','',picked.length?'Poderes selecionados:':'Use um poder da Barra rápida ou da Mochila para incluir na cena. É opcional.'));
  for(const p of picked)display.append(el('span','',p.name));
 }
 const POWER_FX=[
@@ -902,7 +1115,7 @@ function renderScene(host){let l=local(scene),s=scene,k=key(s);let chamber=block
 else if(tab==='history'){let rows=historyText(s);if(!rows.length)block(center,'p','b-muted','Nenhum registro ainda.');for(let t of rows){let det=block(center,'details','b-entry');block(det,'summary','',t.slice(0,95)+(t.length>95?'…':''));block(det,'pre','b-sheet',t)}}
 else{field(center,'Sua intenção',l.idea,v=>{l.idea=v;save()},'O que seu personagem pretende fazer?');let actions=block(center,'div','b-actions');let g=button(busy.has(k)?'✦ Gerando…':'✦ Gerar cena',()=>generate(s),'b-btn b-primary g-generate');g.disabled=busy.has(k);actions.append(g,button('Copiar prompt',()=>copy(promptText(s))),button('Conexão IA',diagnostics,'b-btn b-secondary'));let feedback=block(center,'p','g-scene-notice',notice);feedback.hidden=!notice;feedback.setAttribute('role','status');block(center,'div','b-energy g-generation-progress').hidden=!busy.has(k);let copyButton;let out=field(center,'Cena gerada / edição manual',l.output,v=>{l.output=v;if(copyButton&&room===4)copyButton.disabled=!v.trim();save()},'O resultado aparecerá aqui. Você também pode escrever manualmente.');out.rows=9;out.classList.add('g-scene-output');let actions2=block(center,'div','b-actions');copyButton=button(room===4?'Copiar pro WhatsApp':'Copiar cena',()=>copy(l.output),'b-btn b-primary'+(room===4?' arena-copy':''));if(room===4)copyButton.disabled=!l.output.trim();actions2.append(copyButton,button('Salvar no histórico',()=>{if(!l.output.trim())return msg('Escreva ou gere uma cena primeiro.');if(l.history.at(-1)?.text===l.output)return msg('Esta versão já está no histórico.');l.history.push({text:l.output,at:Date.now()});save();msg('Salvo na beta.')}));}
 let right=block(chamber,'aside','b-card b-side b-info');block(right,'div','b-kicker','CANAL NARRATIVO');block(right,'strong','',s.name);block(right,'small','b-muted',s._origin?'Cena importada para consulta':'Cena exclusiva da beta');block(right,'p','b-muted','Os rascunhos não mexem no status. As ativações no 3D alteram só o status desta cena, não a ficha original.');skillBar(host)}
-document.querySelector('.preview').textContent='BETA 1.5.3';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
+document.querySelector('.preview').textContent='BETA 1.5.4';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
 refresh();restoreSelection();document.querySelector('.hero-tag').firstChild.textContent=String(hero.name||'Personagem').toUpperCase();mountHUD(hub,null);refreshPowerLook();let toast=block(document.body,'div','g-toast');toast.id='versusToast';toast.hidden=true;toast.setAttribute('role','status');document.body.append(button('⚙ IA / Erros',diagnostics,'g-debug-button'));window.addEventListener('error',e=>{if(e.error)failAction('JavaScript',e.error)});window.addEventListener('unhandledrejection',e=>failAction('ação assíncrona',e.reason));
 for(let parent of [$('labels'),$('nav')])parent.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let i=Array.from(parent.children).indexOf(b);if(i<0||i>5)return;e.preventDefault();e.stopImmediatePropagation();if(window.atlasTravel)window.atlasTravel(i,()=>route(i));else route(i)},true);
 document.addEventListener('keydown',e=>{if(!root.hidden&&e.key==='Escape'&&!['TEXTAREA','INPUT','SELECT'].includes(document.activeElement?.tagName)){if(document.querySelector('.g-debug-panel')){document.querySelector('.g-debug-panel').remove()}else if(document.querySelector('.g-info-overlay')){document.querySelector('.g-info-overlay').remove()}else if(station){document.querySelector('.r-console-head button')?.click()}else if(scene)route(0);else goHub()}});
