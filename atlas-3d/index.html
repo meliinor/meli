@@ -285,7 +285,7 @@ body:has(.b-shell[data-surface=flat]:not([hidden]))>.g-toast{bottom:calc(12px + 
 .photo-sliders{display:grid;gap:5px}.photo-sliders label{font-size:12px;display:grid;gap:3px}.photo-sliders input{width:100%;accent-color:#7ce4bc}
 .photo-actions .b-btn{font-size:11px;padding:6px 8px;min-height:31px}.photo-status,.photo-advanced{font-size:12px;color:#bce7e0}.photo-advanced summary{cursor:pointer}
 @media(max-width:540px){.b-shell .photo-kit .photo-figure{height:178px}.photo-kit{padding:6px}.photo-kit>p{font-size:11px}.photo-kit h3{font-size:15px}}
-</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">VERSÃO 2.0</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
+</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">VERSÃO 2.0.1</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
 <section class="world"><div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="Hub tridimensional. Arraste para girar a câmera; use os botões para abrir as áreas."></canvas><div class="labels" id="labels"></div><div class="hero-tag" id="heroTag">MELINOR<small>AVATAR DE TESTE</small></div><div class="hud"><b>VERSUS STATION</b>SECTOR 01 · SADALA</div><div class="controls"><button id="orbit" aria-label="Giro automático" aria-pressed="false" title="Giro automático">⟳</button><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="reset" aria-label="Restaurar câmera" title="Restaurar câmera">⌂</button></div><div class="hint">↔ Arraste para girar · Toque em um portal</div></div>
 <aside class="panel" id="panel" tabindex="-1" hidden><div class="panel-head"><div class="section-icon" id="sectionIcon"></div><div><div class="eyebrow" id="sectionKicker"></div><h2 id="sectionName"></h2></div><button class="close" id="close" aria-label="Fechar">×</button></div><p id="sectionBody"></p><div id="sectionItems"></div><button class="action" id="sectionAction"></button></aside></section><nav class="nav" id="nav" aria-label="Áreas do Dragon Ball Versus"></nav><footer class="footer"><span>Ambiente experimental · dados fictícios · sem acesso à sua ficha ou API.</span><a href="../">Dragon Ball Versus original ↗</a></footer></main><script>(function atlasPreview(){
 'use strict';
@@ -427,13 +427,15 @@ const $=id=>document.getElementById(id), el=(tag,cls,txt)=>{let n=document.creat
 let store=read(KEY,{scenes:{},created:[],hero:null});if(!store||typeof store!=='object')store={};if(!store.scenes||typeof store.scenes!=='object'||Array.isArray(store.scenes))store.scenes={};if(!Array.isArray(store.created))store.created=[];
 const WORLD_DEMO_HERO={id:'__demo_dupla_hero_v1__',name:'Goku',sk:{tec:['Kamehameha'],hab:[],ite:[]},iv:{Kamehameha:{k:'50',du:'0',cd:'0',d:'Rajada de Ki direcionada.'}},fx:{hp:1000,hpm:1000,ki:500,kim:500,vel:300},ficha:''};
 const WORLD_DEMO_SCENE={id:'__demo_dupla_v1__',name:'Treino em Sadala · Demo',type:'Demonstração',hero:WORLD_DEMO_HERO.id,log:[],_worldDemo:true};
-let worldDemoBackup=null;
+const MOVEMENT_DEMO='_Melinor está caminhando em direção a Genos. Em seguida, levanta o braço esquerdo e aponta para o céu._\nMelinor: Olha lá em cima, Genos!\n_Genos gesticula com as mãos._\nGenos: Tô vendo. Pode ir na frente!\n_Melinor decola e voa para a direita. Depois, pousa e acena._';
+let worldDemoBackup=null,demoHero=WORLD_DEMO_HERO;
 function mountWorldDemo(mode='dupla'){
- const impact=mode==='golpe',speaking=mode==='falas';
+ const impact=mode==='golpe',speaking=mode==='falas',movement=mode==='movimento';
+ demoHero=movement?{...WORLD_DEMO_HERO,name:'Melinor'}:WORLD_DEMO_HERO;
  worldDemoBackup=store;
  store={hero:WORLD_DEMO_HERO.id,created:[],scenes:{[WORLD_DEMO_HERO.id+'::'+WORLD_DEMO_SCENE.id]:{
-  idea:'',output:speaking?'Goku: Você tá pronto, Vegeta?\n_Vegeta ergue uma barreira de Ki._\nVegeta: Pode vir, Kakarotto!':impact?'_Goku acerta um Kamehameha em Vegeta e causa 120 de dano._':'_Goku voa e acena._\n_Vegeta ergue uma barreira de ki._',received:'',history:[],
-  stage3d:{preset:'sadala',player:{x:-2,z:1},actors:[{id:'dupla-vegeta',name:'Vegeta',role:'enemy',color:'#759dff',x:2,z:-1,hp:800,hpm:800,ki:380,kim:380}],props:[{id:'dupla-plate',kind:'plate',x:0,z:-2}]}
+  idea:'',output:movement?MOVEMENT_DEMO:speaking?'Goku: Você tá pronto, Vegeta?\n_Vegeta ergue uma barreira de Ki._\nVegeta: Pode vir, Kakarotto!':impact?'_Goku acerta um Kamehameha em Vegeta e causa 120 de dano._':'_Goku voa e acena._\n_Vegeta ergue uma barreira de ki._',received:'',history:[],
+  stage3d:{preset:'sadala',player:{x:-2,z:1},actors:[{id:'dupla-vegeta',name:movement?'Genos':'Vegeta',role:movement?'ally':'enemy',color:'#759dff',x:2,z:-1,hp:800,hpm:800,ki:380,kim:380}],props:[{id:'dupla-plate',kind:'plate',x:0,z:-2}]}
  }}};
  route(0,WORLD_DEMO_SCENE);
 }
@@ -447,7 +449,7 @@ let arenaPulse=0,currentEffect=null,activeLook=null;
 let source,hero,room=-1,scene=null,tab='write',station=null,roomCleanup=null,selectedSkills=new Set(),selectedEffects=new Map(),busy=new Set(),viewToken=0,urls=[],notice='',dbp;
 const hub=document.querySelector('main.shell'), root=el('main','b-shell');root.hidden=true;root.id='betaApp';document.body.append(root);
 const defs=[['Cenas','✦','#75e6c5','Câmara narrativa','Memórias e histórias'],['Fichas','◈','#69cfff','Arquivo dimensional','Personagens e materialização'],['Missões','▤','#e8ca7a','Central de operações','Objetivos da temporada'],['Social','◎','#ba9bff','Salão de conexões','Jogadores e interações'],['Arena','⚔','#ff917e','Arena de treino','Escolha um poder e escreva a cena'],['ADM','◇','#f4a3ce','Observatório administrativo','Regras e organização']];
-function refresh(){if(scene?._worldDemo&&worldDemoBackup){hero=WORLD_DEMO_HERO;source={ch:hero.id,chars:[hero],scenes:[]};return;}source=read('rpgS',{})||{};let heroes=arr(source.chars).filter(c=>c&&typeof c==='object');hero=heroes.find(c=>c.id===store.hero)||heroes.find(c=>c.id===source.ch)||heroes[0]||{id:'beta-local',name:'Personagem de teste',sk:{tec:[],hab:[]},fx:{},ficha:''};}
+function refresh(){if(scene?._worldDemo&&worldDemoBackup){hero=demoHero;source={ch:hero.id,chars:[hero],scenes:[]};return;}source=read('rpgS',{})||{};let heroes=arr(source.chars).filter(c=>c&&typeof c==='object');hero=heroes.find(c=>c.id===store.hero)||heroes.find(c=>c.id===source.ch)||heroes[0]||{id:'beta-local',name:'Personagem de teste',sk:{tec:[],hab:[]},fx:{},ficha:''};}
 function save(){if(scene?._worldDemo&&worldDemoBackup)return true;try{localStorage.setItem(KEY,JSON.stringify(store));return true}catch(e){notice='Não foi possível salvar no aparelho: '+e.message;showNotice();return false}}
 function showNotice(){for(let n of document.querySelectorAll('#bNotice,.g-scene-notice,#versusToast')){n.textContent=notice;n.hidden=!notice}}
 function msg(s){notice=s;showNotice()}
@@ -456,7 +458,7 @@ function block(parent,tag,cls,t){let n=el(tag,cls,t);parent.append(n);return n}
 function redact(v){let t=String(v??'');try{let k=localStorage.getItem('rpgGeminiKey');if(k)t=t.split(k).join('[CHAVE OCULTA]')}catch{}return t.replace(/AIza[0-9A-Za-z_-]{20,}/g,'[CHAVE OCULTA]').slice(0,500)}
 function failAction(label,e){window.AtlasErrorReport?.error('Versus 3D',label,e);msg('Falha em '+(label||'controle')+': '+redact(e?.message||e))}
 async function copySafe(t){try{await navigator.clipboard.writeText(t);return true}catch{}let a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:0;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
-function reportText(){return 'DRAGON BALL VERSUS 3D · VERSÃO 2.0\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
+function reportText(){return 'DRAGON BALL VERSUS 3D · VERSÃO 2.0.1\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
 async function checkGeminiConnection(model){
  const api=(localStorage.getItem('rpgGeminiKey')||'').trim();
  if(!api)throw new Error('Salve sua chave localmente antes de verificar.');
@@ -1105,7 +1107,7 @@ function originalLink(host){let a=block(host,'a','b-btn b-secondary','Abrir ferr
 function route(i,s=null){if(scene&&scene.id!==s?.id){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}room=i;scene=s;if(scene?._worldDemo)refresh();else leaveWorldDemo();station=null;tab='write';notice='';restoreSelection();render();window.scrollTo(0,0)}
 function goHub(){window.atlasCancelTravel?.();refreshSceneDrawer=null;stopFigureViews();if(scene){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}if(roomCleanup){roomCleanup();roomCleanup=null}room=-1;scene=null;leaveWorldDemo();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=true;hub.hidden=false;refresh();restoreSelection();mountHUD(hub,null);refreshPowerLook();window.scrollTo(0,0)}
 function render(){refreshSceneDrawer=null;stopFigureViews();if(roomCleanup){roomCleanup();roomCleanup=null}refresh();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=false;hub.hidden=true;let d=defs[room];root.style.setProperty('--room',d[2]);root.dataset.room=String(room);root.dataset.surface=isFlatArea(room)?'flat':'world';
-let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):isFlatArea(room)?'‹ Início':'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','VERSÃO 2.0');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
+let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):isFlatArea(room)?'‹ Início':'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','VERSÃO 2.0.1');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
 if(isFlatArea(room)){renderFlatArea(d);renderRoomFooter();return;}
 let world=block(root,'section','b-world'+(scene?' stage-room':''));let space=block(world,'div','b-space');space.setAttribute('aria-hidden','true');block(space,'div','b-gridfloor');block(space,'div','b-gridwall');for(let i=0;i<5;i++){let ring=block(space,'div','b-ring');ring.style.setProperty('--i',i)}for(let i=0;i<6;i++){let p=block(space,'i','b-pillar');p.style.setProperty('--i',i)}
 let intro=block(world,'div','b-intro');block(intro,'span','b-kicker',scene?._worldDemo?'TESTE ISOLADO · NÃO ALTERA SUAS CENAS':room===4?'ARENA DE TREINO':d[0].toUpperCase()+' / '+(scene?'NÚCLEO NARRATIVO':'SETOR 0'+(room+1)));block(intro,'h1','',scene?scene.name:d[3]);block(intro,'p','b-muted',scene?'Escreva a ação e veja a cena mudar no 3D.':d[4]);let spatial=block(world,'section','r-space');let body=block(world,'div','b-content r-console');body.hidden=!station;
@@ -1274,7 +1276,10 @@ function mountSceneInterface(world,spatial,body,d){
   caption.textContent=({'received':'Narrações recebidas','write':'Escrever cena','history':'Memórias da cena','list':'Todas as cenas','new':'Criar nova cena'})[id]||'Ferramentas da cena';
   if(s)tab=id;
   const fragment=document.createDocumentFragment();
-  if(s)renderScene(fragment,next=>open(next,false));
+  if(s){
+   if(id==='write'||id==='received')block(fragment,'p','b-muted','O 3D mostra as ações e falas na ordem assim que você fecha o editor.');
+   renderScene(fragment,next=>open(next,false));
+  }
   else if(id==='list')renderSceneList(fragment,()=>open('list',false),()=>open('new',false));
   else{
    const c=block(fragment,'section','b-card');
@@ -1493,13 +1498,13 @@ function stageEditor(world,s){
 }
 
 const REPLAY_LABELS={
- walk:'Avanço',back:'Recuo',dodge:'Esquiva',jump:'Salto',fly:'Voo',dash:'Arrancada',
+ walk:'Caminhada',hover:'Flutuar',stop:'Parar',raise:'Levantar o braço',lower:'Baixar o braço',openarms:'Abrir os braços',point:'Apontar',gesture:'Gesticular',nod:'Aceno de cabeça',talk:'Fala',back:'Recuo',dodge:'Esquiva',jump:'Salto',fly:'Voo',dash:'Arrancada',
  teleport:'Teletransporte',hit:'Golpe',beam:'Disparo de ki',orb:'Esfera de ki',
  charge:'Carga de ki',aura:'Aura / transformação',shield:'Barreira',heal:'Cura',
  vitals:'Atributos da cena',unshield:'Barreira desfeita',unaura:'Aura desativada',unportal:'Fenda fechada',ability:'Ativação de técnica',guard:'Guarda',land:'Pouso',wave:'Aceno',kneel:'Abaixar',stand:'Levantar',
  breath:'Respiração',focus:'Concentração',scan:'Varredura',fold:'Cruzar os braços',watch:'Observação',turn:'Giro de corpo',portal:'Fenda dimensional'
 };
-const REPLAY_LEADS=/^(?:(?:e\s+)?(?:logo depois|logo em seguida|em seguida|na sequencia|no mesmo instante|nesse instante|naquele momento|por fim|em um instante|num instante|de repente|sem hesitar|sem perder tempo|rapidamente|lentamente|imediatamente|primeiro|depois|entao|assim|logo|agora|finalmente|tambem|enquanto isso|nesse momento)(?:\s+|$))+/;
+const REPLAY_LEADS=/^(?:(?:e\s+)?(?:logo depois|logo em seguida|em seguida|na sequencia|no mesmo instante|nesse instante|naquele momento|por fim|em um instante|num instante|de repente|sem hesitar|sem perder tempo|rapidamente|lentamente|imediatamente|primeiro|depois|entao|assim|logo|agora|finalmente|tambem|enquanto isso|nesse momento|logo apos|a seguir|pouco depois|sem dizer nada|calmamente|aos poucos)(?:\s+|$))+/;
 const REPLAY_NEG=/^(?:(?:eu|ele|ela|me|se|ainda|ja|mais|tambem)\s+)*(?:nao|nunca|jamais|nem|sem|talvez|quase|poderia|pretendo|queria|planejo|se eu|se ele|se ela|como se)\b/;
 const REPLAY_ENERGY=String.raw`(?:ki|energia|poder)`;
 const REPLAY_ORB=String.raw`(?:(?:uma?|a|minha|sua)\s+)?(?:esfera|bola|orbe)(?:\s+de\s+(?:ki|energia))?`;
@@ -1510,6 +1515,7 @@ const REPLAY_GERUNDS={
  desviando:'desvio',esquivando:'esquivo',carregando:'carrego',concentrando:'concentro',canalizando:'canalizo',
  reunindo:'reuno',lancando:'lanco',disparando:'disparo',atacando:'ataco',chutando:'chuto',erguendo:'ergo',
  levantando:'levanto',cruzando:'cruzo',observando:'observo',respirando:'respiro',acenando:'aceno',
+ mexendo:'mexo',movendo:'movo',gesticulando:'gesticulo',apontando:'aponto',abrindo:'abro',decolando:'decolo',aterrissando:'aterrisso',flutuando:'flutuo',pairando:'pairo',parando:'paro',virando:'viro',girando:'giro',inclinando:'inclino', marchando:'marcho',trotando:'troto',
  baixando:'abaixo',agachando:'agacho',preparando:'preparo',formando:'formo',ativando:'ativo'
 };
 const REPLAY_PATTERNS=[
@@ -1520,11 +1526,19 @@ const REPLAY_PATTERNS=[
  ['focus',/(?:fecho|fecha|fechou|fechar)\s+(?:os|meus|seus)\s+olhos\b|(?:mantenho|mantem|manteve)\s+(?:os|meus|seus)\s+olhos\s+fechados\b|(?:medito|medita|meditou|meditar)\b|(?:aproximo|aproxima|aproximou|junto|junta|juntou|mantenho|mantem|manteve)\s+(?:as|minhas|suas)\s+maos\s+(?:proximas|juntas|uma da outra)\b/],
  ['scan',/(?:(?:meus|seus|os)\s+)?(?:sensores|olhos artificiais|visor)\s+(?:(?:do androide|de genos)\s+)?(?:detectam|detecta|analisam|analisa|rastreiam|rastreia|continuam analisando|tentam interpretar)\b|(?:escaneio|escaneia|escaneou|varro|varre|varreu)\s+(?:o\s+ambiente|a\s+area|a\s+regiao)\b|(?:ativo|ativa|ativou|uso|usa|usou)\s+(?:meus|seus|os)\s+sensores\b/],
  ['fold',/(?:cruzo|cruza|cruzou|cruzar)\s+(?:os|meus|seus)\s+bracos\b/],
+ ['nod',/(?:aceno|acena|acenou|acenar)\s+com\s+a\s+cabeca\b|(?:balanco|balanca|balancou|balancar|inclino|inclina|inclinou|inclinar|movo|move|moveu)\s+(?:(?:a|minha|sua)\s+)?cabeca\b/],
+ ['raise',/(?:ergo|erguo|ergue|ergueu|erguer|levanto|levanta|levantou|levantar|estendo|estende|estendeu|estender)\s+(?:(?:o|os|a|as|um|uma|meu|minha|meus|minhas|seu|sua|seus|suas)\s+)*(?:bracos?|maos?)\b(?!\s+(?:(?:em\s+)?sinal|em\s+despedida|de\s+adeus))/],
+ ['lower',/(?:abaixo|abaixa|abaixou|abaixar|baixo|baixa|baixou|baixar|recolho|recolhe|recolheu|recolher)\s+(?:(?:o|os|a|as|meu|minha|meus|minhas|seu|sua|seus|suas)\s+)*(?:bracos?|maos?)\b/],
+ ['point',/(?:aponto|aponta|apontou|apontar|indico|indica|indicou|indicar)\b/],
+ ['openarms',/(?:abro|abre|abriu|abrir)\s+(?:(?:os|as|meus|minhas|seus|suas)\s+)?(?:bracos|maos)\b/],
+ ['gesture',/(?:gesticulo|gesticula|gesticulou|gesticular)\b|(?:mexo|mexe|mexeu|mexer|movo|move|moveu|mover|balanco|balanca|balancou|balancar)\s+(?:com\s+)?(?:(?:o|os|a|as|um|uma|meu|minha|meus|minhas|seu|sua|seus|suas)\s+)*(?:bracos?|maos?)\b|(?:faco|faz|fez|fazer)\s+(?:um|uma)\s+(?:gesto|sinal)\b/],
+ ['stop',/(?:paro|para|parou|parar)\s+(?:de\s+(?:andar|caminhar|correr|voar)|no\s+lugar)\b|(?:fico|fica|ficou)\s+(?:parad[oa]|imovel)\b/],
+ ['hover',/(?:flutuo|flutua|flutuou|flutuar|pairo|paira|pairou|pairar)\b|(?:fico|fica|ficou|permanece|permaneceu)\s+(?:suspens[oa]|parad[oa])\s+no\s+ar\b/],
  ['watch',/(?:observo|observa|observou|observar|olho|olha|olhou|encaro|encara|encarou)\s+(?:(?:para|o|a|os|as|pela|pelo|ao redor)\b|\b)/],
  ['turn',/(?:giro|gira|girou|girar|viro|vira|virou|virar|volto|volta|voltou)\s+(?:(?:o|meu|seu)\s+corpo|para\s+(?:tras|a\s+esquerda|a\s+direita|o\s+lado)|de\s+lado)\b/],
  ['portal',/(?:abro|abre|abriu|abrir|crio|cria|criou|criar|rasgo|rasga|rasgou)\s+(?:uma?|a|o)\s+(?:fenda(?:\s+dimensional)?|portal(?:\s+dimensional)?|rasgo\s+no\s+espaco)\b/],
  ['dodge',/(?:evito|evita|evitou|evitar|escapo|escapa|escapou|escapar)\s+(?:(?:o|a|um|uma|do|da|desse|dessa)\s+)?(?:golpe|ataque|rajada|esfera|chute|soco|impacto)\b|(?:inclino|inclina|inclinou|inclinar|desloco|desloca|deslocou|deslocar)\s+(?:(?:o|meu|seu)\s+)?(?:corpo\s+)?(?:de\s+lado|para\s+(?:o\s+lado|a\s+esquerda|a\s+direita)|pro\s+lado|pra\s+(?:esquerda|direita))\b|(?:dou|da|deu|dar)\s+(?:um|dois|uns|alguns)\s+passos?\s+(?:de lado|pro lado|para o lado|(?:pra|para a)\s+(?:esquerda|direita))\b|(?:me )?(?:movo|move|moveu)\s+(?:de lado|pro lado|para o lado|(?:pra|para a)\s+(?:esquerda|direita))\b|(?:esquivo|esquiva|esquivou|esquivar|desvio|desvia|desviou|desviar|saio|sai|saiu|sair)\s+(?:do caminho|da frente|da trajetoria|da linha|para (?:o lado|a esquerda|a direita)|pro lado|pra (?:esquerda|direita|lateral))\b|(?:esquivo|esquiva|esquivou|esquivar|desvio|desvia|desviou|desviar)\b/],
- ['back',/(?:dou|da|deu|dar)\s+(?:um|dois|tres|alguns|uns|varios)\s+passos?\s+(?:(?:para|pra)\s+tras|para longe|de recuo)\b|(?:recuo|recua|recuou|recuar|afasto|afasta|afastou|afastar|retrocedo|retrocede|retrocedeu)\b|(?:salto|pulo|saltou|pulou)\s+(?:para|pra)\s+tras\b/],
+ ['back',/(?:dou|da|deu|dar)\s+(?:um|dois|tres|quatro|cinco|alguns|uns|varios|[1-9])\s+passos?\s+(?:(?:para|pra)\s+tras|para longe|de recuo)\b|(?:recuo|recua|recuou|recuar|afasto|afasta|afastou|afastar|retrocedo|retrocede|retrocedeu)\b|(?:salto|pulo|saltou|pulou)\s+(?:para|pra)\s+tras\b/],
  ['teleport',/(?:teleporto|teleporta|teleportou|teleportar|teletransporto|teletransporta|teletransportou|teletransportar)\b|(?:uso|usa|usou|usar|ativo|ativa|ativou|ativar)\s+(?:o\s+)?(?:hiraishin|shunkan ido|teletransporte|teleportacao)\b/],
  ['land',/(?:pouso|pousa|pousou|pousar|aterrisso|aterrissa|aterrissou|aterrissar)\b|(?:desco|desce|desceu|descer|volto|volta|voltou)\s+(?:(?:ate|para|pro|pra)\s+(?:o\s+)?(?:chao|solo)|ao solo)\b/],
  ['fly',/(?:voo|voa|voou|voar|decolo|decola|decolou|decolar|levito|levita|levitou|levitar|alco|alca|alcou)\b|(?:subo|sobe|subiu|subir|ergo|ergue|ergueu)\s+(?:no|ao|pelo|pro|para o|pelo proprio)\s+(?:ar|ceu)\b/],
@@ -1541,7 +1555,7 @@ const REPLAY_PATTERNS=[
  ['wave',/(?:aceno|acena|acenou|acenar)\b|(?:balanco|balanca|balancou|levanto|levanta|levantou)\s+(?:a|minha|sua|uma)\s+mao\s+(?:em\s+)?(?:sinal\s+de\s+)?(?:de\s+)?(?:despedida|cumprimento|adeus)\b/],
  ['kneel',/(?:agacho|agacha|agachou|agachar|ajoelho|ajoelha|ajoelhou|ajoelhar|abaixo|abaixa|abaixou|abaixar)\b(?!\s+(?:(?:a|as|o|os|minha|minhas|meu|meus|sua|suas|seu|seus)\s+)?(?:cabeca|mao|maos|braco|bracos|olhar|guarda|escudo|aura)\b)/],
  ['stand',/(?:levanto|levanta|levantou|levantar|ergo|ergue|ergueu|erguer)(?:\s+do\s+(?:solo|chao))?\s*$|(?:fico|fica|ficou|ponho|poe|pos)\s+de\s+pe\b/],
- ['walk',/(?:ando|anda|andou|andava|andar|caminho|caminha|caminhou|caminhava|caminhar|avanco|avanca|avancou|avancar|aproximo|aproxima|aproximou|aproximava|aproximar|sigo|segue|seguiu|seguia|seguir)\b|(?:dou|da|deu|dar)\s+(?:um|dois|tres|alguns|uns|varios)\s+passos?\b|(?:vou|vai|foi|ir)\s+(?:ate|em direcao a|na direcao d[eo]|ao encontro d[eo])\b/]
+ ['walk',/(?:ando|anda|andou|andava|andar|caminho|caminha|caminhou|caminhava|caminhar|marcho|marcha|marchou|marchar|troto|trota|trotou|trotar|avanco|avanca|avancou|avancar|aproximo|aproxima|aproximou|aproximava|aproximar|sigo|segue|seguiu|seguia|seguir)\b|(?:dou|da|deu|dar)\s+(?:um|dois|tres|quatro|cinco|alguns|uns|varios|[1-9])\s+passos?\b|(?:vou|vai|foi|ir)\s+(?:ate|em direcao a|na direcao d[eo]|ao encontro d[eo])\b|(?:me|se)?\s*(?:movo|move|moveu|desloco|desloca|deslocou)\s+(?:devagar|em direcao|para frente|pra frente)\b/]
 ].map(([kind,rx])=>[kind,new RegExp('^(?:'+rx.source.replace(/^\^/,'')+')')]);
 
 function replayAction(phrase,powers=[]){
@@ -1549,7 +1563,7 @@ function replayAction(phrase,powers=[]){
  if(REPLAY_NEG.test(body)||/^(?:(?:corro|corre|correu)\s+(?:o\s+)?riscos?\b|(?:sigo|segue|seguiu)\s+(?!andando|caminhando|correndo|voando)\S+(?:ando|endo|indo)\b)/.test(body))return null;
  const attempt=/^(?:tento|tenta|tentou|procuro|procura|procurou|busco|busca|buscou)\s+/.test(body);
  if(attempt)body=body.replace(/^(?:tento|tenta|tentou|procuro|procura|procurou|busco|busca|buscou)\s+/,'').replace(/^(?:me|se)\s+/,'');
- const progressive=body.match(/^(?:(?:comeco|comeca|comecou|passo|passa|passou)\s+a|(?:continuo|continua|continuou)|(?:estou|esta|estava|fico|fica|ficou)(?=\s+(?:(?:me|se)\s+)?[a-z]+(?:ando|endo|indo)\b))\s+/);
+ const progressive=body.match(/^(?:(?:comeco|comeca|comecou|passo|passa|passou|volto|volta|voltou)\s+a|(?:continuo|continua|continuou)|(?:estou|esta|estava|fica|fico|ficou|ando|anda|permanece|permaneceu)(?=\s+(?:(?:me|se)\s+)?[a-z]+(?:ando|endo|indo)\b))\s+/);
  if(progressive)body=body.slice(progressive[0].length).replace(/^(?:me|se)\s+/,'');
  const base=body.match(/^([a-z]+)(?:-(?:me|se))?\b\s*/);
  if(base&&REPLAY_GERUNDS[base[1]])body=REPLAY_GERUNDS[base[1]]+' '+body.slice(base[0].length);
@@ -1627,7 +1641,7 @@ function stageScript(s,text,{mine=true,split=false,mode='auto',voice='',report=n
    if(out.length>=48){if(report)report.capped=true;return out;};
    const top=clean(sentence).replace(REPLAY_LEADS,'');
    if(conditional.test(top))continue;
-   let inherited=null,hold='';
+   let inherited=null,hold='',leadPending=false;
    const parts=sentence.split(/(,\s*|\s+(?:e|nem|mas|por[eé]m|contudo|no entanto|mesmo assim|depois\s+disso|em\s+seguida|na\s+sequ[eê]ncia|logo\s+depois|ent[aã]o)\s+)/gi);
    for(let i=0;i<parts.length;i+=2){
     if(out.length>=48){if(report)report.capped=true;return out;};
@@ -1639,7 +1653,8 @@ function stageScript(s,text,{mine=true,split=false,mode='auto',voice='',report=n
     if(contrast&&hold!=='condition')hold='';
     const phrase=rawPhrase.replace(/^(?:mas|porem|contudo|no entanto|mesmo assim)\s+/,'').replace(REPLAY_LEADS,'');
     if(connector==='nem'){hold='negative';continue;}
-    if(!phrase)continue;
+    if(!phrase){if(REPLAY_LEADS.test(rawPhrase))leadPending=true;continue;}
+    const followsLead=leadPending;leadPending=false;
     const subject=subjectOf(phrase),first=/^eu(?:\s+|$)/.test(phrase),pronoun=/^(?:ele|ela)(?:\s+|$)/.test(phrase);
     const body=(subject?phrase.slice(subject.key.length).trim():phrase.replace(/^(?:eu|ele|ela)(?:\s+|$)/,'')).replace(REPLAY_LEADS,'');
     if(hold==='condition'||conditional.test(body)){hold='condition';continue;}
@@ -1668,13 +1683,17 @@ function stageScript(s,text,{mine=true,split=false,mode='auto',voice='',report=n
     const progressive=Object.prototype.hasOwnProperty.call(REPLAY_GERUNDS,verb.replace(/-(?:me|se)$/,''));
     const personal=first||verb==='dou'||verb==='vou'||verb==='faco'||(!progressive&&verb.endsWith('o'));
     const sensor=action.kind==='scan'&&/^(?:(?:meus|seus|os)\s+)?(?:sensores|olhos artificiais|visor)\b/.test(body);
-    const actor=subject?.actor||(first?speaker:pronoun||sensor?inherited||recent:(personal?speaker:inherited||(progressive?recent:null)||speaker));
+    const continuation=followsLead||REPLAY_LEADS.test(rawPhrase)||/^(?:depois disso|em seguida|na sequencia|logo depois|entao)$/.test(connector);
+    const actor=subject?.actor||(first?speaker:pronoun||sensor?inherited||recent:(personal?speaker:inherited||((progressive||continuation)?recent:null)||speaker));
     if(!actor){inherited=null;if(report&&personal)report.firstPerson++;continue;}
     inherited=actor;recent=actor;hold='';
     const direction=/\besquerd[ao]\b/.test(action.body)?-1:/\bdireit[ao]\b/.test(action.body)?1:0;
     const target=names.find(n=>n.actor.id!==actor.id&&(' '+action.body+' ').includes(' '+n.key+' '))?.actor;
     const gold=/\b(?:super\s+saiy?ajin|ssj\d*)\b/.test(action.body)&&!/\b(?:azul|blue|deus|god|ssj4|ssj\s+4)\b/.test(action.body);
-    const flags={kick:/\b(?:chut[a-z]*|joelhada)\b/.test(action.body),closed:/\bolhos\b/.test(action.body),gold};
+    const arm=/\b(?:bracos|maos)\b/.test(action.body)?'both':direction<0?'left':'right';
+    const stepCount=action.body.match(/\b(um|dois|tres|quatro|cinco|[1-9])\s+passos?\b/)?.[1];
+    const steps=stepCount?({um:1,dois:2,tres:3,quatro:4,cinco:5}[stepCount]||+stepCount):0;
+    const flags={arm,steps,slow:/\b(?:lentamente|devagar|passos lentos)\b/.test(rawPhrase),kick:/\b(?:chut[a-z]*|joelhada)\b/.test(action.body),closed:/\bolhos\b/.test(action.body),gold};
     out.push({kind:action.kind,id:actor.id,into:target?.id||null,excerpt,direction,attempt:action.attempt,power:action.power,...flags});
     if(out.length<48&&action.kind==='walk'){
      const sensor=excerpt.match(/\bquando\s+(?:(?:seus|meus|os)\s+)?sensores\s+(?:detectam|detecta|analisam|analisa|rastreiam|rastreia)\b[^,]*/i);
@@ -1782,10 +1801,13 @@ function worldSources(s){
  for(const x of arr(s.log).slice(-24))add(sceneRecordText(x),false,true,'Registro salvo');
  for(const x of arr(s.atlasFlow?.turns).slice(-14)){add(x?.input,false,false,'Narração recebida');}
  for(const x of arr(s.inbox).slice(-14))add(sceneRecordText(x),false,false,'Mensagem recebida');
+ add(s.atlasFlow?.draft?.input,false,false,'Narração do editor original');
  add(s.scenePrefs?.nar,false,false,'Narração original');
  for(const x of arr(s.scenePrefs?.mp?.rows).slice(-12))add(x?.t,false,false,'Narração original');
  add(l.received,false,false,'Narração atual',true);
  for(const x of arr(l.history).filter(x=>x?.committed).slice(-16))add(sceneRecordText(x),true,false,'Ação salva',true);
+ const originalOutput=arr(s.atlasFlow?.turns).findLast(x=>typeof x?.output==='string'&&x.output.trim())?.output;
+ if(!String(l.output||'').trim()&&!rows.some(r=>r.label==='Ação salva'))add(originalOutput||sceneRecordText(arr(s.atlasDrafts).at(-1)),true,false,'Último texto do editor original');
  add(l.output,true,false,'Minha ação escrita',true);
  return rows.slice(-30);
 }
@@ -1885,17 +1907,18 @@ function readSceneSpeech(row,roster,opts={}){
  const stars=opts.mode==='auto'||!opts.mode?replayStarNarration(original,clean,find):new Set();
  const voice=roster.find(x=>x.id===opts.voice)||null;
  let who=voice||(row.mine?roster.find(x=>x.id==='hero'):null),sourceName=who?.name||'';
- const lines=[],speech=[];
- const emit=(raw,actor=who,label=sourceName)=>{
+ const lines=[],speech=[];let offset=0;
+ const emit=(raw,actor=who,label=sourceName,at=offset)=>{
   const text=String(raw??'').trim().replace(/^[\s_*"'“”«»>—–]+|[\s_*"'“”«»]+$/g,'').trim();
   if(!text||speech.length>=80)return;
-  speech.push({id:actor?.id||'',name:actor?.name||label||'Sem autor identificado',text:text.slice(0,1400)});
+  speech.push({id:actor?.id||'',name:actor?.name||label||'Sem autor identificado',text:text.slice(0,1400),offset:at});
  };
  function speaker(raw){
   const norm=clean(raw),match=names.find(n=>n.key===norm);
   return match?{actor:match.actor,label:match.actor.name}:norm==='narrador'||norm==='narradora'?{actor:null,label:'Narrador'}:null;
  }
- for(const raw of original){
+ for(const [lineIndex,raw] of original.entries()){
+  if(lineIndex)offset+=original[lineIndex-1].length+1;
   const plain=raw.trim().replace(/^[_*]+|[_*]+$/g,'').trim();
   const heading=speaker(plain.replace(/:$/,''));
   if(heading){
@@ -1930,6 +1953,11 @@ function readSceneSpeech(row,roster,opts={}){
    emit(personal[1]);lines.push('');continue;
   }
   // Inline quotes following a speaking verb belong to the talk, not the animation.
+  const during=raw.match(/\b(?:enquanto|e então|e)\s+(?:diz|disse|fala|falou|responde|respondeu|sussurra|digo|falo|respondo)\s*[:,]?[ \t]*["“«]([^"”»]+)["”»]/i);
+  if(during){
+   const whoHere=find(clean(raw.slice(0,during.index)));
+   if(whoHere||who){emit(during[1],whoHere?.actor||who,whoHere?.actor?.name||sourceName,offset+during.index);lines.push(raw.replace(during[0],' '));continue;}
+  }
   const inline=raw.match(/(?:^|[,;]\s*)([^,;:]{1,65}?)\s+(?:diz|disse|fala|falou|responde|respondeu|pergunta|perguntou|digo|falo|respondo)\s*[:,]?\s*["“«]([^"”»]+)["”»]/i);
   if(inline){
    const person=find(clean(inline[1]));
@@ -1960,7 +1988,7 @@ function worldStageProjection(s,only=null){
  for(const [index,row] of rows.entries()){
   const opts={...(worldReading(s,row.text)||{}),...(row.options||{})};
   const read=readSceneSpeech(row,roster,opts);
-  dialogue.push(...read.speech.map((x,i)=>({...x,slot:index+':'+i})));
+  dialogue.push(...read.speech.map((x,i)=>({...x,slot:index+':'+i,order:index*50000+x.offset+.2+i*.000001})));
   const localClips=stageScript(s,read.prose,{mine:row.mine,split:row.split,...opts,powerNames:powers.map(p=>p.name)});
   const extra=ai?.ready?.get(row.text.trim())||[],norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   // Local recognizer wins; AI only fills gaps where the provided quotation is in the source.
@@ -1977,7 +2005,13 @@ function worldStageProjection(s,only=null){
   const merged=[...localClips.filter(x=>!knownFights.some(f=>f.id===x.id&&['beam','hit','orb','heal','ability'].includes(x.kind)&&contains(f,x))),
    ...fights,...extra.filter(x=>!read.speech.some(y=>contains(x,{excerpt:y.text}))&&!localClips.some(y=>contains(x,y))&&!fights.some(y=>contains(x,y)))];
   if(fights.length||extra.length)merged.sort((a,b)=>origin.indexOf(norm(a.excerpt))-origin.indexOf(norm(b.excerpt)));
-  clips.push(...merged);
+  let from=0;
+  for(const c of merged){
+   const needle=norm(c.excerpt).trim();
+   const at=origin.indexOf(needle,from),guess=at<0?origin.indexOf(needle):at;
+   clips.push({...c,order:index*50000+(guess<0?from:guess)});
+   if(at>=0)from=at+Math.max(1,needle.length);
+  }
  }
  clips=clips.slice(-120).map(c=>{
   if(c.kind!=='ability'||c.id!=='hero')return c;
@@ -2008,14 +2042,23 @@ function worldStageProjection(s,only=null){
    if(c.kind==='dodge')pos.stance='guard';
    return;
   }
-  if(target&&['walk','dash','fly','dodge','hit','watch','beam','orb','teleport'].includes(c.kind))pos.angle=Math.atan2(dx,dz);
+  if(target&&['walk','dash','fly','dodge','hit','watch','beam','orb','teleport','point'].includes(c.kind))pos.angle=Math.atan2(dx,dz);
   if(c.kind==='turn')pos.angle+=(c.direction||1)*Math.PI*.52;
   if(['walk','dash','back','teleport'].includes(c.kind)){
-   const length=c.kind==='back'?-1.35:target?Math.max(0,dist-1.48):({dash:2.3,teleport:2.7,walk:1.05}[c.kind]||0);
-   pos.x=bound(pos.x+ux*length);pos.z=bound(pos.z+uz*length);
+   const length=c.kind==='back'?-1.35:c.steps?Math.min(c.steps,6)*.52:target?Math.max(0,dist-1.48):({dash:2.3,teleport:2.7,walk:1.28}[c.kind]||0);
+   const a=!target&&c.direction&&c.kind==='walk'?pos.angle+c.direction*Math.PI*.5:Math.atan2(ux,uz);
+   if(c.kind==='walk')pos.angle=a;
+   pos.x=bound(pos.x+Math.sin(a)*length);pos.z=bound(pos.z+Math.cos(a)*length);
   }
   if(c.kind==='dodge'){pos.x=bound(pos.x+uz*1.12*way);pos.z=bound(pos.z-ux*1.12*way);}
-  if(c.kind==='fly')pos.h=1.22;
+  if(c.kind==='fly'||c.kind==='hover'){
+   if(c.kind==='fly'&&(target||/\b(?:frente|direcao|esquerda|direita|adiante)\b/i.test(c.excerpt))){
+    const a=target?pos.angle:pos.angle+(c.direction||0)*Math.PI*.5;
+    const length=target?Math.max(0,dist-1.48):1.8;
+    pos.angle=a;pos.x=bound(pos.x+Math.sin(a)*length);pos.z=bound(pos.z+Math.cos(a)*length);
+   }
+   pos.h=1.22;
+  }
   if(c.kind==='land')pos.h=0;
   if(c.kind==='kneel')pos.crouch=1;
   if(['stand','walk','dash','jump','fly','teleport'].includes(c.kind))pos.crouch=0;
@@ -2027,11 +2070,25 @@ function worldStageProjection(s,only=null){
   if(c.kind==='unportal')delete pos.facts.portal;
   pos.stance=effects.includes(c.kind)?c.kind:c.kind==='shield'?'guard':'neutral';
   if(c.kind==='kneel')pos.stance='kneel';
+  if(['raise','openarms','point'].includes(c.kind))pos.armHold={kind:c.kind,arm:c.arm};
+  if(['lower','fold','guard','hit','shield','beam','orb','walk','dash','fly','land'].includes(c.kind))delete pos.armHold;
   pos.hair=pos.facts.aura?.hair||'';
  };
- clips.forEach(apply);
- for(const event of events)apply({id:'hero',kind:event.kind,powerLabel:event.name,excerpt:event.name,fromPower:true,off:event.off,visual:event});
- const value={state,clips:recent,rows,roster,dialogue:dialogue.slice(-80),aiStatus:ai?.status||''};
+ const timeline=[],initial=new Map([...state].map(([id,p])=>[id,{...p,facts:{...p.facts}}]));
+ const snap=()=>new Map([...state].map(([id,p])=>[id,{...p,facts:{...p.facts}}]));
+ const visualEvents=events.map((e,i)=>({id:'hero',kind:e.kind,powerLabel:e.name,excerpt:e.name,fromPower:true,off:e.off,visual:e,order:1600000+i}));
+ const talks=dialogue.slice(-80);
+ const ordered=[...clips,...visualEvents,...talks.map(speech=>({id:speech.id,kind:'talk',excerpt:speech.text,speech,order:speech.order}))].sort((a,b)=>a.order-b.order);
+ for(const c of ordered){
+   const old=state.get(c.id),prior=old?{...old,facts:{...old.facts}}:null;
+   if(c.kind!=='talk')apply(c);
+   if(c.kind==='vitals'||(c.kind!=='talk'&&!prior))continue;
+   const now=state.get(c.id),end=now?{...now,facts:{...now.facts}}:null;
+   const other=state.get(c.into),angle=end?.angle||0;
+   timeline.push({...c,arm:c.kind==='lower'&&!c.direction?(prior?.armHold?.arm||c.arm):c.arm,old:prior,end,angle,other:other?{...other}:{x:(end?.x||0)+Math.sin(angle)*4,z:(end?.z||0)+Math.cos(angle)*4,h:end?.h||0},after:snap(),
+    sig:JSON.stringify([c.kind,c.id,c.into,c.excerpt,c.direction,c.arm,c.combatHit,c.attempt,c.visual,c.off,prior?.x,prior?.z,prior?.h,prior?.angle,end?.x,end?.z,end?.h,end?.angle])});
+ }
+ const value={state,clips:recent,rows,roster,timeline,initial,dialogue:talks,aiStatus:ai?.status||''};
  if(!only){stageLiveCache.set(k,{token,value});while(stageLiveCache.size>25)stageLiveCache.delete(stageLiveCache.keys().next().value);}
  return value;
 }
@@ -2389,7 +2446,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
  function resize(){let r=host.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.75);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);dirty=true}let ro=new ResizeObserver(resize);ro.observe(host);resize();
  cv.onpointerdown=e=>{if(anim||fp>0)return;drag={x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;yaw=drag.yaw+(drag.x-e.clientX)*.008;pitch=Math.max(.28,Math.min(.86,drag.pitch+(e.clientY-drag.y)*.004));dirty=true};cv.onpointerup=cv.onpointercancel=()=>drag=null;
   const stageScene=options.stageScene||scene;
- const preview=!!options.preview,figure=!!options.figure,figureId=hero.id;let sceneLive=null,liveShift=null,liveCue=null;
+ const preview=!!options.preview,figure=!!options.figure,figureId=hero.id;let sceneLive=null,liveRun=null;
  if(preview){top.textContent='✧ ESTADO DA CENA';help.textContent='Arraste para girar';}
  let faceTexture=null;
  if(figure){yaw=.17;pitch=.28;}
@@ -2556,14 +2613,14 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
     b(dx,1.645,.189,.108,eye,.030,s.closed?'#583d39':'#fff3dd');
     if(!s.closed)b(dx+.010,1.652,.208,.049,.041,.018,kind==='scan'?'#f5b948':'#253247');
    }
-   b(0,1.566,.188,.085,.021,.022,'#925a50');
+   b(0,1.566,.188,.085,.021+(s.mouth||0)*.055,.022,'#925a50');
   }
   for(const [dx,tip,lean] of [[-.23,2.16,-.14],[-.10,2.34,-.10],[.04,2.27,.03],[.20,2.17,.14],[.28,2.02,.17]]){
    const l=pt(dx-.105,1.815,.061),rr=pt(dx+.067,1.835,.073),back=pt(dx+.027,1.803,-.22),peak=pt(dx+lean,tip,-.13);
    poly([l,rr,peak],styled,'#172237');poly([rr,back,peak],stageTint(styled,.74),'#182135');
   }
  }
- const clipTime={ability:1520,walk:1440,back:1510,dodge:1330,dash:1250,fly:1850,land:1460,jump:1460,hit:1380,beam:1850,orb:1750,charge:2130,breath:2100,focus:1700,scan:1700,fold:1500,watch:1450,turn:1320,portal:1770,teleport:1300,aura:2040,heal:1850};
+ const clipTime={ability:1520,walk:1440,back:1510,dodge:1330,dash:1250,fly:1850,land:1460,jump:1460,hit:1380,beam:1850,orb:1750,charge:2130,breath:2100,focus:1700,scan:1700,fold:1500,watch:1450,turn:1320,portal:1770,teleport:1300,aura:2040,heal:1850,hover:1400,stop:720,raise:1200,lower:960,openarms:1300,point:1260,gesture:1550,nod:1000,wave:1400};
  const unit=x=>Math.max(0,Math.min(1,x)),ease=x=>{const v=unit(x);return v*v*(3-2*v);};
  const cue=(u,a,b)=>ease((u-a)/(b-a));
  const between=(a,b,x)=>a+(b-a)*x;
@@ -2571,13 +2628,20 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
  function replayPose(row,u){
   const k=row.kind,beat=Math.sin(u*Math.PI),step=cue(u,.09,.84),coil=cue(u,.03,.22)*(1-cue(u,.22,.44));
   const movement=['walk','back','dash','dodge'].includes(k);
-  const foot=Math.sin(step*Math.PI*(k==='dodge'?2:k==='dash'?6:4))*Math.sin(step*Math.PI);
-  const move=movement?(k==='dash'?.43:.28):0;
+  const foot=Math.sin(step*Math.PI*(k==='dodge'?2:k==='dash'?8:k==='walk'&&row.steps?2*Math.min(row.steps,6):4))*Math.sin(step*Math.PI);
+  const move=movement?(k==='dash'?.51:.38):0;
   const up=cue(u,.12,.42)*(1-cue(u,.70,.95)),guard=cue(u,.08,.32)*(1-cue(u,.73,1));
   const pose={step:foot*move,swing:-foot*move*.86,liftL:Math.max(0,foot)*move*.54,liftR:Math.max(0,-foot)*move*.54};
   if(movement){pose.lean=(k==='back'?-.10:k==='dash'?.34:.12)*beat;pose.rise=Math.abs(foot)*.03;}
   if(k==='dodge'){pose.side=-(row.direction||1)*beat*.24;pose.lean=.11*beat;pose.spread=.15*beat;pose.bend=.40*beat;}
-  if(k==='jump'||k==='land'||k==='fly'){pose.bend=(coil+up*.72)*.49;pose.step=up*.24;pose.lean=k==='fly'?up*.25:up*.11;pose.spread=coil*.10;}
+  if(k==='jump'||k==='land'||k==='fly'){pose.bend=(coil+up*.72)*.49;pose.step=up*.24;pose.lean=k==='fly'?up*.36:up*.11;pose.spread=coil*.10;}
+  if(k==='fly'){
+   const air=cue(u,.15,.48)*(1-cue(u,.80,1));
+   const moving=row.old&&row.end&&Math.hypot(row.old.x-row.end.x,row.old.z-row.end.z)>.28;
+   pose.lean=air*(moving?.56:.18);
+   pose.right=[[.44,.99+.16*air,.01+.32*air],[.42,.76+.56*air,.03+.73*air]];
+   pose.left=[[-.44,.99+.09*air,.01-.13*air],[-.42-air*.25,.76+.17*air,.03-.31*air]];
+  }
   if(k==='hit'){
    const strike=cue(u,.24,.42)*(1-cue(u,.49,.93)),wind=coil;
    pose.lean=strike*.29-wind*.22;pose.spread=strike*.12;
@@ -2595,6 +2659,23 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   if(k==='wave'){
    pose.right=[[.43+up*.15,1.02+up*.16,.069+up*.12],[.43+up*(.23+.12*Math.sin(u*26)),.76+up*.96,.06+up*.10]];
   }
+  if(['raise','lower','openarms','point','gesture','talk'].includes(k)){
+   const f=k==='lower'?1-cue(u,.05,.86):row.hold?1:k==='talk'?cue(u,0,.14)*(1-cue(u,.82,1)):cue(u,.05,.56);
+   const bob=k==='talk'||k==='gesture'?(Math.sin(u*(k==='talk'?23:13))*.5+.5)*f:0;
+   for(const [d,key] of [[-1,'left'],[1,'right']]){
+    const both=k==='openarms'||k==='talk'||row.arm==='both';
+    if(!both&&key!==(row.arm||'right'))continue;
+    const g=k==='talk'?f*(d>0?.82:.48):f;
+    pose[key]=k==='openarms'?[[d*(.44+.20*g),.99+.24*g,.01],[d*(.42+.64*g),.76+.55*g,.03+.12*g]]:
+     k==='point'?[[d*(.44-.04*g),.99+.23*g,.01+.29*g],[d*(.42-.12*g),.76+.60*g,.03+.84*g]]:
+     k==='gesture'||k==='talk'?[[d*(.44+.04*g),.99+.12*g,.015+.17*g],[d*(.42+.10*g+.16*bob),.76+.48*g+.15*bob,.03+.46*g-.11*bob]]:
+     [[d*(.44+.10*g),.99+.32*g,.01+.16*g],[d*(.42+.02*g),.76+1.02*g,.03+.32*g]];
+   }
+   if(k==='talk')pose.mouth=(Math.sin(u*64)**2)*f;
+  }
+  if(k==='nod'){pose.lean=.12*Math.sin(u*Math.PI*2)*beat;pose.rise=-.05*beat;}
+  if(k==='hover'){pose.rise=.035*beat;pose.spread=.14*beat;}
+  if(k==='stop'){pose.lean=-.17*beat;pose.bend=.33*beat;}
   if(k==='breath'||k==='focus'){pose.rise=beat*.049;pose.lean=-beat*.08;pose.closed=k==='breath'||row.closed;}
   if(k==='scan'||k==='watch'){pose.lean=beat*.12;pose.rise=beat*.018;}
   if(k==='aura'){pose.lean=-up*.18;pose.spread=up*.15;pose.bend=coil*.33;}
@@ -2660,7 +2741,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   }
   return {prior:replay.prior,row:replay.rows[i],progress:pulse};
  }
- function showSpeechBubble(){
+ function showSpeechBubble(timed=true){
   if(dead||!speechBubble)return;
   clearTimeout(speechTimer);
   const next=speechQueue.shift();speaking=next||null;
@@ -2670,7 +2751,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   speechBubble.setAttribute('aria-label',next.name+': '+next.text);
   dirty=true;
   const pace=Math.max(2750,Math.min(9200,2100+next.text.length*67));
-  speechTimer=setTimeout(showSpeechBubble,pace);
+  if(timed)speechTimer=setTimeout(showSpeechBubble,pace);
  }
  function updateSpeechBubble(next,was,animate){
   if(!speechBubble)return;
@@ -2718,22 +2799,23 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
  function setLiveProjection(value,animate=true){
   const now=performance.now();
   const next=value||worldStageProjection(stageScene);
-  if(animate&&sceneLive&&!reduced&&next!==sceneLive){
-   const from=sceneLive.state,to=next.state;
-   const changed=[...to].some(([id,b])=>{const a=from.get(id);return a&&(a.x!==b.x||a.z!==b.z||a.h!==b.h||a.stance!==b.stance||a.last?.excerpt!==b.last?.excerpt);});
-   if(changed)liveShift={from,until:now+520,start:now};
-   const event=c=>c&&!c.off&&!c.attempt&&['beam','orb','hit','wave','heal','teleport','ability'].includes(c.kind);
-   const last=next.clips.findLast(event),prior=sceneLive.clips.findLast(event),p=to.get(last?.id);
-   if(last&&p&&!last.off&&!last.attempt&&['beam','orb','hit','wave','heal','teleport','ability'].includes(last.kind)&&
-      (last.excerpt!==prior?.excerpt||last.kind!==prior?.kind||last.id!==prior?.id||last.into!==prior?.into||last.combatHit!==prior?.combatHit)){
-    const old=from.get(last.id)||p,other=to.get(last.into)||{x:p.x+Math.sin(p.angle)*4,z:p.z+Math.cos(p.angle)*4,h:p.h};
-    liveCue={row:{...last,angle:p.angle,old,end:p,other},from:now,until:now+740};
-    if(last.combatHit&&last.into)host.dataset.impactTarget=last.into;
-   }
-  }
-  const previousSpeech=sceneLive?.dialogue;
+  const previous=sceneLive;
   sceneLive=next;dirty=true;
-  updateSpeechBubble(next.dialogue||[],previousSpeech,animate);
+  const timeline=next.timeline||[];
+  if(!preview&&animate&&next!==previous){
+   const was=previous?.timeline||[];
+   let same=0;
+   while(same<was.length&&same<timeline.length&&was[same].sig===timeline[same].sig)same++;
+   const index=liveRun&&liveRun.index<same?liveRun.index:same;
+   if(index<timeline.length){
+    const keep=liveRun?.index===index&&index<same;
+    liveRun=keep?liveRun:{index,start:now+(previous?45:270),announced:false};
+    host.dataset.sceneAnimating='true';
+    if(!keep){speechQueue=[];showSpeechBubble(false);delete host.dataset.impactTarget;}
+   }else if(was.length!==timeline.length){finishLive();}
+  }
+  if(preview)updateSpeechBubble(next.dialogue||[],previous?.dialogue,animate);
+  else host.dataset.liveSpeech=String(next.dialogue?.length||0);
   host.dataset.liveVitals=JSON.stringify(next.roster.map(a=>{
    const v=narratedVitals(stageScene,a.id,a.id==='hero'?combatValues(stageScene):a,next);
    return {id:a.id,hp:v.hp??null,hpm:v.hpm??null,ki:v.ki??null,kim:v.kim??null};
@@ -2743,7 +2825,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
    const p=next.state.get(a.id);
    return {id:a.id,x:p?.x??a.x,z:p?.z??a.z,h:p?.h||0,stance:p?.stance||'neutral',barrier:!!p?.facts?.shield||Object.values(p?.facts||{}).some(f=>f?.kind==='shield')};
   }));
-  if(stageCaption){
+  if(stageCaption&&!liveRun){
    const c=next.clips.at(-1),name=next.roster.find(a=>a.id===c?.id)?.name;
    const hit=c?.combatHit?next.roster.find(a=>a.id===c.into)?.name:null;
    const deltas=(c?.changes||[]).map(x=>(x.sign<0?'−':'+')+nfmt(x.n)+(x.pct?'% ':' ')+(x.key==='hp'?'HP':'Ki')).join(' · ');
@@ -2752,12 +2834,46 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
     (next.aiStatus?(c?' · ':'')+next.aiStatus:'');
   }
  }
- function liveAvatarPosition(actor,t){
-  const end=sceneLive?.state.get(actor.id);if(!end)return null;
-  const index=liveShift&&liveShift.from.get(actor.id);
-  if(!index||t>=liveShift.until)return end;
-  const q=ease((t-liveShift.start)/(liveShift.until-liveShift.start));
-  return {...end,x:between(index.x,end.x,q),z:between(index.z,end.z,q),h:between(index.h,end.h,q),angle:angleAt(index.angle,end.angle,q)};
+ function finishLive(){
+  liveRun=null;host.dataset.sceneAnimating='false';delete host.dataset.liveKind;delete host.dataset.liveActing;delete host.dataset.impactTarget;
+  if(speaking){speechQueue=[];showSpeechBubble(false);}
+  const last=sceneLive?.clips.at(-1);
+  if(stageCaption&&last)stageCaption.textContent=(sceneLive.roster.find(a=>a.id===last.id)?.name||'')+' · '+(last.powerLabel||REPLAY_LABELS[last.kind]||last.kind);
+ }
+ function liveMotion(t){
+  if(!liveRun)return null;
+  const blocked=document.hidden||(host.closest('.scene-tool-open')&&['write','received'].includes(station));
+  if(blocked){
+   liveRun.pausedAt??=t;
+   if(!liveRun.announced)return {prior:sceneLive.timeline[liveRun.index-1]?.after||sceneLive.initial,row:null,progress:0};
+   t=liveRun.pausedAt;
+  }else if(liveRun.pausedAt!=null){
+   liveRun.start+=t-liveRun.pausedAt;liveRun.pausedAt=null;
+  }
+  const rows=sceneLive?.timeline||[],row=rows[liveRun.index];
+  const prior=rows[liveRun.index-1]?.after||sceneLive.initial;
+  if(!row){finishLive();return null;}
+  if(t<liveRun.start)return {prior,row:null,progress:0};
+  const duration=row.speech?Math.max(2300,Math.min(8500,1550+row.speech.text.length*62)):
+   reduced?460:Math.round((clipTime[row.kind]||1320)*(row.slow?1.43:row.steps>4?1.22:1));
+  if(!liveRun.announced){
+   liveRun.announced=true;
+   host.dataset.liveKind=row.kind;host.dataset.liveActing=row.id||'';
+   if(row.combatHit&&row.into)host.dataset.impactTarget=row.into;
+   if(row.speech)speechQueue=[row.speech];
+   else speechQueue=[];
+   if(speaking||row.speech)showSpeechBubble(false);
+   if(stageCaption){stageCaption.hidden=false;stageCaption.textContent=(sceneLive.roster.find(a=>a.id===row.id)?.name||row.speech?.name||'Cena')+' · '+(row.powerLabel||REPLAY_LABELS[row.kind]||row.kind);}
+  }
+  const elapsed=t-liveRun.start;
+  if(elapsed>=duration){
+   liveRun.index++;liveRun.start=t+74;liveRun.announced=false;
+   delete host.dataset.impactTarget;delete host.dataset.liveActing;delete host.dataset.liveKind;
+   if(speaking){speechQueue=[];showSpeechBubble(false);}
+   if(liveRun.index>=rows.length){finishLive();return null;}
+   return {prior:row.after,row:null,progress:0};
+  }
+  return {prior,row,progress:unit(elapsed/duration)};
  }
  function liveStageEffects(pos){
   const facts=pos.facts||{};
@@ -2823,21 +2939,21 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   fillFaces();faces=[];
   if(!figure)for(const [kind,x,z] of p.props)terrainProp(kind,x,z,p.accent);
   for(const obj of st.props)terrainProp(obj.kind,obj.x,obj.z,p.accent);
-  const motion=stageMotion(t),row=liveCue?.row||motion.row;
-  const u=liveCue?unit((t-liveCue.from)/(liveCue.until-liveCue.from)):motion.progress,q=reduced?Number(u>.5):ease(u);
+  const live=liveMotion(t),motion=live||stageMotion(t),row=motion.row;
+  const u=motion.progress,q=reduced?Number(u>.5):ease(u);
   const posed=cast.map(actor=>{
-   let pos=liveAvatarPosition(actor,t)||motion.prior.get(actor.id)||{x:actor.x,z:actor.z,h:0};
+   let pos=motion.prior.get(actor.id)||sceneLive?.state.get(actor.id)||{x:actor.x,z:actor.z,h:0};
    const acting=row?.id===actor.id;
-   const impacted=!!(liveCue&&row?.combatHit&&row.into===actor.id);
+   const impacted=!!(live&&row?.combatHit&&row.into===actor.id);
    const reactive=impacted?cue(u,.57,.70)*(1-cue(u,.75,.99)):0;
    if(impacted)pos={...pos,x:pos.x+Math.sin(row.angle)*.28*reactive,z:pos.z+Math.cos(row.angle)*.28*reactive};
-   if(acting&&!liveCue){
+   if(acting&&row.old&&row.end){
     const {old,end}=row;
     const arc=reduced?0:row.kind==='jump'?Math.sin(cue(u,.16,.82)*Math.PI)*1.02:0;
     const impact=row.kind==='hit'&&!reduced?(cue(u,.23,.41)*(1-cue(u,.48,.94))*.31):0;
     const travel=row.kind==='teleport'?Number(u>.46):reduced?q:cue(u,row.kind==='dash'?.15:.09,row.kind==='dash'?.67:.89);
     const tilt=row.kind==='dodge'&&!reduced?Math.sin(u*Math.PI)*.27:0;
-    pos={x:between(old.x,end.x,travel)+Math.sin(row.angle)*impact,z:between(old.z,end.z,travel)+Math.cos(row.angle)*impact,
+    pos={...pos,facts:u>.64?end.facts:old.facts, x:between(old.x,end.x,travel)+Math.sin(row.angle)*impact,z:between(old.z,end.z,travel)+Math.cos(row.angle)*impact,
      h:between(old.h,end.h,reduced?q:cue(u,.11,.88))+arc,angle:angleAt(old.angle??(actor.role==='hero'?.28:-.17),row.angle,reduced?q:cue(u,.02,.42)),
      crouch:Math.min(1,between(old.crouch||0,end.crouch||0,q)+tilt),hair:u>.55?end.hair:old.hair};
    }
@@ -2845,7 +2961,8 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
     ctx.beginPath();ctx.ellipse(shadow.x,shadow.y,Math.max(3,shadow.scale*.48),Math.max(2,shadow.scale*.17),0,0,Math.PI*2);ctx.fillStyle='#15203180';ctx.fill();
    }
    const hold=pos.stance&&pos.stance!=='neutral'&&pos.stance!=='kneel'?{kind:pos.stance,closed:pos.last?.closed}:null;
-   const model=impacted?{lean:-reactive*.39,spread:reactive*.14,side:reactive*.12}:acting?replayPose(row,reduced?.62:u):hold?replayPose(hold,.55):null;
+   const holdArm=pos.armHold?replayPose({...pos.armHold,hold:true},1):null;
+   const model=impacted?{lean:-reactive*.39,spread:reactive*.14,side:reactive*.12}:acting?replayPose(row,reduced?.62:u):hold?replayPose(hold,.55):holdArm;
    if(acting&&!reduced&&pos.h<.24&&['land','dash','back','dodge'].includes(row.kind)){
     const bloom=row.kind==='land'?cue(u,.60,.76)*(1-cue(u,.76,.99)):cue(u,.20,.31)*(1-cue(u,.35,.92));
     if(bloom>.03&&shadow.depth>=NEAR){
@@ -2857,7 +2974,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
      }
     }
    }
-   stageAvatar(actor,pos,acting?{kind:row.kind,pulse:u,gold:row.gold&&u>.57,pose:model}:hold||impacted?{kind:hold?.kind||'impact',pose:model}:null);
+   stageAvatar(actor,pos,acting?{kind:row.kind,pulse:u,gold:row.gold&&u>.57,pose:model}:model?{kind:hold?.kind||'impact',pose:model}:null);
    return {actor,pos,acting,impacted,reactive};
   });
   faces.sort((a,b)=>b.depth-a.depth);fillFaces();
@@ -2874,7 +2991,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
      ctx.lineTo(xy.x+Math.cos(a)*r,xy.y+Math.sin(a)*r);ctx.stroke();
     }
    }
-   if(!acting||xy.depth<NEAR)continue;
+   if(!acting||row.off||row.attempt||xy.depth<NEAR)continue;
    if(row.kind==='scan'){
     const from=project([pos.x,(pos.h||0)+1.61,pos.z]),theta=pos.angle+(u-.5)*1.08;
     const to=(d,spread)=>[pos.x+Math.sin(theta+spread)*d,(pos.h||0)+1.25-d*.20,pos.z+Math.cos(theta+spread)*d];
@@ -2988,12 +3105,12 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
  if(fp<.68){const point=project([ax,1.05,az]);drawPrideAura(ctx,point,t,reduced);drawPowerFX(ctx,point,t,reduced)}
  labels.style.visibility=fp>.20?'hidden':'visible';let placed=[];for(let i=0;i<ps.length;i++){let p=ps[i],q=project([p.x,2.54,p.z]),b=buttons[i];let x=Math.max(52,Math.min(W-52,q.x)),y=Math.max(48,Math.min(H-55,q.y));for(let prev of placed)if(Math.abs(x-prev.x)<105&&Math.abs(y-prev.y)<32)y=Math.min(H-42,prev.y+35);placed.push({x,y});b.style.left=x+'px';b.style.top=y+'px';b.style.zIndex=String(50-Math.round(q.depth))}
  }
- function frame(t){if(dead)return;if(liveShift){dirty=true;if(t>=liveShift.until)liveShift=null;}if(liveCue){dirty=true;if(t>=liveCue.until){liveCue=null;delete host.dataset.impactTarget;}}if(replay&&!replay.finished&&replay.pausedAt==null)dirty=true;if(anim){if(anim.start===null)anim.start=t;let duration=anim.kind==='walk'?750:anim.kind==='zoom'?550:520;let p=Math.min(1,(t-anim.start)/(reduced?1:duration)),q=p*p*(3-2*p);
+ function frame(t){if(dead)return;if(liveRun)dirty=true;if(replay&&!replay.finished&&replay.pausedAt==null)dirty=true;if(anim){if(anim.start===null)anim.start=t;let duration=anim.kind==='walk'?750:anim.kind==='zoom'?550:520;let p=Math.min(1,(t-anim.start)/(reduced?1:duration)),q=p*p*(3-2*p);
 if(anim.kind==='walk'){ax=anim.x+(anim.p.x*.66-anim.x)*q;az=anim.z+(anim.p.z*.66-anim.z)*q;step=p*22;if(p>=1){if(anim.p.scene||anim.p.hud){let st=anim.p;anim=null;look=null;buttons.forEach(b=>b.disabled=false);top.textContent='✧ '+name+' · TOQUE EM UMA ESTAÇÃO';onSelect(st);if(dead)return}else{anim.kind='zoom';anim.start=null;host.dataset.view='transition'}}}
 else if(anim.kind==='zoom'){fp=q;if(p>=1){fp=1;host.dataset.view='first';let st=anim.p;anim=null;draw(t);onSelect(st);if(dead)return}}
 else if(anim.kind==='exit'){fp=1-q;if(p>=1){fp=0;anim=null;look=null;host.dataset.view='third';buttons.forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed','false')});top.textContent='✧ '+name+' · TOQUE EM UMA ESTAÇÃO'}}
 dirty=true}if(dirty||(!preview&&!reduced&&fp<.68&&t-lastFxFrame>=34&&(t<arenaPulse||t<(currentEffect?.until||0)||activeLook||prideSelected()))){draw(t);lastFxFrame=t;dirty=false}raf=requestAnimationFrame(frame)}
- if(stageScene&&!figure)setLiveProjection(options.projection,false);
+ if(stageScene&&!figure)setLiveProjection(options.projection,!preview);
  raf=requestAnimationFrame(frame);let cleanup=()=>{dead=true;clearTimeout(speechTimer);cancelAnimationFrame(raf);ro.disconnect()};cleanup.redraw=()=>{dirty=true};cleanup.syncLive=(value,animate=true)=>{if(stageScene&&!figure)setLiveProjection(value,animate);};cleanup.setFace=img=>{faceTexture=img;dirty=true};cleanup.toggleCloseup=()=>{stageZoom=stageZoom===1?1.30:1;dirty=true;return stageZoom!==1;};
  function stopStage(){
   replay=null;delete host.dataset.replayKind;dirty=true;
@@ -3355,7 +3472,7 @@ else{field(center,'Sua intenção',l.idea,v=>{l.idea=v;save()},'O que seu person
  const world=root.querySelector('.b-world');if(world)stageEditor(world,s);
  },'b-btn b-secondary'),button('Salvar no histórico' ,()=>{if(!l.output.trim())return msg('Escreva ou gere uma cena primeiro.');if(l.history.at(-1)?.text===l.output)return msg('Esta versão já está no histórico.');l.history.push({text:l.output,at:Date.now(),committed:true});save();sceneTextChanged(s);msg('Salvo no histórico desta cena.')}));}
 let right=block(chamber,'aside','b-card b-side b-info');block(right,'div','b-kicker','CANAL NARRATIVO');block(right,'strong','',s.name);block(right,'small','b-muted',s._origin?'Cena importada para consulta':'Cena criada no Dragon Ball Versus 3D');block(right,'p','b-muted','Os rascunhos não mexem no status. As ativações no 3D alteram só o status desta cena, não a ficha original.');skillBar(host)}
-document.querySelector('.preview').textContent='VERSÃO 2.0';document.querySelector('.footer span').textContent='Dragon Ball Versus 3D · sem alterar a ficha original.';document.querySelector('.intro p').textContent='Entre no 3D por Cenas ou Arena. As outras áreas abrem em abas.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
+document.querySelector('.preview').textContent='VERSÃO 2.0.1';document.querySelector('.footer span').textContent='Dragon Ball Versus 3D · sem alterar a ficha original.';document.querySelector('.intro p').textContent='Entre no 3D por Cenas ou Arena. As outras áreas abrem em abas.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
 refresh();restoreSelection();document.querySelector('.hero-tag').firstChild.textContent=String(hero.name||'Personagem').toUpperCase();mountHUD(hub,null);refreshPowerLook();let toast=block(document.body,'div','g-toast');toast.id='versusToast';toast.hidden=true;toast.setAttribute('role','status');document.body.append(button('⚙ IA / Erros',diagnostics,'g-debug-button'));window.addEventListener('error',e=>{if(e.error)failAction('JavaScript',e.error)});window.addEventListener('unhandledrejection',e=>failAction('ação assíncrona',e.reason));
 for(const parent of [$('labels'),$('nav')])parent.addEventListener('click',e=>{
  const b=e.target.closest('button[data-area]');if(!b||!parent.contains(b))return;
@@ -3378,5 +3495,5 @@ document.addEventListener('keydown',e=>{
 });
 
 const demoMode=new URLSearchParams(location.search).get('demo');
-if(['dupla','golpe','falas'].includes(demoMode))mountWorldDemo(demoMode);
+if(['dupla','golpe','falas','movimento'].includes(demoMode))mountWorldDemo(demoMode);
 })();</script></body></html>
