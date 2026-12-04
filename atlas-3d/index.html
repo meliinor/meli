@@ -197,6 +197,10 @@ details.scene-stage-section[open] summary{margin-bottom:9px}
 .scene-review-text summary{color:#ffe1a6;font-weight:750;cursor:pointer;min-height:24px}
 .scene-review-text pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40dvh;overflow:auto;margin:6px 0 0;user-select:text}
 .scene-preview-toolbar .b-btn{min-height:40px}.scene-preview-toolbar .b-primary{background:#ffcd7d;border-color:#ffcd7d;color:#26170f}.scene-preview-toolbar .b-btn:disabled{opacity:.46;cursor:default}.scene-preview-stage[data-stage-playing=true] .r-help{visibility:hidden}
+.scene-speech-bubble{position:absolute;z-index:70;top:0;left:50%;transform:translate(-50%,-100%);width:max-content;max-width:min(184px,55%);padding:5px 8px;background:#f6f3df;color:#172231;border:1px solid #706947;border-radius:9px;box-shadow:0 3px 10px #0714238c;pointer-events:none;text-align:left;overflow-wrap:anywhere}
+.scene-speech-bubble::after{content:'';position:absolute;left:var(--speech-tail,50%);bottom:-5px;transform:translateX(-50%) rotate(45deg);width:8px;height:8px;background:#f6f3df;border-bottom:1px solid #706947;border-right:1px solid #706947}
+.scene-speech-bubble.speech-free::after{display:none}.scene-speech-actor{display:block;font:750 9px/1.15 system-ui;color:#566247}.scene-speech-words{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:650 11px/1.26 system-ui;margin-top:2px}
+.scene-spoken-list{max-height:35dvh;overflow:auto;padding-inline-start:23px;font-size:12px;color:#e8f4ef}.scene-spoken-list li{padding:3px 0;overflow-wrap:anywhere}.scene-spoken-list strong{color:#a9e8db}
 .scene-live-status{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:5px;margin-top:7px}
 .scene-live-person{border:1px solid #365d63;border-radius:7px;padding:6px 8px;background:#16303b;min-width:0}
 .scene-live-person strong,.scene-live-person span{display:block;font-size:12px;overflow-wrap:anywhere}
@@ -239,6 +243,40 @@ details.scene-stage-section[open] summary{margin-bottom:9px}
 @media(max-height:500px){
  .b-shell .b-world .scene-tool-panel{max-height:calc(100dvh - 66px);width:min(540px,68%)}
 }
+/* Utility surfaces are ordinary scrollable pages, not rendered rooms. */
+.b-shell[data-surface=flat]{overflow:auto;overscroll-behavior-y:contain;background:radial-gradient(ellipse at 16% 8%,#173342 0,#0b1b27 44%,#07131c 100%);padding:0 max(12px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));scrollbar-width:thin}
+.b-shell[data-surface=flat] .b-header{position:relative;inset:auto;width:min(980px,100%);margin:auto;padding:max(9px,env(safe-area-inset-top)) 0 8px;min-height:54px;pointer-events:auto}
+.b-shell[data-surface=flat] .b-header .b-btn,.b-shell[data-surface=flat] .b-select{min-height:44px}
+.flat-area-nav{position:sticky;top:0;z-index:11;width:min(980px,100%);margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:5px;border:1px solid #355963;border-radius:13px;background:#0e2530f5;box-shadow:0 4px 12px #07121d55}
+.flat-area-button{min-width:0;min-height:44px;display:grid;justify-items:center;align-content:center;gap:1px;padding:3px 1px;background:#132c37;border:1px solid #426670;border-radius:8px;color:#d9eeef;font-size:clamp(9px,2.4vw,12px);white-space:nowrap;touch-action:manipulation}
+.flat-area-button[aria-current=page]{color:#06181d;background:var(--room);border-color:var(--room);font-weight:800}
+.flat-area-icon{font-size:16px;line-height:1.05}
+.flat-area-surface{width:min(980px,100%);margin:0 auto}
+.flat-area-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:16px 0 10px}
+.flat-area-heading h1{font-size:clamp(25px,6vw,42px);margin:2px 0;color:#e5f8f5;line-height:1.05;letter-spacing:-.04em}
+.flat-area-heading p{margin:4px 0 0}
+.flat-kicker{font:800 9px system-ui;color:var(--room);letter-spacing:.16em}
+.flat-diagnostic{min-height:44px;flex:none;white-space:nowrap}
+.flat-tool-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px;margin:0 0 10px;border:1px solid #355963;border-radius:10px;background:#0a1d27}
+.flat-tool-tab{min-height:44px;background:#142d38;color:#e0f2f0;border:1px solid #466975;border-radius:7px;font-weight:750;font-size:13px;touch-action:manipulation}
+.flat-tool-tab[aria-selected=true]{background:#255264;color:#f3ffff;border-color:var(--room)}
+.flat-tool-panel{outline:none;min-width:0}
+.flat-tool-panel>.b-card{margin-bottom:10px}
+.flat-tool-panel .b-btn,.flat-tool-panel button:not(.g-info-close){min-height:44px}
+.flat-tool-panel summary{cursor:pointer;min-height:36px;padding:5px 0}
+.flat-tool-panel a.b-btn{font-size:11px;text-align:center}
+.flat-tool-panel .b-card h2{overflow-wrap:anywhere}
+.flat-tool-panel .g-info-input,.flat-tool-panel .b-input{font-size:16px}
+.flat-tool-panel .b-stats{margin-bottom:8px}
+.flat-tool-panel .b-bag[hidden]{display:none}
+body:has(.b-shell[data-surface=flat]:not([hidden]))>.g-debug-button{display:none}
+body:has(.b-shell[data-surface=flat]:not([hidden]))>.g-toast{bottom:calc(12px + env(safe-area-inset-bottom));left:auto;right:12px;max-width:min(420px,calc(100% - 24px))}
+.b-shell[data-surface=flat] .b-footer{position:relative;inset:auto;width:min(980px,100%);margin:8px auto 0}
+.shell .nav button,.shell .portal-label{min-height:44px;touch-action:manipulation}
+.scene-dialog-head .b-btn,.scene-tool-panel .scene-close-terminal{min-height:42px}
+.scene-dialog .scene-camera-button {touch-action:manipulation}
+@media(max-width:340px){.flat-area-nav{gap:3px;padding:3px}.flat-tool-tab{font-size:12px}.flat-diagnostic{padding-inline:7px}.flat-area-heading{gap:5px}}
+
 .photo-kit{margin:9px 0 12px;padding:9px;background:#102633;border:1px solid #558180;border-radius:12px}
 .photo-kit h3,.photo-kit p{margin:5px 0}
 .b-shell .photo-kit .photo-figure{position:relative;inset:auto;height:clamp(210px,42dvh,405px);width:100%;background:#101f31;border:1px solid #577c83;border-radius:9px;margin:6px 0}
@@ -247,9 +285,9 @@ details.scene-stage-section[open] summary{margin-bottom:9px}
 .photo-sliders{display:grid;gap:5px}.photo-sliders label{font-size:12px;display:grid;gap:3px}.photo-sliders input{width:100%;accent-color:#7ce4bc}
 .photo-actions .b-btn{font-size:11px;padding:6px 8px;min-height:31px}.photo-status,.photo-advanced{font-size:12px;color:#bce7e0}.photo-advanced summary{cursor:pointer}
 @media(max-width:540px){.b-shell .photo-kit .photo-figure{height:178px}.photo-kit{padding:6px}.photo-kit>p{font-size:11px}.photo-kit h3{font-size:15px}}
-</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.7.1</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
+</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">VERSÃO 2.0</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
 <section class="world"><div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="Hub tridimensional. Arraste para girar a câmera; use os botões para abrir as áreas."></canvas><div class="labels" id="labels"></div><div class="hero-tag" id="heroTag">MELINOR<small>AVATAR DE TESTE</small></div><div class="hud"><b>VERSUS STATION</b>SECTOR 01 · SADALA</div><div class="controls"><button id="orbit" aria-label="Giro automático" aria-pressed="false" title="Giro automático">⟳</button><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="reset" aria-label="Restaurar câmera" title="Restaurar câmera">⌂</button></div><div class="hint">↔ Arraste para girar · Toque em um portal</div></div>
-<aside class="panel" id="panel" tabindex="-1" hidden><div class="panel-head"><div class="section-icon" id="sectionIcon"></div><div><div class="eyebrow" id="sectionKicker"></div><h2 id="sectionName"></h2></div><button class="close" id="close" aria-label="Fechar">×</button></div><p id="sectionBody"></p><div id="sectionItems"></div><button class="action" id="sectionAction"></button></aside></section><nav class="nav" id="nav" aria-label="Áreas do ATLAS"></nav><footer class="footer"><span>Ambiente experimental · dados fictícios · sem acesso à sua ficha ou API.</span><a href="../">Dragon Ball Versus original ↗</a></footer></main><script>(function atlasPreview(){
+<aside class="panel" id="panel" tabindex="-1" hidden><div class="panel-head"><div class="section-icon" id="sectionIcon"></div><div><div class="eyebrow" id="sectionKicker"></div><h2 id="sectionName"></h2></div><button class="close" id="close" aria-label="Fechar">×</button></div><p id="sectionBody"></p><div id="sectionItems"></div><button class="action" id="sectionAction"></button></aside></section><nav class="nav" id="nav" aria-label="Áreas do Dragon Ball Versus"></nav><footer class="footer"><span>Ambiente experimental · dados fictícios · sem acesso à sua ficha ou API.</span><a href="../">Dragon Ball Versus original ↗</a></footer></main><script>(function atlasPreview(){
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('scene'), ctx=canvas.getContext('2d'), stage=$('stage');
 const data=[
@@ -260,11 +298,12 @@ const data=[
 {name:'Arena',icon:'⚔',color:'#ff917e',desc:'Simulador de combate',body:'Uma área de treinamento para visualizar o combate, os atributos e as técnicas.',items:['Combate','Técnicas','Calculadora de atributos'],action:'Entrar na arena'},
 {name:'ADM',icon:'◇',color:'#f4a3ce',desc:'Centro administrativo',body:'Área de demonstração das ferramentas de organização e balanceamento do RPG.',items:['Poderes e habilidades','Nerfs','Regras do universo'],action:'Abrir administração'}
 ];
-const TAU=Math.PI*2, points=data.map((d,i)=>{let a=i*TAU/6;return {...d,x:5.2*Math.sin(a),z:5.2*Math.cos(a),a}});
+const TAU=Math.PI*2, isWorldArea=i=>i===0||i===4, points=data.map((d,i)=>{let a=i===0?-.82:i===4?1.22:i*TAU/6;return {...d,x:5.2*Math.sin(a),z:5.2*Math.cos(a),a}});
 let yaw=.28,pitch=.63,zoom=1,selected=-1,targetYaw=null,auto=false,drag=null,dirty=true, W=0,H=0,DPR=1,frame=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let travel=null,avatarX=0,avatarZ=0,avatarStep=0,focusX=0,focusZ=0;
 window.atlasTravel=function(i,done){if(travel)return;const p=points[i];if(!p)return;auto=false;drag=null;selected=i;let angle=p.a+.48;while(angle-yaw>Math.PI)angle-=TAU;while(angle-yaw<-Math.PI)angle+=TAU;targetYaw=angle;travel={p,start:null,done};dirty=true;};
+window.atlasCancelTravel=function(){if(!travel)return;travel=null;avatarX=avatarZ=avatarStep=focusX=focusZ=0;zoom=1;selected=-1;targetYaw=null;dirty=true;};
 const labels=[], nav=$('nav');const sampleProgress=[0,0,0];
 function select(i,move=true){
  selected=i;const d=points[i];if(!d)return;auto=false;if(move){let desired=d.a+.3;while(desired-yaw>Math.PI)desired-=TAU;while(desired-yaw<-Math.PI)desired+=TAU;targetYaw=desired}
@@ -284,8 +323,10 @@ function showDetail(i){
 }
 function closePanel(){selected=-1;targetYaw=null;$('panel').hidden=true;$('sectionAction').hidden=false;labels.forEach(b=>b.setAttribute('aria-pressed','false'));nav.querySelectorAll('button').forEach(b=>b.classList.remove('active'));dirty=true}
 for(const [i,p] of points.entries()){
- const b=document.createElement('button');b.className='portal-label';b.style.setProperty('--accent',p.color);b.innerHTML='<span class="portal-icon"></span><span class="portal-name"></span>';b.firstChild.textContent=p.icon;b.lastChild.textContent=p.name;b.setAttribute('aria-pressed','false');b.onclick=()=>{ $('sectionAction').hidden=false;select(i)};$('labels').append(b);labels.push(b);
- const n=document.createElement('button');n.style.setProperty('--accent',p.color);n.innerHTML='<span></span><small></small>';n.firstChild.textContent=p.icon;n.lastChild.textContent=p.name;n.onclick=()=>{$('sectionAction').hidden=false;select(i)};nav.append(n);
+ if(isWorldArea(i)){
+  const b=document.createElement('button');b.type='button';b.className='portal-label';b.dataset.area=String(i);b.style.setProperty('--accent',p.color);b.innerHTML='<span class="portal-icon"></span><span class="portal-name"></span>';b.firstChild.setAttribute('aria-hidden','true');b.firstChild.textContent=p.icon;b.lastChild.textContent=p.name;b.setAttribute('aria-pressed','false');b.onclick=()=>{ $('sectionAction').hidden=false;select(i)};$('labels').append(b);labels[i]=b;
+ }
+ const n=document.createElement('button');n.type='button';n.dataset.area=String(i);n.setAttribute('aria-label',p.name);n.style.setProperty('--accent',p.color);n.innerHTML='<span></span><small></small>';n.firstChild.textContent=p.icon;n.lastChild.textContent=p.name;n.onclick=()=>{$('sectionAction').hidden=false;select(i)};nav.append(n);
 }
 $('close').onclick=closePanel;$('reset').onclick=()=>{closePanel();yaw=.28;pitch=.63;zoom=1;auto=false;dirty=true};$('orbit').onclick=()=>{auto=!auto;targetYaw=null;$('orbit').setAttribute('aria-pressed',String(auto));dirty=true};
 $('zoomIn').onclick=()=>{zoom=Math.min(1.65,zoom+.16);dirty=true};$('zoomOut').onclick=()=>{zoom=Math.max(.7,zoom-.16);dirty=true};
@@ -324,9 +365,9 @@ function draw(time){
  for(let i=0;i<110;i++){const x=((i*73.191)%100)/100*W,y=((i*29.713)%100)/100*H;ctx.fillStyle=i%7===0?'#72b8c9':'#415867';ctx.globalAlpha=.3+(i%5)*.11;ctx.fillRect(x,y,i%7===0?1.6:1,1)}ctx.globalAlpha=1;
  for(let i=-12;i<=12;i++){line([[i,-.12,-12],[i,-.12,12]],'rgba(83,165,170,.075)');line([[-12,-.12,i],[12,-.12,i]],'rgba(83,165,170,.075)')}
  for(const r of [3.2,5.2,7.2])line([...ring(0,-.07,0,r),ring(0,-.07,0,r)[0]],'rgba(110,210,200,.21)',1);
- for(const p of points){line([[0,-.05,0],[p.x,-.05,p.z]],rgba(p.color,.23),1.5);glow([p.x,.2,p.z],p.color,1.7)}glow([0,.8,0],'#65e8be',2.8);
+ for(let i=0;i<points.length;i++){if(!isWorldArea(i))continue;const p=points[i];line([[0,-.05,0],[p.x,-.05,p.z]],rgba(p.color,.23),1.5);glow([p.x,.2,p.z],p.color,1.7)}glow([0,.8,0],'#65e8be',2.8);
  faces=[];cylinder(0,0,0,2.1,.28,'#50d4ac',48);cylinder(0,0,.28,1.65,.16,'#85f3d0',48);
- for(let i=0;i<points.length;i++){const p=points[i],a=p.a;
+ for(let i=0;i<points.length;i++){if(!isWorldArea(i))continue;const p=points[i],a=p.a;
   cylinder(p.x,p.z,0,1.28,.20,p.color,6);
   cylinder(p.x,p.z,.20,1.04,.09,p.color,6);
   // Portal as a true spatial upright hexagonal ring, facing the center.
@@ -350,9 +391,33 @@ function draw(time){
  const base=ring(avatarX,y+1.83,avatarZ,.37,7);for(let i=0;i<7;i++)poly([base[i],base[(i+1)%7],[avatarX+Math.cos(i*TAU/7)*.20,y+2.33+(i%3)*.1,avatarZ+Math.sin(i*TAU/7)*.20]],form?.hair||'#20313e',form?.color||'#728695',.7);
  faces.sort((a,b)=>b.depth-a.depth);
  for(const f of faces){ctx.beginPath();f.p.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();if(f.fill){ctx.fillStyle=f.fill;ctx.fill()}if(f.stroke){ctx.strokeStyle=f.stroke;ctx.lineWidth=f.width;ctx.stroke()}}
- for(let i=0;i<points.length;i++){const p=points[i],q=project([p.x,2.48,p.z]);const b=labels[i];b.style.left=q.x+'px';b.style.top=q.y+'px';b.style.zIndex=String(Math.round(100-q.z));b.style.opacity=q.z>21?.78:1;b.classList.toggle('selected',selected===i)}
+ layoutWorldPortals();
  window.VersusVisualFX?.draw(ctx,project([avatarX,y+1.12,avatarZ]),time,reduced);
  const p=project([avatarX,y+2.54,avatarZ]);$('heroTag').style.left=p.x+'px';$('heroTag').style.top=p.y+'px';
+}
+function layoutWorldPortals(){
+ const rect=stage.getBoundingClientRect(),gap=7,used=[];
+ const obstacles=[...stage.closest('main').querySelectorAll('.g-status,.g-arsenal,.nav,.controls')].map(n=>n.getBoundingClientRect()).filter(b=>b.width&&b.height)
+  .map(b=>({left:b.left-rect.left,right:b.right-rect.left,top:b.top-rect.top,bottom:b.bottom-rect.top}));
+ for(let i=0;i<points.length;i++){
+  const b=labels[i];if(!b)continue;
+  b.hidden=false;
+  const p=points[i],q=project([p.x,2.48,p.z]),hw=b.offsetWidth/2,hh=b.offsetHeight/2;
+  const bounds=[...obstacles,...used],xs=[q.x],ys=[q.y];
+  for(const r of bounds){xs.push(r.left-hw-gap,r.right+hw+gap);ys.push(r.top-hh-gap,r.bottom+hh+gap);}
+  let best=null,score=Infinity;
+  for(const xx of xs)for(const yy of ys){
+   const x=Math.max(hw+gap,Math.min(W-hw-gap,xx)),y=Math.max(hh+39,Math.min(H-hh-gap,yy));
+   if(bounds.some(r=>x+hw+2>r.left&&x-hw-2<r.right&&y+hh+2>r.top&&y-hh-2<r.bottom))continue;
+   const d=(x-q.x)**2+(y-q.y)**2;
+   if(d<score){score=d;best={x,y};}
+  }
+  b.hidden=!best;
+  if(!best)continue;
+  const {x,y}=best;
+  used.push({left:x-hw,right:x+hw,top:y-hh,bottom:y+hh});
+  b.style.left=x+'px';b.style.top=y+'px';b.style.zIndex=String(Math.round(100-q.z));b.style.opacity=q.z>21?.78:1;b.classList.toggle('selected',selected===i);
+ }
 }
 window.addEventListener('versus-fx',()=>{dirty=true});
 function loop(t){if(travel){if(travel.start===null)travel.start=t;let p=Math.min(1,(t-travel.start)/(reduced?1:1450)),q=p*p*(3-2*p);avatarX=travel.p.x*q;avatarZ=travel.p.z*q;avatarStep=p*23;focusX=avatarX*.65;focusZ=avatarZ*.65;zoom=1+.22*q;dirty=true;if(p>=1){let done=travel.done;travel=null;avatarX=avatarZ=focusX=focusZ=0;zoom=1;selected=-1;targetYaw=null;done();}}if(auto&&!reduced){yaw+=.004;dirty=true}if(targetYaw!==null){const d=targetYaw-yaw;if(reduced||Math.abs(d)<.005){yaw=targetYaw;targetYaw=null}else yaw+=d*.09;dirty=true}if(!stage.closest('main')?.hidden&&(dirty||(!reduced&&frame++%3===0))){draw(t);dirty=false}requestAnimationFrame(loop)}requestAnimationFrame(loop);
@@ -363,10 +428,11 @@ let store=read(KEY,{scenes:{},created:[],hero:null});if(!store||typeof store!=='
 const WORLD_DEMO_HERO={id:'__demo_dupla_hero_v1__',name:'Goku',sk:{tec:['Kamehameha'],hab:[],ite:[]},iv:{Kamehameha:{k:'50',du:'0',cd:'0',d:'Rajada de Ki direcionada.'}},fx:{hp:1000,hpm:1000,ki:500,kim:500,vel:300},ficha:''};
 const WORLD_DEMO_SCENE={id:'__demo_dupla_v1__',name:'Treino em Sadala · Demo',type:'Demonstração',hero:WORLD_DEMO_HERO.id,log:[],_worldDemo:true};
 let worldDemoBackup=null;
-function mountWorldDemo(impact=false){
+function mountWorldDemo(mode='dupla'){
+ const impact=mode==='golpe',speaking=mode==='falas';
  worldDemoBackup=store;
  store={hero:WORLD_DEMO_HERO.id,created:[],scenes:{[WORLD_DEMO_HERO.id+'::'+WORLD_DEMO_SCENE.id]:{
-  idea:'',output:impact?'_Goku acerta um Kamehameha em Vegeta e causa 120 de dano._':'_Goku voa e acena._\n_Vegeta ergue uma barreira de ki._',received:'',history:[],
+  idea:'',output:speaking?'Goku: Você tá pronto, Vegeta?\n_Vegeta ergue uma barreira de Ki._\nVegeta: Pode vir, Kakarotto!':impact?'_Goku acerta um Kamehameha em Vegeta e causa 120 de dano._':'_Goku voa e acena._\n_Vegeta ergue uma barreira de ki._',received:'',history:[],
   stage3d:{preset:'sadala',player:{x:-2,z:1},actors:[{id:'dupla-vegeta',name:'Vegeta',role:'enemy',color:'#759dff',x:2,z:-1,hp:800,hpm:800,ki:380,kim:380}],props:[{id:'dupla-plate',kind:'plate',x:0,z:-2}]}
  }}};
  route(0,WORLD_DEMO_SCENE);
@@ -390,7 +456,7 @@ function block(parent,tag,cls,t){let n=el(tag,cls,t);parent.append(n);return n}
 function redact(v){let t=String(v??'');try{let k=localStorage.getItem('rpgGeminiKey');if(k)t=t.split(k).join('[CHAVE OCULTA]')}catch{}return t.replace(/AIza[0-9A-Za-z_-]{20,}/g,'[CHAVE OCULTA]').slice(0,500)}
 function failAction(label,e){window.AtlasErrorReport?.error('Versus 3D',label,e);msg('Falha em '+(label||'controle')+': '+redact(e?.message||e))}
 async function copySafe(t){try{await navigator.clipboard.writeText(t);return true}catch{}let a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:0;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
-function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.7.1\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
+function reportText(){return 'DRAGON BALL VERSUS 3D · VERSÃO 2.0\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
 async function checkGeminiConnection(model){
  const api=(localStorage.getItem('rpgGeminiKey')||'').trim();
  if(!api)throw new Error('Salve sua chave localmente antes de verificar.');
@@ -1033,13 +1099,14 @@ function photoFigure(host){
 
 function renderLab(host){let card=block(host,'section','b-card');block(card,'div','b-kicker','LABORATÓRIO DE MATERIALIZAÇÃO');block(card,'h2','','Seu personagem em 3D');photoFigure(card);const advanced=block(card,'details','photo-advanced');block(advanced,'summary','','Arquivos de referência e GLB');avatar(advanced,true);card=advanced;
 let buttons=block(card,'div','b-actions');for(let [type,accept,caption,limit] of [['image','image/png,image/jpeg,image/webp','Importar imagem',12],['model','.glb','Importar modelo GLB',45]]){let label=block(buttons,'label','b-btn',caption);let input=block(label,'input','b-file');input.type='file';input.accept=accept;input.onchange=async()=>{let file=input.files?.[0],id=hero.id;if(!file)return;if(file.size>limit*1024*1024)return msg('Arquivo acima de '+limit+' MB.');if(type==='model'){let h=new Uint8Array(await file.slice(0,4).arrayBuffer());if(h.join(',')!=='103,108,84,70')return msg('Selecione um arquivo GLB válido.')}else if(!['image/png','image/jpeg','image/webp'].includes(file.type))return msg('Use PNG, JPG ou WEBP.');try{await asset(id+':'+type,file);notice='Arquivo vinculado à ficha neste navegador.';render()}catch(e){msg('Falha ao salvar arquivo: '+e.message)}}}
-buttons.append(button('Remover modelo',async()=>{let id=hero.id;if(!confirm('Remover o modelo 3D da beta?'))return;try{await asset(id+':model',null);render()}catch(e){msg(e.message)}}));
+buttons.append(button('Remover modelo',async()=>{let id=hero.id;if(!confirm('Remover o modelo 3D desta ficha?'))return;try{await asset(id+':model',null);render()}catch(e){msg(e.message)}}));
 block(card,'p','b-muted','Aqui você pode guardar a foto original ou importar um GLB para visualização na ficha. O rosto montado acima é usado no boneco estilizado.');}
 function originalLink(host){let a=block(host,'a','b-btn b-secondary','Abrir ferramentas completas no Dragon Ball Versus original ↗');a.href='../';}
 function route(i,s=null){if(scene&&scene.id!==s?.id){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}room=i;scene=s;if(scene?._worldDemo)refresh();else leaveWorldDemo();station=null;tab='write';notice='';restoreSelection();render();window.scrollTo(0,0)}
-function goHub(){refreshSceneDrawer=null;stopFigureViews();if(scene){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}if(roomCleanup){roomCleanup();roomCleanup=null}room=-1;scene=null;leaveWorldDemo();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=true;hub.hidden=false;refresh();restoreSelection();mountHUD(hub,null);refreshPowerLook();window.scrollTo(0,0)}
-function render(){refreshSceneDrawer=null;stopFigureViews();if(roomCleanup){roomCleanup();roomCleanup=null}refresh();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=false;hub.hidden=true;let d=defs[room];root.style.setProperty('--room',d[2]);root.dataset.room=String(room);
-let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.7.1');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
+function goHub(){window.atlasCancelTravel?.();refreshSceneDrawer=null;stopFigureViews();if(scene){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}if(roomCleanup){roomCleanup();roomCleanup=null}room=-1;scene=null;leaveWorldDemo();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=true;hub.hidden=false;refresh();restoreSelection();mountHUD(hub,null);refreshPowerLook();window.scrollTo(0,0)}
+function render(){refreshSceneDrawer=null;stopFigureViews();if(roomCleanup){roomCleanup();roomCleanup=null}refresh();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=false;hub.hidden=true;let d=defs[room];root.style.setProperty('--room',d[2]);root.dataset.room=String(room);root.dataset.surface=isFlatArea(room)?'flat':'world';
+let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):isFlatArea(room)?'‹ Início':'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','VERSÃO 2.0');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
+if(isFlatArea(room)){renderFlatArea(d);renderRoomFooter();return;}
 let world=block(root,'section','b-world'+(scene?' stage-room':''));let space=block(world,'div','b-space');space.setAttribute('aria-hidden','true');block(space,'div','b-gridfloor');block(space,'div','b-gridwall');for(let i=0;i<5;i++){let ring=block(space,'div','b-ring');ring.style.setProperty('--i',i)}for(let i=0;i<6;i++){let p=block(space,'i','b-pillar');p.style.setProperty('--i',i)}
 let intro=block(world,'div','b-intro');block(intro,'span','b-kicker',scene?._worldDemo?'TESTE ISOLADO · NÃO ALTERA SUAS CENAS':room===4?'ARENA DE TREINO':d[0].toUpperCase()+' / '+(scene?'NÚCLEO NARRATIVO':'SETOR 0'+(room+1)));block(intro,'h1','',scene?scene.name:d[3]);block(intro,'p','b-muted',scene?'Escreva a ação e veja a cena mudar no 3D.':d[4]);let spatial=block(world,'section','r-space');let body=block(world,'div','b-content r-console');body.hidden=!station;
 if(scene||room===0){mountSceneInterface(world,spatial,body,d);renderRoomFooter();return;}
@@ -1059,15 +1126,118 @@ if(!station){
  block(heading,'small','r-mode','VISÃO EM PRIMEIRA PESSOA');block(heading,'strong','',stations.find(x=>x.id===station)?.name||'Estação de trabalho');
  bar.append(button('‹ Voltar ao 3D',closeStation,'b-btn b-secondary scene-close-terminal'));
 }
-if(!station){}else if(room===4&&station==='write')renderArenaPicker(body);else if(room===1){if(station==='lab'){renderLab(body);originalLink(body)}else{let f=block(body,'section','b-card');block(f,'h2','',hero.name);statBox(f,null);if(window.AtlasBulkArchive)window.AtlasBulkArchive.memory(f,hero,{analyze:memoryAI});if(hero.ficha){let dt=block(f,'details','b-extra');block(dt,'summary','','Ficha original (consulta)');block(dt,'pre','b-sheet',hero.ficha)}originalLink(body)}}
-else if(room===2){let s=read('atlasSeasonMissions1',{}),se=s.season,card=block(body,'section','b-card');block(card,'h2','',se?.name||'Nenhuma temporada carregada');if(se?.context)block(card,'p','b-muted',se.context);for(let m of arr(se?.missions)){let b=block(card,'div','b-entry');block(b,'strong','',m.name);block(b,'small','',m.description||'');block(b,'small','b-muted','Limite diário: '+(m.max??'—'))}if(station==='operations'){let entries=arr(s.entries).filter(e=>e.character===hero.id&&e.season===se?.id);block(card,'h2','','Registros de operações');for(let e of entries.slice(-15).reverse())block(card,'div','b-entry',(arr(se?.missions).find(m=>m.id===e.mission)?.name||'Missão')+' · '+(e.status||'rascunho')+' · '+(e.day||''));if(!entries.length)block(card,'p','b-muted','Nenhum registro encontrado para este personagem.')}block(card,'p','b-muted','Consulta da temporada. Realizações e recompensas continuam no Dragon Ball Versus original.');originalLink(body)}
-else if(room===3){let c=block(body,'section','b-card');block(c,'h2','','Conexões do personagem');let soc=station==='people'?arr(read('atlasFichas42',[])).map(e=>({name:String(e.parsed?.character||e.original||'Ficha cadastrada').slice(0,100)})):arr(hero.soc);for(let p of soc){let b=block(c,'div','b-entry');block(b,'strong','',typeof p==='string'?p:p.name||p.nick||p.character||'Contato');if(typeof p==='object'&&p.note)block(b,'small','',p.note)}if(!soc.length)block(c,'p','b-muted','Nenhum contato na ficha.');block(c,'p','b-muted','Consulta local. Não há sincronização multiplayer ou WhatsApp ao vivo.');originalLink(body)}
+if(!station){}else if(room===4&&station==='write')renderArenaPicker(body);
 else if(room===4){let c=block(body,'section','b-card');block(c,'h2','','Leitura tática');if(station==='stats')statBox(c,null);else skillBar(c);block(c,'p','b-muted','Os gastos e buffs cadastrados aparecem no status de treino. O 3D não calcula dano a outros personagens.');originalLink(body)}
-else{let c=block(body,'section','b-card');block(c,'h2','','Console administrativo');for(let item of (station==='rules'?['Regras do RPG','Consulta do manual']:['Poderes e habilidades','Nerfs e balanceamento']))block(c,'div','b-entry',item);block(c,'p','b-muted','Ambiente visual de acesso. A edição administrativa permanece no Dragon Ball Versus original.');originalLink(body)}
 renderRoomFooter();}
 function renderRoomFooter(){
- const footer=block(root,'footer','b-footer');block(footer,'span','', 'Beta · leitura do original, escrita isolada');block(footer,'span','b-notice',notice).id='bNotice';showNotice();
+ const footer=block(root,'footer','b-footer');block(footer,'span','', 'Versus 3D · suas cenas e fichas ficam salvas neste navegador');block(footer,'span','b-notice',notice).id='bNotice';showNotice();
 }
+const flatToolTabs={
+ 1:[['sheet','Ficha e atributos'],['lab','Materializar personagem']],
+ 2:[['missions','Temporada'],['operations','Operações']],
+ 3:[['contacts','Conexões'],['people','Jogadores']],
+ 5:[['rules','Regras'],['admin','Poderes e nerfs']]
+};
+const lastFlatTab=new Map();
+const isFlatArea=i=>Object.prototype.hasOwnProperty.call(flatToolTabs,i);
+function renderFlatArea(d){
+ const activeRoom=room,tabs=flatToolTabs[activeRoom];
+ const global=block(root,'nav','flat-area-nav');global.setAttribute('aria-label','Áreas do Dragon Ball Versus');
+ for(const [i,[label,icon]] of defs.entries()){
+  const b=button('',()=>{if(i!==activeRoom)route(i);},'flat-area-button');
+  b.setAttribute('aria-label',label);
+  if(i===activeRoom)b.setAttribute('aria-current','page');
+  const mark=block(b,'span','flat-area-icon',icon);mark.setAttribute('aria-hidden','true');
+  block(b,'span','',label);
+  global.append(b);
+ }
+ const surface=block(root,'section','flat-area-surface');
+ const heading=block(surface,'header','flat-area-heading');
+ const title=block(heading,'div','flat-area-title');
+ block(title,'div','flat-kicker','DRAGON BALL VERSUS');
+ block(title,'h1','',d[0]);
+ block(title,'p','b-muted',d[4]);
+ heading.append(button('⚙ IA / Erros',diagnostics,'b-btn b-secondary flat-diagnostic'));
+ const nav=block(surface,'div','flat-tool-tabs');nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Abas de '+d[0]);
+ const panel=block(surface,'section','flat-tool-panel');
+ panel.id='flat-tool-panel';panel.setAttribute('role','tabpanel');panel.tabIndex=0;
+ const controls=new Map();
+ function pick(id,moveFocus=false){
+  if(room!==activeRoom)return;
+  const previous=lastFlatTab.get(activeRoom);
+  lastFlatTab.set(activeRoom,id);
+  if(previous!==id){
+   stopFigureViews();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];
+  }
+  for(const [key,b] of controls){
+   const on=key===id;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;
+  }
+  const target=controls.get(id);
+  panel.setAttribute('aria-labelledby',target.id);panel.replaceChildren();
+  renderUtilityPanel(panel,activeRoom,id);
+  if(moveFocus)target.focus({preventScroll:true});
+ }
+ tabs.forEach(([id,label],index)=>{
+  const b=button(label,()=>{if(!panel.hasChildNodes()||lastFlatTab.get(activeRoom)!==id)pick(id);},'flat-tool-tab');
+  b.id='flat-tab-'+id;b.setAttribute('role','tab');b.setAttribute('aria-controls',panel.id);
+  b.addEventListener('keydown',e=>{
+   const end=tabs.length-1;
+   const dest=e.key==='ArrowRight'?(index+1)%tabs.length:e.key==='ArrowLeft'?(index+end)%tabs.length:e.key==='Home'?0:e.key==='End'?end:null;
+   if(dest!==null){e.preventDefault();pick(tabs[dest][0],true);}
+  });
+  controls.set(id,b);nav.append(b);
+ });
+ pick(controls.has(lastFlatTab.get(activeRoom))?lastFlatTab.get(activeRoom):tabs[0][0]);
+}
+function renderUtilityPanel(host,area,selected){
+ if(area===1){
+  if(selected==='lab'){renderLab(host);originalLink(host);return;}
+  const f=block(host,'section','b-card');
+  block(f,'h2','',hero.name);
+  statBox(f,null);
+  if(window.AtlasBulkArchive)window.AtlasBulkArchive.memory(f,hero,{analyze:memoryAI});
+  if(hero.ficha){
+   const dt=block(f,'details','b-extra');
+   block(dt,'summary','','Ficha original (consulta)');block(dt,'pre','b-sheet',hero.ficha);
+  }
+ }else if(area===2){
+  const s=read('atlasSeasonMissions1',{})||{},season=s.season,card=block(host,'section','b-card');
+  const missions=arr(season?.missions).filter(Boolean);
+  if(selected==='operations'){
+   block(card,'h2','','Registros de operações');
+   const entries=arr(s.entries).filter(e=>e&&String(e.character)===String(hero.id)&&String(e.season)===String(season?.id));
+   for(const e of entries.slice(-15).reverse()){
+    const m=missions.find(m=>String(m.id)===String(e.mission));
+    const row=block(card,'div','b-entry');block(row,'strong','',m?.name||'Missão');block(row,'small','',(e.status||'rascunho')+(e.day?' · '+e.day:''));
+   }
+   if(!entries.length)block(card,'p','b-muted','Nenhum registro encontrado para este personagem.');
+  }else{
+   block(card,'h2','',season?.name||'Nenhuma temporada carregada');
+   if(season?.context)block(card,'p','b-muted',season.context);
+   for(const m of missions){
+    const row=block(card,'div','b-entry');block(row,'strong','',m.name||'Missão sem nome');block(row,'small','',m.description||'');block(row,'small','b-muted','Limite diário: '+(m.max??'—'));
+   }
+  }
+  block(card,'p','b-muted','Consulta da temporada. Realizações e recompensas continuam no Dragon Ball Versus original.');
+ }else if(area===3){
+  const card=block(host,'section','b-card');
+  const people=selected==='people';
+  block(card,'h2','',people?'Jogadores cadastrados':'Conexões do personagem');
+  const collection=people?arr(read('atlasFichas42',[])).filter(Boolean).map(e=>({name:String(e.parsed?.character||e.original||'Ficha cadastrada').slice(0,100)})):arr(hero.soc).filter(Boolean);
+  for(const p of collection){
+   const row=block(card,'div','b-entry');block(row,'strong','',typeof p==='string'?p:p.name||p.nick||p.character||'Contato');
+   if(typeof p==='object'&&p.note)block(row,'small','',p.note);
+  }
+  if(!collection.length)block(card,'p','b-muted',people?'Nenhuma ficha de jogador encontrada neste navegador.':'Nenhum contato na ficha.');
+  block(card,'p','b-muted','Consulta local. Não há sincronização multiplayer ou WhatsApp ao vivo.');
+ }else{
+  const card=block(host,'section','b-card');
+  block(card,'h2','',selected==='rules'?'Regras do RPG':'Poderes e nerfs');
+  block(card,'p','b-muted',selected==='rules'?'O manual e as regras oficiais ficam no Dragon Ball Versus original.':'A edição e o balanceamento de poderes ficam no Dragon Ball Versus original.');
+ }
+ originalLink(host);
+}
+
 // Scene tools are overlays, never destinations. Keep the active WebGL-style
 // canvas, its camera and the power HUD mounted while tools swap their content.
 let refreshSceneDrawer=null;
@@ -1181,7 +1351,7 @@ function stageKit(preset){
  return {preset,player:{x:0,z:2},actors:k.actors.map(([name,role,x,z],i)=>({id:'kit-'+tag+'-a'+i,name,role,x,z,color:STAGE_ROLES[role][1],demo:true})),props:k.props.map(([kind,x,z],i)=>({id:'kit-'+tag+'-p'+i,kind,x,z}))};
 }
 function createStagedScene(name,preset){
- const s={id:'b'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,type:'Cena beta',hero:hero.id,log:[]};
+ const s={id:'b'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,type:'Cena 3D',hero:hero.id,log:[]};
  const k=key(s);
  local(s).stage3d=stageKit(owns(SCENE_KITS,preset)?preset:guessStage(name));store.created.push(s);
  if(save())return s;
@@ -1706,6 +1876,78 @@ function syncSceneMeters(s){
  }
 }
 
+// Separate spoken dialogue from physical narration before applying the text to 3D.
+function readSceneSpeech(row,roster,opts={}){
+ const clean=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
+ const names=replayRoster(roster,clean);
+ const find=p=>names.find(n=>n.key===p||p.startsWith(n.key+' '));
+ const original=String(row.text||'').slice(0,48000).split(/\r?\n/);
+ const stars=opts.mode==='auto'||!opts.mode?replayStarNarration(original,clean,find):new Set();
+ const voice=roster.find(x=>x.id===opts.voice)||null;
+ let who=voice||(row.mine?roster.find(x=>x.id==='hero'):null),sourceName=who?.name||'';
+ const lines=[],speech=[];
+ const emit=(raw,actor=who,label=sourceName)=>{
+  const text=String(raw??'').trim().replace(/^[\s_*"'“”«»>—–]+|[\s_*"'“”«»]+$/g,'').trim();
+  if(!text||speech.length>=80)return;
+  speech.push({id:actor?.id||'',name:actor?.name||label||'Sem autor identificado',text:text.slice(0,1400)});
+ };
+ function speaker(raw){
+  const norm=clean(raw),match=names.find(n=>n.key===norm);
+  return match?{actor:match.actor,label:match.actor.name}:norm==='narrador'||norm==='narradora'?{actor:null,label:'Narrador'}:null;
+ }
+ for(const raw of original){
+  const plain=raw.trim().replace(/^[_*]+|[_*]+$/g,'').trim();
+  const heading=speaker(plain.replace(/:$/,''));
+  if(heading){
+   who=heading.actor||voice;sourceName=who?.name||heading.label;
+   lines.push(raw);continue;
+  }
+  const tagged=plain.match(/^([^:]{1,54}):\s+(.+)$/);
+  const named=tagged?speaker(tagged[1]):null;
+  if(named){
+   emit(tagged[2],named.actor,named.label);
+   lines.push('');continue;
+  }
+  const spoken=raw.match(/^\s*[_ ]*(?:>+|[—–]|-\s)\s*(.+)/);
+  if(spoken){emit(spoken[1]);lines.push('');continue;}
+  const wholeQuote=plain.match(/^(?:"([^"]+)"|“([^”]+)”|«([^»]+)»)\s*[.!?]?$/);
+  if(wholeQuote){emit(wholeQuote[1]||wholeQuote[2]||wholeQuote[3]);lines.push('');continue;}
+  const starred=raw.trim().match(/^\*+([^*\n]+)\*+\s*$/);
+  if(starred){
+   const inner=starred[1],n=clean(inner),actor=find(n);
+   const thirdPerson=actor&&replayAction(n.slice(actor.key.length).trim());
+   const marked=/^\s*(?:>|[—–]|"\s*|“)/.test(inner);
+   const narration=!marked&&(opts.mode==='narration'||(opts.mode!=='speech'&&(stars.has(raw)||(!who&&thirdPerson))));
+   if(!narration){emit(inner);lines.push('');continue;}
+  }
+  const stated=raw.match(/^\s*[_ ]*([^:]{1,70}?)\s+(?:diz|disse|fala|falou|grita|gritou|pergunta|perguntou|responde|respondeu|sussurra|sussurrou|informa|informou)\s*:\s*([^\n]+)$/i);
+  if(stated){
+   const a=find(clean(stated[1]));
+   if(a&&a.key===clean(stated[1])){emit(stated[2],a.actor,a.actor.name);lines.push('');continue;}
+  }
+  const personal=raw.match(/^\s*[_ ]*(?:eu\s+)?(?:digo|falo|pergunto|respondo|grito|sussurro)\s*[:,]?\s+(["“«].+["”»]|[^:]+)$/i);
+  if(personal&&who&&/^\s*[_ ]*(?:eu\s+)?[a-z]+\s*(?::|["“«])/i.test(raw)){
+   emit(personal[1]);lines.push('');continue;
+  }
+  // Inline quotes following a speaking verb belong to the talk, not the animation.
+  const inline=raw.match(/(?:^|[,;]\s*)([^,;:]{1,65}?)\s+(?:diz|disse|fala|falou|responde|respondeu|pergunta|perguntou|digo|falo|respondo)\s*[:,]?\s*["“«]([^"”»]+)["”»]/i);
+  if(inline){
+   const person=find(clean(inline[1]));
+   if(person||who){emit(inline[2],person?.actor||who,person?.actor?.name||sourceName);lines.push(raw.replace(inline[0],' '));continue;}
+  }
+  // Inline WhatsApp speech is removed from the physical-action stream.
+  if(opts.mode!=='narration'&&!starred){
+   lines.push(raw.replace(/\*([^*\n]+)\*/g,(match,body)=>{
+    if(speaker(body)&&raw.trim().startsWith('_*'))return body;
+    if(!who&&opts.mode!=='speech')return match;
+    emit(body);return ' ';
+   }));continue;
+  }
+  lines.push(raw);
+ }
+ return {prose:lines.join('\n'),speech};
+}
+
 function worldStageProjection(s,only=null){
  const w=stageState(s),k=stageKey(s),l=local(s),rows=only?[only]:worldSources(s);
  const roster=[w.player,...w.actors.filter(a=>a.role!=='narrator')],powers=worldSkillList(s);
@@ -1714,14 +1956,16 @@ function worldStageProjection(s,only=null){
  const token=JSON.stringify([w.preset,roster,rows,rules&&[...rules],powers,ai?.ready,l.livePowerEvents,l.liveReading]);
  const cached=!only&&stageLiveCache.get(k);if(cached?.token===token)return cached.value;
  const manualCost=new Set(arr(l.livePowerEvents).filter(e=>e?.charged).map(e=>e.name));
- let clips=[];
- for(const row of rows){
+ let clips=[],dialogue=[];
+ for(const [index,row] of rows.entries()){
   const opts={...(worldReading(s,row.text)||{}),...(row.options||{})};
-  const localClips=stageScript(s,row.text,{mine:row.mine,split:row.split,...opts,powerNames:powers.map(p=>p.name)});
+  const read=readSceneSpeech(row,roster,opts);
+  dialogue.push(...read.speech.map((x,i)=>({...x,slot:index+':'+i})));
+  const localClips=stageScript(s,read.prose,{mine:row.mine,split:row.split,...opts,powerNames:powers.map(p=>p.name)});
   const extra=ai?.ready?.get(row.text.trim())||[],norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   // Local recognizer wins; AI only fills gaps where the provided quotation is in the source.
   const origin=norm(row.text);
-  const fights=readNarratedCombat(s,row,roster,opts);
+  const fights=readNarratedCombat(s,{...row,text:read.prose},roster,opts);
   for(const match of fights){
    match.changes=(row.applyVitals||only?match.changes:[]).filter(c=>{
     if(only||c.key!=='ki'||!c.manual||!manualCost.has(c.manual))return true;
@@ -1731,7 +1975,7 @@ function worldStageProjection(s,only=null){
   const knownFights=fights.filter(f=>f.kind!=='vitals');
   const contains=(x,y)=>norm(x.excerpt).includes(norm(y.excerpt))||norm(y.excerpt).includes(norm(x.excerpt));
   const merged=[...localClips.filter(x=>!knownFights.some(f=>f.id===x.id&&['beam','hit','orb','heal','ability'].includes(x.kind)&&contains(f,x))),
-   ...fights,...extra.filter(x=>!localClips.some(y=>contains(x,y))&&!fights.some(y=>contains(x,y)))];
+   ...fights,...extra.filter(x=>!read.speech.some(y=>contains(x,{excerpt:y.text}))&&!localClips.some(y=>contains(x,y))&&!fights.some(y=>contains(x,y)))];
   if(fights.length||extra.length)merged.sort((a,b)=>origin.indexOf(norm(a.excerpt))-origin.indexOf(norm(b.excerpt)));
   clips.push(...merged);
  }
@@ -1787,7 +2031,7 @@ function worldStageProjection(s,only=null){
  };
  clips.forEach(apply);
  for(const event of events)apply({id:'hero',kind:event.kind,powerLabel:event.name,excerpt:event.name,fromPower:true,off:event.off,visual:event});
- const value={state,clips:recent,rows,roster,aiStatus:ai?.status||''};
+ const value={state,clips:recent,rows,roster,dialogue:dialogue.slice(-80),aiStatus:ai?.status||''};
  if(!only){stageLiveCache.set(k,{token,value});while(stageLiveCache.size>25)stageLiveCache.delete(stageLiveCache.keys().next().value);}
  return value;
 }
@@ -1864,6 +2108,9 @@ function showScenePreview(s,initial){
  const details=block(ui,'details','scene-replay-list');details.open=true;
  block(details,'summary','','Ações lidas no texto');
  const list=block(details,'ol','');
+ const script=block(ui,'details','scene-review-text scene-speech-transcript');
+ const scriptTitle=block(script,'summary','','Falas da cena');
+ const spoken=block(script,'ol','scene-spoken-list');
  const correction=block(ui,'details','scene-read-correction');
  block(correction,'summary','','Ajustar leitura');
  const fields=block(correction,'div','scene-read-fields');
@@ -1916,6 +2163,13 @@ function showScenePreview(s,initial){
    const v=narratedVitals(s,a.id,a.id==='hero'?combatValues(s):a,projection);
    if(v.hp!=null||v.ki!=null)block(card,'span','',(v.hp==null?'':'HP '+nfmt(v.hp)+(v.hpm!=null?' / '+nfmt(v.hpm):''))+
     (v.ki==null?'':(v.hp!=null?' · ':'')+'Ki '+nfmt(v.ki)+(v.kim!=null?' / '+nfmt(v.kim):'')));
+  }
+  spoken.replaceChildren();
+  script.hidden=!projection.dialogue.length;
+  scriptTitle.textContent='Falas da cena ('+projection.dialogue.length+')';
+  for(const line of projection.dialogue){
+   const item=block(spoken,'li','');
+   block(item,'strong','',line.name+': ');item.append(line.text);
   }
   list.replaceChildren();
   for(const c of projection.clips.slice(-30)){
@@ -2106,11 +2360,8 @@ function roomStations(){
  const make=(id,name,icon,kind)=>({id,name,icon,kind});
  if(scene)return [];
  if(room===0)return readScenes().filter(sceneIsOpen).slice(0,4).map(s=>({...make('scene:'+s.id,s.name||'Cena sem nome','✦','portal'),scene:s}));
- if(room===1)return [make('sheet','Ficha e atributos','◈','screen'),make('lab','Materializar personagem','✧','pod')];
- if(room===2)return [make('missions','Painel da temporada','▤','screen'),make('operations','Operações e objetivos','✦','desk')];
- if(room===3)return [make('contacts','Mesa de conexões','◎','table'),make('people','Arquivo de jogadores','◈','archive')];
- if(room===4)return [make('write',scene?'Escrever / gerar cena':'Cena na arena','✦','desk'),{...make('stats','Atributos','◎','pod'),hud:'stats'},{...make('weapons','Poderes','⚔','weapon'),hud:'skills'}];
- return [make('rules','Terminal de regras','▤','archive'),make('admin','Poderes e nerfs','◇','desk')];
+ if(room===4)return [make('write','Cena na arena','✦','desk'),{...make('stats','Atributos','◎','pod'),hud:'stats'},{...make('weapons','Poderes','⚔','weapon'),hud:'skills'}];
+ return [];
 }
 function drawRoom(host,stations,name,color,active,onSelect,options={}){
  let cv=block(host,'canvas','r-canvas');cv.setAttribute('aria-label','Ambiente 3D interativo. Arraste para girar a câmera.');let ctx=cv.getContext('2d');let labels=block(host,'div','r-labels');let top=block(host,'div','r-top','✧ '+name+' · TOQUE EM UMA ESTAÇÃO');let help=block(host,'div','r-help','Arraste para girar · toque nos objetos para interagir');let lastFxFrame=0,stageZoom=1;
@@ -2146,6 +2397,11 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
 
  let replay=null;
  const stageCaption=stageScene?block(host,'div','scene-stage-caption'):null;
+ const speechBubble=stageScene&&!figure?block(host,'aside','scene-speech-bubble'):null;
+ const bubbleName=speechBubble?block(speechBubble,'strong','scene-speech-actor'):null;
+ const bubbleWords=speechBubble?block(speechBubble,'div','scene-speech-words'):null;
+ let speechQueue=[],speaking=null,speechTimer=0;
+ if(speechBubble){speechBubble.hidden=true;speechBubble.setAttribute('role','status');speechBubble.setAttribute('aria-live','polite');}
  if(stageCaption){stageCaption.hidden=true;stageCaption.setAttribute('role','status');}
  function stageTint(hex,k){
   return '#'+[1,3,5].map(i=>Math.round(Math.min(255,parseInt(hex.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('');
@@ -2404,6 +2660,61 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   }
   return {prior:replay.prior,row:replay.rows[i],progress:pulse};
  }
+ function showSpeechBubble(){
+  if(dead||!speechBubble)return;
+  clearTimeout(speechTimer);
+  const next=speechQueue.shift();speaking=next||null;
+  speechBubble.hidden=!next;host.dataset.speechActor=next?.id||'';
+  if(!next){dirty=true;return;}
+  bubbleName.textContent=next.name;bubbleWords.textContent=next.text;
+  speechBubble.setAttribute('aria-label',next.name+': '+next.text);
+  dirty=true;
+  const pace=Math.max(2750,Math.min(9200,2100+next.text.length*67));
+  speechTimer=setTimeout(showSpeechBubble,pace);
+ }
+ function updateSpeechBubble(next,was,animate){
+  if(!speechBubble)return;
+  host.dataset.liveSpeech=String(next.length);
+  if(!next.length){speechQueue=[];showSpeechBubble();return;}
+  if(!was){
+   speechQueue=stageScene._worldDemo&&!options.preview?next.slice(-10):[next.at(-1)];
+   showSpeechBubble();return;
+  }
+  if(!animate&&!options.preview){return;}
+  if(!animate&&options.preview){
+   const latest=next.at(-1),oldLatest=was.at(-1);
+   if(latest?.text!==oldLatest?.text||latest?.id!==oldLatest?.id){speechQueue=[latest];showSpeechBubble();}
+   return;
+  }
+  const old=new Map(was.map(e=>[e.slot,e]));
+  for(const e of next){
+   const prior=old.get(e.slot);
+   if(prior?.text===e.text&&prior?.id===e.id)continue;
+   // Updating the same line in the editor updates its bubble, rather than replaying every keystroke.
+   if(speaking?.slot===e.slot){
+    speechQueue=[e,...speechQueue.filter(x=>x.slot!==e.slot)];showSpeechBubble();
+   }else{
+    const queued=speechQueue.findIndex(x=>x.slot===e.slot);
+    if(queued>=0)speechQueue[queued]=e;else speechQueue.push(e);
+   }
+  }
+  speechQueue=speechQueue.slice(-24);
+  if(!speaking&&speechQueue.length)showSpeechBubble();
+ }
+ function positionSpeech(posed){
+  if(!speaking||speechBubble.hidden)return;
+  const actor=posed.find(x=>x.actor.id===speaking.id);
+  const pt=actor?project([actor.pos.x,(actor.pos.h||0)+2.49,actor.pos.z]):null;
+  const bw=speechBubble.offsetWidth,bh=speechBubble.offsetHeight;
+  const anchored=!!(pt&&pt.depth>=NEAR&&pt.x>0&&pt.x<W);
+  const x=anchored?Math.max(bw/2+8,Math.min(W-bw/2-8,pt.x)):W/2;
+  const reserved=preview?65:W<450?176:104;
+  const y=anchored?Math.max(reserved,Math.min(H-20,pt.y-41)):reserved+bh*.5;
+  speechBubble.style.left=x+'px';speechBubble.style.top=y+'px';
+  speechBubble.style.setProperty('--speech-tail',Math.round(anchored?Math.max(10,Math.min(bw-10,bw*.5+pt.x-x)):bw*.5)+'px');
+  speechBubble.classList.toggle('speech-free',!anchored);
+ }
+
  function setLiveProjection(value,animate=true){
   const now=performance.now();
   const next=value||worldStageProjection(stageScene);
@@ -2420,7 +2731,9 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
     if(last.combatHit&&last.into)host.dataset.impactTarget=last.into;
    }
   }
+  const previousSpeech=sceneLive?.dialogue;
   sceneLive=next;dirty=true;
+  updateSpeechBubble(next.dialogue||[],previousSpeech,animate);
   host.dataset.liveVitals=JSON.stringify(next.roster.map(a=>{
    const v=narratedVitals(stageScene,a.id,a.id==='hero'?combatValues(stageScene):a,next);
    return {id:a.id,hp:v.hp??null,hpm:v.hpm??null,ki:v.ki??null,kim:v.kim??null};
@@ -2613,6 +2926,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
     ctx.beginPath();ctx.arc(xy.x,xy.y,size,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=2.1;ctx.stroke();
    }
   }
+  positionSpeech(posed);
   const nameTags=[];
   for(const {actor,pos} of posed){
    const pt=project([pos.x,(pos.h||0)+2.42,pos.z]);if(pt.depth<NEAR)continue;
@@ -2680,7 +2994,7 @@ else if(anim.kind==='zoom'){fp=q;if(p>=1){fp=1;host.dataset.view='first';let st=
 else if(anim.kind==='exit'){fp=1-q;if(p>=1){fp=0;anim=null;look=null;host.dataset.view='third';buttons.forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed','false')});top.textContent='✧ '+name+' · TOQUE EM UMA ESTAÇÃO'}}
 dirty=true}if(dirty||(!preview&&!reduced&&fp<.68&&t-lastFxFrame>=34&&(t<arenaPulse||t<(currentEffect?.until||0)||activeLook||prideSelected()))){draw(t);lastFxFrame=t;dirty=false}raf=requestAnimationFrame(frame)}
  if(stageScene&&!figure)setLiveProjection(options.projection,false);
- raf=requestAnimationFrame(frame);let cleanup=()=>{dead=true;cancelAnimationFrame(raf);ro.disconnect()};cleanup.redraw=()=>{dirty=true};cleanup.syncLive=(value,animate=true)=>{if(stageScene&&!figure)setLiveProjection(value,animate);};cleanup.setFace=img=>{faceTexture=img;dirty=true};cleanup.toggleCloseup=()=>{stageZoom=stageZoom===1?1.30:1;dirty=true;return stageZoom!==1;};
+ raf=requestAnimationFrame(frame);let cleanup=()=>{dead=true;clearTimeout(speechTimer);cancelAnimationFrame(raf);ro.disconnect()};cleanup.redraw=()=>{dirty=true};cleanup.syncLive=(value,animate=true)=>{if(stageScene&&!figure)setLiveProjection(value,animate);};cleanup.setFace=img=>{faceTexture=img;dirty=true};cleanup.toggleCloseup=()=>{stageZoom=stageZoom===1?1.30:1;dirty=true;return stageZoom!==1;};
  function stopStage(){
   replay=null;delete host.dataset.replayKind;dirty=true;
   if(stageCaption){stageCaption.hidden=true;host.dataset.stagePlaying='false';}
@@ -3039,17 +3353,24 @@ else{field(center,'Sua intenção',l.idea,v=>{l.idea=v;save()},'O que seu person
  else msg('Cópia automática bloqueada. Selecione o texto manualmente.');
  },'b-btn b-primary'+(room===4?' arena-copy':''));if(room===4)copyButton.disabled=!l.output.trim();actions2.append(copyButton,button('▶ Ver no 3D',()=>showScenePreview(s,'output'),'b-btn b-secondary'),button('◇ Montar cenário',()=>{
  const world=root.querySelector('.b-world');if(world)stageEditor(world,s);
- },'b-btn b-secondary'),button('Salvar no histórico' ,()=>{if(!l.output.trim())return msg('Escreva ou gere uma cena primeiro.');if(l.history.at(-1)?.text===l.output)return msg('Esta versão já está no histórico.');l.history.push({text:l.output,at:Date.now(),committed:true});save();sceneTextChanged(s);msg('Salvo na beta.')}));}
-let right=block(chamber,'aside','b-card b-side b-info');block(right,'div','b-kicker','CANAL NARRATIVO');block(right,'strong','',s.name);block(right,'small','b-muted',s._origin?'Cena importada para consulta':'Cena exclusiva da beta');block(right,'p','b-muted','Os rascunhos não mexem no status. As ativações no 3D alteram só o status desta cena, não a ficha original.');skillBar(host)}
-document.querySelector('.preview').textContent='BETA 1.7.1';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
+ },'b-btn b-secondary'),button('Salvar no histórico' ,()=>{if(!l.output.trim())return msg('Escreva ou gere uma cena primeiro.');if(l.history.at(-1)?.text===l.output)return msg('Esta versão já está no histórico.');l.history.push({text:l.output,at:Date.now(),committed:true});save();sceneTextChanged(s);msg('Salvo no histórico desta cena.')}));}
+let right=block(chamber,'aside','b-card b-side b-info');block(right,'div','b-kicker','CANAL NARRATIVO');block(right,'strong','',s.name);block(right,'small','b-muted',s._origin?'Cena importada para consulta':'Cena criada no Dragon Ball Versus 3D');block(right,'p','b-muted','Os rascunhos não mexem no status. As ativações no 3D alteram só o status desta cena, não a ficha original.');skillBar(host)}
+document.querySelector('.preview').textContent='VERSÃO 2.0';document.querySelector('.footer span').textContent='Dragon Ball Versus 3D · sem alterar a ficha original.';document.querySelector('.intro p').textContent='Entre no 3D por Cenas ou Arena. As outras áreas abrem em abas.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
 refresh();restoreSelection();document.querySelector('.hero-tag').firstChild.textContent=String(hero.name||'Personagem').toUpperCase();mountHUD(hub,null);refreshPowerLook();let toast=block(document.body,'div','g-toast');toast.id='versusToast';toast.hidden=true;toast.setAttribute('role','status');document.body.append(button('⚙ IA / Erros',diagnostics,'g-debug-button'));window.addEventListener('error',e=>{if(e.error)failAction('JavaScript',e.error)});window.addEventListener('unhandledrejection',e=>failAction('ação assíncrona',e.reason));
-for(let parent of [$('labels'),$('nav')])parent.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let i=Array.from(parent.children).indexOf(b);if(i<0||i>5)return;e.preventDefault();e.stopImmediatePropagation();if(window.atlasTravel)window.atlasTravel(i,()=>route(i));else route(i)},true);
+for(const parent of [$('labels'),$('nav')])parent.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-area]');if(!b||!parent.contains(b))return;
+ const i=Number(b.dataset.area);if(!Number.isInteger(i)||!defs[i])return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(isFlatArea(i)){window.atlasCancelTravel?.();route(i);return;}
+ if(window.atlasTravel)window.atlasTravel(i,()=>route(i));else route(i);
+},true);
 document.addEventListener('keydown',e=>{
  if(root.hidden||e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]'))return;
  const debug=document.querySelector('.g-debug-panel'),info=document.querySelector('.g-info-overlay'),stageEdit=root.querySelector('.scene-stage-editor');
  if(debug)debug.remove();
  else if(info)info.remove();
  else if(stageEdit)stageEdit.remove();
+ else if(isFlatArea(room)){if(!['TEXTAREA','INPUT','SELECT'].includes(document.activeElement?.tagName))goHub();}
  else if(station)root.querySelector('.scene-close-terminal')?.click();
  else if(['TEXTAREA','INPUT','SELECT'].includes(document.activeElement?.tagName))return;
  else if(scene)route(room);
@@ -3057,5 +3378,5 @@ document.addEventListener('keydown',e=>{
 });
 
 const demoMode=new URLSearchParams(location.search).get('demo');
-if(demoMode==='dupla'||demoMode==='golpe')mountWorldDemo(demoMode==='golpe');
+if(['dupla','golpe','falas'].includes(demoMode))mountWorldDemo(demoMode);
 })();</script></body></html>
