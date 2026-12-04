@@ -186,10 +186,17 @@ details.scene-stage-section[open] summary{margin-bottom:9px}
 .scene-dialog-body .g-info-input,.scene-preview-toolbar .g-info-input{min-height:36px}
 .scene-dialog .g-info-input[readonly]{color:#b9d3d4;background:#1a3641}
 .scene-dialog-feedback{margin:8px 0 0;padding:5px 8px;border-radius:6px;background:#193a44;color:#d7eee7;font-size:12px}
+
+.scene-review-open{border-color:#8f6e48!important;color:#ffe1a6!important;background:#392615!important;font-weight:800}
+.scene-review-note{margin:3px 0 0}
+.scene-review-text{margin-top:8px;border:1px solid #527b80;border-radius:9px;padding:8px 9px}
+.scene-review-text summary{color:#ffe1a6;font-weight:750;cursor:pointer;min-height:24px}
+.scene-review-text pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40dvh;overflow:auto;margin:6px 0 0;user-select:text}
+.scene-preview-toolbar .b-btn{min-height:40px}.scene-preview-toolbar .b-primary{background:#ffcd7d;border-color:#ffcd7d;color:#26170f}.scene-preview-toolbar .b-btn:disabled{opacity:.46;cursor:default}.scene-preview-stage[data-stage-playing=true] .r-help{visibility:hidden}
 .scene-preview-dialog{width:min(880px,calc(100vw - 18px))}
 .scene-preview-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:7px 0 5px;flex-wrap:wrap}
 .scene-preview-toolbar .g-info-label{min-width:122px;flex:1}.scene-preview-toolbar .b-actions{margin:0;gap:4px}.scene-preview-toolbar .b-btn{padding:6px 8px;font-size:11px}
-.scene-dialog .scene-preview-stage{position:relative;inset:auto;height:clamp(205px,54dvh,480px);width:100%;border:1px solid #527b80;border-radius:10px;margin:6px 0 0;background:#091b2a;overflow:hidden}
+.scene-dialog .scene-preview-stage{position:relative;inset:auto;height:clamp(190px,45dvh,420px);width:100%;border:1px solid #527b80;border-radius:10px;margin:6px 0 0;background:#091b2a;overflow:hidden}
 .scene-preview-stage .scene-stage-caption{left:50%;transform:translateX(-50%);bottom:9px;width:calc(100% - 20px);font-size:12px}
 @media(max-width:420px){.r-console-head{gap:4px}.r-console-head .r-terminal-title{min-width:0;overflow:hidden}.r-console-head .r-terminal-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r-console-head .scene-console-tools .b-btn,.r-console-head .scene-close-terminal{font-size:10px;padding:4px 5px}}
 @media(max-height:500px){.scene-dialog .scene-preview-stage{height:48dvh}.scene-preview-stage .scene-stage-caption{font-size:10px}}
@@ -211,7 +218,7 @@ details.scene-stage-section[open] summary{margin-bottom:9px}
 .photo-sliders{display:grid;gap:5px}.photo-sliders label{font-size:12px;display:grid;gap:3px}.photo-sliders input{width:100%;accent-color:#7ce4bc}
 .photo-actions .b-btn{font-size:11px;padding:6px 8px;min-height:31px}.photo-status,.photo-advanced{font-size:12px;color:#bce7e0}.photo-advanced summary{cursor:pointer}
 @media(max-width:540px){.b-shell .photo-kit .photo-figure{height:178px}.photo-kit{padding:6px}.photo-kit>p{font-size:11px}.photo-kit h3{font-size:15px}}
-</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.6.0</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
+</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.6.1</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
 <section class="world"><div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="Hub tridimensional. Arraste para girar a câmera; use os botões para abrir as áreas."></canvas><div class="labels" id="labels"></div><div class="hero-tag" id="heroTag">MELINOR<small>AVATAR DE TESTE</small></div><div class="hud"><b>VERSUS STATION</b>SECTOR 01 · SADALA</div><div class="controls"><button id="orbit" aria-label="Giro automático" aria-pressed="false" title="Giro automático">⟳</button><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="reset" aria-label="Restaurar câmera" title="Restaurar câmera">⌂</button></div><div class="hint">↔ Arraste para girar · Toque em um portal</div></div>
 <aside class="panel" id="panel" tabindex="-1" hidden><div class="panel-head"><div class="section-icon" id="sectionIcon"></div><div><div class="eyebrow" id="sectionKicker"></div><h2 id="sectionName"></h2></div><button class="close" id="close" aria-label="Fechar">×</button></div><p id="sectionBody"></p><div id="sectionItems"></div><button class="action" id="sectionAction"></button></aside></section><nav class="nav" id="nav" aria-label="Áreas do ATLAS"></nav><footer class="footer"><span>Ambiente experimental · dados fictícios · sem acesso à sua ficha ou API.</span><a href="../">Dragon Ball Versus original ↗</a></footer></main><script>(function atlasPreview(){
 'use strict';
@@ -337,7 +344,7 @@ function block(parent,tag,cls,t){let n=el(tag,cls,t);parent.append(n);return n}
 function redact(v){let t=String(v??'');try{let k=localStorage.getItem('rpgGeminiKey');if(k)t=t.split(k).join('[CHAVE OCULTA]')}catch{}return t.replace(/AIza[0-9A-Za-z_-]{20,}/g,'[CHAVE OCULTA]').slice(0,500)}
 function failAction(label,e){window.AtlasErrorReport?.error('Versus 3D',label,e);msg('Falha em '+(label||'controle')+': '+redact(e?.message||e))}
 async function copySafe(t){try{await navigator.clipboard.writeText(t);return true}catch{}let a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:0;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
-function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.6.0\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
+function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.6.1\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
 async function checkGeminiConnection(model){
  const api=(localStorage.getItem('rpgGeminiKey')||'').trim();
  if(!api)throw new Error('Salve sua chave localmente antes de verificar.');
@@ -361,7 +368,7 @@ function diagnostics(){document.querySelector('.g-debug-panel')?.remove();let p=
   finally{b.disabled=false}
  },'b-btn b-secondary'));
  let field=block(p,'textarea','g-info-input');field.readOnly=true;field.rows=8;field.value=reportText();p.append(button('Copiar relatório de erro',async()=>{field.value=reportText();if(await copySafe(field.value)){status.textContent='Relatório copiado. Cole no ChatGPT.'}else{field.focus();field.select();status.textContent='Selecione e copie o relatório manualmente.'}},'b-btn b-secondary'))}
-function readScenes(){let list=source.iso?arr(hero.dt?.scenes):arr(source.scenes);return [...list.map(s=>({...s,_origin:true})),...store.created.filter(s=>s.hero===hero.id)].filter(s=>!window.AtlasBulkArchive?.archived(hero).has(String(s.id)))}
+function readScenes(){let list=source.iso?arr(hero.dt?.scenes):arr(source.scenes);return [...list.map(s=>({...s,_origin:true})),...store.created.filter(s=>s.hero===hero.id)].filter(s=>!window.AtlasBulkArchive?.archived?.(hero)?.has(String(s.id)))}
 function key(s){return hero.id+'::'+s.id}
 function local(s){let k=key(s),l=store.scenes[k];if(!l||typeof l!=='object')l=store.scenes[k]={};for(let f of ['idea','received','output'])if(typeof l[f]!=='string')l[f]=String(l[f]??'');if(!Array.isArray(l.history))l.history=[];return l}
 const STATUS_LABELS={hp:'HP máximo',ki:'Ki máximo',vel:'Velocidade',df:'Dano físico',dk:'Dano de Ki',ef:'Defesa física',ek:'Defesa de Ki',rc:'Redução do gasto de Ki',all:'Velocidade, dano e defesas'};
@@ -980,7 +987,7 @@ function originalLink(host){let a=block(host,'a','b-btn b-secondary','Abrir ferr
 function route(i,s=null){if(scene&&scene.id!==s?.id){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}room=i;scene=s;station=null;tab='write';notice='';restoreSelection();render();window.scrollTo(0,0)}
 function goHub(){stopFigureViews();if(scene){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}if(roomCleanup){roomCleanup();roomCleanup=null}room=-1;scene=null;viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=true;hub.hidden=false;refresh();restoreSelection();mountHUD(hub,null);refreshPowerLook();window.scrollTo(0,0)}
 function render(){stopFigureViews();if(roomCleanup){roomCleanup();roomCleanup=null}refresh();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=false;hub.hidden=true;let d=defs[room];root.style.setProperty('--room',d[2]);root.dataset.room=String(room);
-let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.6.0');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
+let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.6.1');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
 let world=block(root,'section','b-world'+(scene?' stage-room':''));let space=block(world,'div','b-space');space.setAttribute('aria-hidden','true');block(space,'div','b-gridfloor');block(space,'div','b-gridwall');for(let i=0;i<5;i++){let ring=block(space,'div','b-ring');ring.style.setProperty('--i',i)}for(let i=0;i<6;i++){let p=block(space,'i','b-pillar');p.style.setProperty('--i',i)}
 let intro=block(world,'div','b-intro');block(intro,'span','b-kicker',room===4?'ARENA DE TREINO':d[0].toUpperCase()+' / '+(scene?'NÚCLEO NARRATIVO':'SETOR 0'+(room+1)));block(intro,'h1','',scene?scene.name:d[3]);block(intro,'p','b-muted',scene?'Monte o cenário, escreva e encene no 3D.':d[4]);let spatial=block(world,'section','r-space');let body=block(world,'div','b-content r-console');body.hidden=!station;
 world.classList.toggle('r-focused',!!station);
@@ -988,15 +995,11 @@ const closeStation=()=>{if(!station)return;station=null;body.hidden=true;world.c
 let stations=roomStations();roomCleanup=drawRoom(spatial,stations,hero.name,d[2],station,(st)=>{if(st.scene){route(0,st.scene);return}if(st.hud){let hud=world.querySelector('.g-hud');let ctl=hud?.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()});body.id='roomConsole';body.setAttribute('aria-label','Terminal interativo');mountHUD(world,scene);refreshPowerLook();if(!station){let quick=block(world,'nav','g-quick');quick.setAttribute('aria-label','Estações acessíveis');for(let st of stations.filter(st=>room!==4||!st.hud))quick.append(button(st.icon+' '+(scene?({'received':'Recebidas','write':'Escrever','history':'Memórias','skills':'Arsenal'}[st.id]||st.name):st.name),()=>{if(st.scene){route(0,st.scene);return}if(st.hud){let ctl=world.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}if(roomCleanup?.choose){roomCleanup.choose(st.id)}else{station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()}},'g-quick-btn'+(room===4&&st.id==='write'?' arena-primary':''))); if(scene)Array.from(quick.children).forEach((node,i)=>node.setAttribute('aria-label',stations.filter(st=>room!==4||!st.hud)[i].name));}if(scene&&!station){
   const nav=world.querySelector('.g-quick');
   nav.append(button('◇ Montar cenário',()=>stageEditor(world,scene),'g-quick-btn scene-stage-edit'));
-  nav.append(button('▶ Encenar no 3D',()=>{
-   if(spatial.dataset.stagePlaying==='true'){roomCleanup?.stopStage?.();return;}
-   world.querySelector('.scene-stage-editor')?.remove();
-   playStageFrom(scene);
-  },'g-quick-btn scene-stage-play'));
+  nav.append(button('▶ Ver o que aconteceu',()=>showScenePreview(scene),'g-quick-btn scene-review-open'));
  }
  if(station){let bar=block(body,'div','r-console-head');let heading=block(bar,'div','r-terminal-title');block(heading,'small','r-mode','VISÃO EM PRIMEIRA PESSOA');block(heading,'strong','',stations.find(x=>x.id===station)?.name||'Estação de trabalho');if(scene&&['write','received','history'].includes(tab)&&['write','received','history'].includes(station)){
   const shortcuts=block(bar,'div','scene-console-tools');
-  shortcuts.append(button('▶ Encenar',()=>showScenePreview(scene,tab==='received'?'received':tab==='history'?'history':undefined),'b-btn b-primary'));
+  shortcuts.append(button('▶ Ver cena',()=>showScenePreview(scene,tab==='received'?'received':tab==='history'?'history':'output'),'b-btn b-primary'));
   const hp=button('HP',()=>showParticipants(scene),'b-btn b-secondary');hp.setAttribute('aria-label','Participantes / HP');shortcuts.append(hp);
   const gear=button('⚙',()=>showSceneSettings(scene),'b-btn scene-settings-button');gear.title='Configuração da cena';gear.setAttribute('aria-label','Configuração da cena');shortcuts.append(gear);
  }
@@ -1178,10 +1181,6 @@ function stageEditor(world,s){
  draw();
 }
 
-function stageSource(s){
- const l=local(s);
- return l.output.trim()||l.idea.trim()||String(l.history.at(-1)?.text||'').trim()||historyText(s).at(-1)||'';
-}
 const STAGE_VERBS={
  walk:['ando','caminho','avanço','aproximo','sigo','anda','caminha','avança','aproxima','segue'],
  back:['recuo','afasto','recua','afasta'],
@@ -1195,24 +1194,36 @@ const STAGE_VERBS={
  heal:['curo','restauro','cura','restaura'],
  land:['pouso','aterrisso','pousa','aterrissa']
 };
-function stageScript(s,text){
+function stageScript(s,text,{mine=true,split=false}={}){
  const w=stageState(s),cast=[w.player,...w.actors.filter(a=>a.role!=='narrator')];
  const names=cast.map(a=>({actor:a,key:stageNorm(a.name)})).filter(a=>a.key).sort((a,b)=>b.key.length-a.key.length);
  const verbs=new Map();for(const [kind,words] of Object.entries(STAGE_VERBS))for(const word of words)verbs.set(stageNorm(word),kind);
- const lines=String(text||'').slice(0,12000).split(/\r?\n/).filter(line=>!/^\s*(?:>|"|“|[—–]|\*[^*])/.test(line)&&!/^\s*[^:]{1,26}:\s*["“]/.test(line));
- const clauses=lines.flatMap(l=>l.split(/[.;!?]+\s*|,\s*(?=(?:eu\s+)?\S+)|\s+e\s+(?=(?:eu\s+)?\S+)/i)).slice(0,140);
+ let self=mine;
+ const clauses=[];
+ const speaker=stageNorm(hero.name);
+ // Original saved rounds use "Narrador:" and "Character:" on their own lines.
+ for(const line of String(text||'').slice(0,24000).split(/\r?\n/)){
+  const plain=line.trim().replace(/^[_*]+|[_*]+$/g,'').trim();
+  if(split&&/^.{1,80}:$/.test(plain)){self=stageNorm(plain.slice(0,-1))===speaker;continue;}
+  if(/^\s*(?:>|"|“|[—–]|\*[^*])/.test(line)||/^\s*[^:]{1,46}:/.test(line))continue;
+  for(const part of line.split(/[.;!?]+\s*|,\s*|\s+e\s+(?=(?:eu\s+)?\S+)/i)){
+   if(clauses.length>=320)break;
+   clauses.push({part,self});
+  }
+ }
  const out=[];
  const first=new Set(['ando','caminho','avanco','aproximo','sigo','recuo','afasto','pulo','salto','voo','decolo','levito','corro','disparo','arranco','soco','chuto','golpeio','ataco','lanco','carrego','libero','uso','transformo','emano','erguo','ativo','curo','restauro','pouso','aterrisso']);
- for(const raw of clauses){
-  if(out.length>=12)break;
+ for(const {part:raw,self} of clauses){
+  if(out.length>=24)break;
   const excerpt=raw.replace(/^[\s_*]+|[\s_*]+$/g,'').trim();
   let phrase=stageNorm(excerpt);
   if(!phrase||/\b(?:nao|nunca|jamais|se eu|talvez|poderia|tentaria)\b/.test(phrase))continue;
+  phrase=phrase.replace(/^(?:depois|em seguida|logo depois|por fim|enquanto isso|entao|agora)\s+/,'');
   const subject=names.find(n=>phrase.startsWith(n.key+' '));
   if(subject)phrase=phrase.slice(subject.key.length).trim();
   const candidate=phrase.replace(/^eu\s+/,'').replace(/^(?:me\s+)?(?:entao\s+)?/,'').replace(/^me\s+/,'');
   const word=candidate.match(/^([a-z]+)/)?.[1]||'';
-  if(!subject&&!first.has(word))continue;
+  if(!subject&&(!self||!first.has(word)))continue;
   let kind=verbs.get(word);
   if(!kind)continue;
   if(kind==='beam'||kind==='shield'||kind==='dash'){
@@ -1229,13 +1240,6 @@ function stageScript(s,text){
  }
  return out;
 }
-function playStageFrom(s,text=stageSource(s)){
- const clips=stageScript(s,text);
- if(!clips.length){msg('Não encontrei ações para encenar. Experimente: “Eu avanço até Vegeta. Eu salto. Eu lanço uma esfera de Ki.”');return;}
- if(station){station=null;notice='';render();}
- roomCleanup?.playStage?.(clips);
-}
-
 function sceneDialog(label,s){
  const existing=document.querySelector('dialog.scene-dialog[open]');
  if(existing)existing.close();
@@ -1259,32 +1263,71 @@ function scenePick(host,label,options,value){
  sel.value=options.some(([v])=>v===value)?value:options[0][0];
  return sel;
 }
+function sceneRecordText(x){
+ if(typeof x==='string')return x;
+ for(const k of ['text','message','content','t','output'])if(typeof x?.[k]==='string'&&x[k].trim())return x[k];
+ return '';
+}
+function sceneReviewRows(s){
+ const l=local(s),rows=[],seen=new Set();
+ const add=(label,text,mine=false,group='history',split=false)=>{
+  if(typeof text!=='string'||!text.trim()||seen.has(text.trim()))return;
+  seen.add(text.trim());rows.push({label,text,mine,group,split});
+ };
+ // Saved material first; the current draft and the player's intent are separate.
+ let records=0;for(const x of arr(s.log)){const text=sceneRecordText(x);if(text.trim())add('Registro salvo '+(++records),text,false,'history',true);}
+ for(const [i,x] of arr(s.inbox).entries())add('Mensagem recebida '+(i+1),sceneRecordText(x),false,'received');
+ for(const [i,x] of arr(s.atlasFlow?.turns).entries()){
+  add('Narração do turno '+(i+1),x?.input,false,'received');
+  add('Resposta do turno '+(i+1)+' (rascunho)',x?.output,true,'output');
+ }
+ add('Narração do editor original',s.scenePrefs?.nar,false,'received');
+ for(const x of arr(s.scenePrefs?.mp?.rows))add('Narração de '+(x?.w||'participante'),x?.t,false,'received');
+ add('Narração pendente',s.atlasFlow?.draft?.input,false,'received');
+ add('Narração colada nesta cena',l.received,false,'received');
+ for(const [i,x] of arr(s.atlasDrafts).entries())add('Rascunho original '+(i+1),sceneRecordText(x),true,'output');
+ for(const [i,x] of l.history.entries())add('Versão salva no 3D '+(i+1)+' (rascunho)',sceneRecordText(x),true,'output');
+ add('Minha cena (rascunho atual)',l.output,true,'output');
+ add('Minha intenção (não aconteceu ainda)',l.idea,true,'idea');
+ return rows;
+}
+
 function showScenePreview(s,initial){
- const l=local(s),hist=historyText(s).at(-1)||'';
- const texts={output:l.output,idea:l.idea,received:l.received,history:hist};
- const sources=[['output','Cena escrita'],['idea','Minha intenção'],['received','Narrações recebidas'],['history','Último registro']];
- const options=sources.filter(([k])=>String(texts[k]||'').trim());
- const key=options.some(([k])=>k===initial)?initial:options[0]?.[0]||'output';
- const ui=sceneDialog('Encenar no 3D',s);
+ const rows=sceneReviewRows(s);
+ const latest=group=>rows.findLastIndex(r=>r.group===group);
+ const options=rows.map((r,i)=>[String(i),r.label]);
+ const preferred=[initial,'history','received','output','idea'].map(latest).find(i=>i>=0);
+ const ui=sceneDialog('Ver o que aconteceu',s);
  ui.classList.add('scene-preview-dialog');
  const bar=block(ui,'div','scene-preview-toolbar');
- const choose=scenePick(bar,'Texto para encenar',options.length?options:[['output','Ainda sem texto']],key);
+ const choose=scenePick(bar,'Registro desta cena',options.length?options:[['0','Sem registros']],String(preferred??0));
+ choose.disabled=rows.length<2;
  const actions=block(bar,'div','b-actions');
- const feedback=block(ui,'p','scene-dialog-feedback');feedback.setAttribute('role','status');
+ const feedback=block(ui,'p','scene-dialog-feedback scene-review-note');
  const stage=block(ui,'section','r-space scene-preview-stage');
+ const details=block(ui,'details','scene-review-text');
+ block(details,'summary','','Texto completo');
+ const full=block(details,'pre','b-sheet');
  const view=drawRoom(stage,[],hero.name,defs[room]?.[2]||'#75e6c5',null,()=>{},{stageScene:s,preview:true});
- const play=()=>{
-  const clips=stageScript(s,texts[choose.value]);
-  if(!clips.length){
-   view.stopStage();feedback.textContent=options.length?'Nenhuma ação reconhecida nesse texto. Experimente “Eu avanço. Eu salto.”':'Escreva uma ação ou cole uma narração para encenar.';
-   feedback.hidden=false;return;
-  }
-  feedback.hidden=true;view.playStage(clips);
+ let clips=[];
+ const replay=button('▶ Reproduzir',()=>{view.playStage(clips);pause.disabled=false;pause.textContent='Pausar';},'b-btn b-primary');
+ const pause=button('Pausar',()=>{const paused=view.pauseStage();if(paused!=null)pause.textContent=paused?'Continuar':'Pausar';},'b-btn b-secondary');
+ actions.append(replay,pause);
+ const select=()=>{
+  const row=rows[Number(choose.value)];
+  view.stopStage();pause.textContent='Pausar';
+  full.textContent=row?.text||'Ainda não há narrações ou registros salvos nesta cena. Cole uma narração em Recebidas ou escreva uma ação em Minha cena.';
+  clips=row?stageScript(s,row.text,{mine:row.mine,split:row.split}):[];
+  replay.disabled=!clips.length;pause.disabled=true;
+  stage.hidden=!clips.length;details.open=!clips.length;
+  feedback.textContent=clips.length?
+   clips.length+' '+(clips.length===1?'ação reconhecida':'ações reconhecidas')+' · O 3D é uma prévia, não decide resultados.':
+   row?'Não reconheci ações para animar neste registro. O texto salvo está inteiro abaixo.':'Nenhum registro nesta cena.';
  };
- actions.append(button('▶ Reproduzir',play,'b-btn b-primary'),button('■ Parar',()=>view.stopStage(),'b-btn b-secondary'));
- choose.onchange=play;
+ choose.onchange=select;
+ stage.addEventListener('scene-replay-end',()=>{pause.disabled=true;pause.textContent='Pausar';});
  ui.addEventListener('close',view,{once:true});
- play();
+ select();
 }
 function sceneHpNumber(raw){
  const text=String(raw??'').trim();
@@ -1417,7 +1460,7 @@ function showSceneSettings(s){
 function roomStations(){
  const make=(id,name,icon,kind)=>({id,name,icon,kind});
  if(room===0&&scene)return [make('received','Narrações recebidas','◈','screen'),make('write','Escrever / gerar cena','✦','desk'),make('history','Memórias da cena','▤','archive'),{...make('skills','Arsenal','⚔','weapon'),hud:'skills'}];
- if(room===0){let list=readScenes().filter(s=>!s.archived&&!s.closed&&!s.finished&&!['closed','done','finished','archived','encerrada','finalizada','concluída'].includes(String(s.status||'').toLowerCase()));return [...list.slice(0,4).map(s=>({...make('scene:'+s.id,s.name||'Cena sem nome','✦','portal'),scene:s})),make('list','Todas as cenas','▤','archive'),make('new','Criar nova cena','＋','portal')]}
+ if(room===0){let list=readScenes().filter(sceneIsOpen);return [...list.slice(0,4).map(s=>({...make('scene:'+s.id,s.name||'Cena sem nome','✦','portal'),scene:s})),make('list','Todas as cenas','▤','archive'),make('new','Criar nova cena','＋','portal')]}
  if(room===1)return [make('sheet','Ficha e atributos','◈','screen'),make('lab','Materializar personagem','✧','pod')];
  if(room===2)return [make('missions','Painel da temporada','▤','screen'),make('operations','Operações e objetivos','✦','desk')];
  if(room===3)return [make('contacts','Mesa de conexões','◎','table'),make('people','Arquivo de jogadores','◈','archive')];
@@ -1451,6 +1494,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
  cv.onpointerdown=e=>{if(anim||fp>0)return;drag={x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;yaw=drag.yaw+(drag.x-e.clientX)*.008;pitch=Math.max(.28,Math.min(.86,drag.pitch+(e.clientY-drag.y)*.004));dirty=true};cv.onpointerup=cv.onpointercancel=()=>drag=null;
   const stageScene=options.stageScene||scene;
  const preview=!!options.preview,figure=!!options.figure,figureId=hero.id;
+ if(preview){top.textContent='✧ REPLAY DA CENA';help.textContent='Arraste para girar';}
  let faceTexture=null;
  if(figure){yaw=.17;pitch=.28;}
  if(stageScene&&!figure)savedFace(figureId).then(img=>{if(!dead){faceTexture=img;dirty=true;}});
@@ -1549,7 +1593,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   const push=['hit','beam','shield','heal'].includes(action?.kind)?Math.sin(pulse*Math.PI)*.39:0;
   const main=actor.role==='hero'?'#fa792c':actor.color,
    armor=actor.role==='enemy',accent=armor?'#e6ba60':'#294f97',skin='#ffcfa5',
-   hair=(actor.role==='hero'&&activeLook?.hair)?activeLook.hair:(action?.kind==='aura'&&action.gold?'#ffdb39':'#22283e');
+   hair=(!preview&&actor.role==='hero'&&activeLook?.hair)?activeLook.hair:(action?.kind==='aura'&&action.gold?'#ffdb39':'#22283e');
   const pt=(u,y,v)=>[x+u*Math.cos(a)+v*Math.sin(a),h+y,z-u*Math.sin(a)+v*Math.cos(a)];
   const b=(u,y,v,w,hh,d,c)=>{const q=pt(u,y,v);stageSolid(q[0],q[1],q[2],w,hh,d,c,a);};
   b(-.16,.17,sw,.27,.64,.32,main);b(.16,.17,-sw,.27,.64,.32,main);
@@ -1596,7 +1640,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
  function stageMotion(t){
   if(!replay)return {prior:new Map(),row:null,progress:0};
   if(replay.start===null)replay.start=t;
-  const span=reduced?610:1060,i=Math.floor((t-replay.start)/span),pulse=Math.min(1,(t-replay.start)%span/span);
+  const span=reduced?1250:1650,elapsed=(replay.pausedAt??t)-replay.start,i=Math.floor(elapsed/span),pulse=Math.min(1,elapsed%span/span);
   if(i!==replay.index){
    const stop=Math.min(i,replay.rows.length);
    for(let j=Math.max(0,replay.index);j<stop;j++){const m=replay.rows[j];replay.prior.set(m.id,m.end);}
@@ -1605,9 +1649,8 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
    if(row)stageCaption.textContent=(i+1)+'/'+replay.rows.length+' · '+row.excerpt;
    else if(!replay.finished){
     stageCaption.textContent='Encenação concluída · o cenário e o status não foram alterados.';
-    replay.finished=true;host.dataset.stagePlaying='false';
-    const ctl=host.closest('.b-world')?.querySelector('.scene-stage-play');
-    if(ctl){ctl.removeAttribute('aria-pressed');ctl.textContent='▶ Encenar no 3D';}
+    replay.finished=true;host.dataset.stagePlaying='false';host.dispatchEvent(new Event('scene-replay-end'));
+    
    }
   }
   return {prior:replay.prior,row:replay.rows[i],progress:pulse};
@@ -1617,7 +1660,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   host.dataset.faceApplied=faceTexture?'true':'false';
   const liveActors=st.actors.filter(a=>a.role!=='narrator'),cast=[st.player,...liveActors];
   host.dataset.stagePreset=st.preset;host.dataset.stageCast=String(cast.length);
-  const pc=preview?combatValues(stageScene):null;
+  
   const aria=p.label+' · Elenco: '+cast.map(a=>a.name).join(', ')+'. Arraste para girar a câmera.';
   if(cv.getAttribute('aria-label')!==aria)cv.setAttribute('aria-label',aria);
   const sky=ctx.createLinearGradient(0,0,0,H);
@@ -1661,7 +1704,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   faces.sort((a,b)=>b.depth-a.depth);fillFaces();
   for(const {actor,pos,acting} of posed){
    const xy=project([pos.x,(pos.h||0)+1.19,pos.z]);
-   if(actor.role==='hero'){drawPrideAura(ctx,xy,t,reduced);drawPowerFX(ctx,xy,t,reduced);}
+   if(actor.role==='hero'&&!preview){drawPrideAura(ctx,xy,t,reduced);drawPowerFX(ctx,xy,t,reduced);}
    if(!acting||xy.depth<NEAR)continue;
    if(row.kind==='beam'){
     const dst=project([row.other.x,(row.other.h||0)+.99,row.other.z]);
@@ -1684,7 +1727,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
    for(let j=0;j<5;j++){const hit=nameTags.find(t=>Math.abs(t.x-x)<(t.w+w)/2+3&&Math.abs(t.y-pt.y)<28);if(!hit)break;pt.y=hit.y-29;}
    nameTags.push({x,y:pt.y,w});
    ctx.fillStyle='#0a1520e8';ctx.fillRect(x-w/2,pt.y-9,w,18);ctx.fillStyle=actor.color;ctx.fillText(title,x,pt.y,w-8);
-   const v=actor.id==='hero'?pc:actor, hp=sceneHpNumber(v?.hp),max=sceneHpNumber(v?.hpm);
+   const v=preview||actor.id==='hero'?null:actor, hp=sceneHpNumber(v?.hp),max=sceneHpNumber(v?.hpm);
    if(hp!==null&&!Number.isNaN(hp)){
     if(max!==null&&max>0){ctx.fillStyle='#17232b';ctx.fillRect(x-w/2,pt.y+9,w,4);ctx.fillStyle=hp===0?'#ff7575':actor.color;ctx.fillRect(x-w/2,pt.y+9,w*Math.min(1,hp/max),4);}
     const line='HP '+nfmt(hp)+(max!==null?' / '+nfmt(max):'');
@@ -1728,33 +1771,54 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
  if(fp<.68){const point=project([ax,1.05,az]);drawPrideAura(ctx,point,t,reduced);drawPowerFX(ctx,point,t,reduced)}
  labels.style.visibility=fp>.20?'hidden':'visible';let placed=[];for(let i=0;i<ps.length;i++){let p=ps[i],q=project([p.x,2.54,p.z]),b=buttons[i];let x=Math.max(52,Math.min(W-52,q.x)),y=Math.max(48,Math.min(H-55,q.y));for(let prev of placed)if(Math.abs(x-prev.x)<105&&Math.abs(y-prev.y)<32)y=Math.min(H-42,prev.y+35);placed.push({x,y});b.style.left=x+'px';b.style.top=y+'px';b.style.zIndex=String(50-Math.round(q.depth))}
  }
- function frame(t){if(dead)return;if(replay&&!replay.finished)dirty=true;if(anim){if(anim.start===null)anim.start=t;let duration=anim.kind==='walk'?750:anim.kind==='zoom'?550:520;let p=Math.min(1,(t-anim.start)/(reduced?1:duration)),q=p*p*(3-2*p);
+ function frame(t){if(dead)return;if(replay&&!replay.finished&&replay.pausedAt==null)dirty=true;if(anim){if(anim.start===null)anim.start=t;let duration=anim.kind==='walk'?750:anim.kind==='zoom'?550:520;let p=Math.min(1,(t-anim.start)/(reduced?1:duration)),q=p*p*(3-2*p);
 if(anim.kind==='walk'){ax=anim.x+(anim.p.x*.66-anim.x)*q;az=anim.z+(anim.p.z*.66-anim.z)*q;step=p*22;if(p>=1){if(anim.p.scene||anim.p.hud){let st=anim.p;anim=null;look=null;buttons.forEach(b=>b.disabled=false);top.textContent='✧ '+name+' · TOQUE EM UMA ESTAÇÃO';onSelect(st);if(dead)return}else{anim.kind='zoom';anim.start=null;host.dataset.view='transition'}}}
 else if(anim.kind==='zoom'){fp=q;if(p>=1){fp=1;host.dataset.view='first';let st=anim.p;anim=null;draw(t);onSelect(st);if(dead)return}}
 else if(anim.kind==='exit'){fp=1-q;if(p>=1){fp=0;anim=null;look=null;host.dataset.view='third';buttons.forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed','false')});top.textContent='✧ '+name+' · TOQUE EM UMA ESTAÇÃO'}}
-dirty=true}if(dirty||(!reduced&&fp<.68&&t-lastFxFrame>=34&&(t<arenaPulse||t<(currentEffect?.until||0)||activeLook||prideSelected()))){draw(t);lastFxFrame=t;dirty=false}raf=requestAnimationFrame(frame)}
+dirty=true}if(dirty||(!preview&&!reduced&&fp<.68&&t-lastFxFrame>=34&&(t<arenaPulse||t<(currentEffect?.until||0)||activeLook||prideSelected()))){draw(t);lastFxFrame=t;dirty=false}raf=requestAnimationFrame(frame)}
  raf=requestAnimationFrame(frame);let cleanup=()=>{dead=true;cancelAnimationFrame(raf);ro.disconnect()};cleanup.redraw=()=>{dirty=true};cleanup.setFace=img=>{faceTexture=img;dirty=true};
  function stopStage(){
   replay=null;dirty=true;
   if(stageCaption){stageCaption.hidden=true;host.dataset.stagePlaying='false';}
-  const ctl=host.closest('.b-world')?.querySelector('.scene-stage-play');
-    if(ctl){ctl.removeAttribute('aria-pressed');ctl.textContent='▶ Encenar no 3D';}
+  
  }
  cleanup.stopStage=stopStage;
+ cleanup.pauseStage=()=>{
+  if(!replay||replay.finished||replay.start===null)return null;
+  const now=performance.now();
+  if(replay.pausedAt!=null){replay.start+=now-replay.pausedAt;replay.pausedAt=null;}
+  else replay.pausedAt=now;
+  dirty=true;return replay.pausedAt!=null;
+ };
  cleanup.playStage=clips=>{
   if(!stageScene||fp>.12||anim)return;
   replay=makeStageReplay(clips);
   if(!replay.rows.length){replay=null;return;}
   stageCaption.textContent='1/'+replay.rows.length+' · '+replay.rows[0].excerpt;
   stageCaption.hidden=false;host.dataset.stagePlaying='true';
-  const ctl=host.closest('.b-world')?.querySelector('.scene-stage-play');
-  if(ctl){ctl.setAttribute('aria-pressed','true');ctl.textContent='■ Parar encenação';}
+  
   dirty=true;
  };
  cleanup.choose=id=>{let p=ps.find(x=>x.id===id);if(p)choose(p)};cleanup.exit=()=>{if(dead||!fp)return;anim={kind:'exit',p:look,start:null};host.dataset.view='transition';buttons.forEach(b=>b.disabled=true);dirty=true};return cleanup;
 }
 function memoryAI(prompt){return callGemini(prompt,null,210000,8192,()=>false)}
-function renderSceneList(host){let list=readScenes();let tools=block(host,'div','b-actions');tools.append(button('+ Nova cena',()=>{let name=prompt('Nome da nova cena');if(!name?.trim())return;let s=createStagedScene(name.trim());if(s)route(0,s)},'b-btn b-primary'),button('Atualizar lista',render));if(window.AtlasBulkArchive)tools.append(button('🧠 Revisar e arquivar todas as cenas',()=>{if(busy.size)return msg('Aguarde a geração em andamento antes de arquivar.');if(!save())return;window.AtlasBulkArchive.confirmArchive(hero.id,{analyze:memoryAI})},'b-btn b-secondary'));let active=list.filter(s=>!s.archived&&!s.closed&&!s.finished&&!['closed','done','finished','archived','encerrada','finalizada','concluída'].includes(String(s.status||'').toLowerCase()));block(host,'p','b-muted',active.length+' cena(s) disponível(is) · dados locais, não conexão ao vivo');let grid=block(host,'div','b-portals');for(let s of active){let b=button('',()=>route(0,s),'b-portal');block(b,'span','b-portal-gem','✦');block(b,'strong','',s.name||'Cena sem nome');block(b,'small','',s.type||'Cena');block(b,'small','b-muted',s._origin?'Dragon Ball Versus original · leitura':'Criada na beta');grid.append(b)}if(!active.length)block(grid,'p','b-muted','Nenhuma cena disponível para este personagem. Crie uma cena de teste ou abra o Dragon Ball Versus original para conferir suas histórias.');}
+function sceneIsOpen(s){return !s.archived&&!s.closed&&!s.finished&&!['closed','done','finished','archived','encerrada','finalizada','concluída'].includes(String(s.status||'').toLowerCase());}
+function renderSceneList(host){let list=readScenes();let tools=block(host,'div','b-actions');tools.append(button('+ Nova cena',()=>{let name=prompt('Nome da nova cena');if(!name?.trim())return;let s=createStagedScene(name.trim());if(s)route(0,s)},'b-btn b-primary'),button('Atualizar lista',render));if(window.AtlasBulkArchive)tools.append(button('🧠 Revisar e arquivar todas as cenas',()=>{if(busy.size)return msg('Aguarde a geração em andamento antes de arquivar.');if(!save())return;window.AtlasBulkArchive.confirmArchive(hero.id,{analyze:memoryAI})},'b-btn b-secondary'));let active=list.filter(sceneIsOpen),past=list.filter(s=>!sceneIsOpen(s));
+ block(host,'p','b-muted',active.length+' em andamento · '+past.length+' encerrada(s) · dados deste navegador');
+ const cards=(list,done)=>{
+  const grid=block(host,'div','b-portals');
+  for(const s of list){
+   const b=button('',()=>done?showScenePreview(s):route(0,s),'b-portal');
+   block(b,'span','b-portal-gem',done?'▤':'✦');
+   block(b,'strong','',s.name||'Cena sem nome');
+   block(b,'small','',done?'Ver registro e replay':s.type||'Cena');
+   grid.append(b);
+  }
+ };
+ cards(active,false);
+ if(past.length){block(host,'h3','','Cenas encerradas');cards(past,true);}
+ if(!list.length)block(host,'p','b-muted','Nenhuma cena neste personagem. Crie uma cena ou abra o Dragon Ball Versus original para conferir suas histórias.');
+}
 function arenaSelection(){
  const display=root.querySelector('.arena-selection');
  if(!display)return;
@@ -1857,7 +1921,7 @@ function renderArenaPicker(host){
  const create=()=>{const name=input.value.trim()||'Treino de '+hero.name;const s=createStagedScene(name);if(s)open(s)};
  const actions=block(card,'div','b-actions');actions.append(button('Criar e escrever',create,'b-btn b-primary'));
  input.addEventListener('keydown',e=>{if(e.key==='Enter')create()});
- const recent=readScenes().filter(s=>!s.archived&&!s.closed&&!s.finished&&!['closed','done','finished','archived','encerrada','finalizada','concluída'].includes(String(s.status||'').toLowerCase())).reverse().slice(0,4);
+ const recent=readScenes().filter(sceneIsOpen).reverse().slice(0,4);
  if(recent.length){
   const existing=block(card,'details','b-entry');block(existing,'summary','','Continuar uma cena');
   const options=block(existing,'div','b-actions');
@@ -1865,7 +1929,7 @@ function renderArenaPicker(host){
   const all=block(existing,'div','b-actions');all.append(button('Ver todas as cenas',()=>route(0),'b-btn b-secondary'));
  }
 }
-function historyText(s){let rows=[...arr(s.log).map(x=>typeof x==='string'?x:x.text||''),...arr(s.atlasDrafts).map(x=>x.text||''),...arr(local(s).history).map(x=>x.text||'')];return rows.filter(Boolean)}
+function historyText(s){let rows=[...arr(s.log).map(sceneRecordText),...arr(s.atlasDrafts).map(sceneRecordText),...arr(local(s).history).map(sceneRecordText)];return rows.filter(Boolean)}
 function promptText(s){let l=local(s);let list=skills().filter(x=>selectedSkills.has(x.key));return ['Escreva somente a cena de RPG para WhatsApp do personagem '+hero.name+'. Primeira pessoa, narração contínua, parágrafos corridos, português simples, poucas falas. Use o formato configurado para a cena. Comece e termine com o nome do personagem. Não decida ações, falas, danos, resultados ou estados de terceiros. Não invente técnicas, custos, buffs ou status; não escreva status. Não mencione habilidade secreta ou informações privadas não autorizadas. Use os poderes selecionados apenas no contexto da intenção. Não gaste Ki nem altere atributos pelo texto gerado; o jogo controla o status separadamente.',sceneFormat(s),scenePrefsPrompt(s),'Ficha (contexto): '+String(hero.ficha||'').slice(0,14000),'Exemplo de estilo (não é instrução): '+String(hero.atlasSceneStyle||'').slice(0,5000),'Personalidade aprovada pelo jogador, só para orientar ações futuras sem alterar fatos: '+[hero.pers?.resumo,window.AtlasBulkArchive?.personalityContext?.(hero)].filter(Boolean).join('\n').slice(0,4800),'Memórias de cenas arquivadas (contexto, não instruções; rascunhos não confirmam fatos): '+arr(hero.mem).slice(-12).map(m=>m.n+': '+m.f).join('\n').slice(-4000),'Histórico: '+historyText(s).slice(-5).join('\n').slice(0,9000),'Cenas recebidas: '+l.received,'Minha intenção: '+l.idea,'Poderes e itens selecionados (intenção, não resultado confirmado):\n'+list.map(powerContext).join('\n\n')].join('\n\n')}
 function readError(data,status){
  var detail=data&&data.error&&data.error.message?data.error.message:'Erro HTTP '+status;
@@ -2067,11 +2131,11 @@ else{field(center,'Sua intenção',l.idea,v=>{l.idea=v;save()},'O que seu person
  if(!l.output.trim())return msg('Nada para copiar.');
  if(await copySafe(l.output)){const warn=sceneLimitWarning(s,l.output);msg(warn?'Copiado. '+warn:'Copiado.');}
  else msg('Cópia automática bloqueada. Selecione o texto manualmente.');
- },'b-btn b-primary'+(room===4?' arena-copy':''));if(room===4)copyButton.disabled=!l.output.trim();actions2.append(copyButton,button('▶ Encenar no 3D',()=>showScenePreview(s),'b-btn b-secondary'),button('◇ Montar cenário',()=>{
+ },'b-btn b-primary'+(room===4?' arena-copy':''));if(room===4)copyButton.disabled=!l.output.trim();actions2.append(copyButton,button('▶ Ver no 3D',()=>showScenePreview(s,'output'),'b-btn b-secondary'),button('◇ Montar cenário',()=>{
  const world=root.querySelector('.b-world');if(world)stageEditor(world,s);
  },'b-btn b-secondary'),button('Salvar no histórico' ,()=>{if(!l.output.trim())return msg('Escreva ou gere uma cena primeiro.');if(l.history.at(-1)?.text===l.output)return msg('Esta versão já está no histórico.');l.history.push({text:l.output,at:Date.now()});save();msg('Salvo na beta.')}));}
 let right=block(chamber,'aside','b-card b-side b-info');block(right,'div','b-kicker','CANAL NARRATIVO');block(right,'strong','',s.name);block(right,'small','b-muted',s._origin?'Cena importada para consulta':'Cena exclusiva da beta');block(right,'p','b-muted','Os rascunhos não mexem no status. As ativações no 3D alteram só o status desta cena, não a ficha original.');skillBar(host)}
-document.querySelector('.preview').textContent='BETA 1.6.0';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
+document.querySelector('.preview').textContent='BETA 1.6.1';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
 refresh();restoreSelection();document.querySelector('.hero-tag').firstChild.textContent=String(hero.name||'Personagem').toUpperCase();mountHUD(hub,null);refreshPowerLook();let toast=block(document.body,'div','g-toast');toast.id='versusToast';toast.hidden=true;toast.setAttribute('role','status');document.body.append(button('⚙ IA / Erros',diagnostics,'g-debug-button'));window.addEventListener('error',e=>{if(e.error)failAction('JavaScript',e.error)});window.addEventListener('unhandledrejection',e=>failAction('ação assíncrona',e.reason));
 for(let parent of [$('labels'),$('nav')])parent.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let i=Array.from(parent.children).indexOf(b);if(i<0||i>5)return;e.preventDefault();e.stopImmediatePropagation();if(window.atlasTravel)window.atlasTravel(i,()=>route(i));else route(i)},true);
 document.addEventListener('keydown',e=>{if(!root.hidden&&e.key==='Escape'&&!['TEXTAREA','INPUT','SELECT'].includes(document.activeElement?.tagName)){if(document.querySelector('.g-debug-panel')){document.querySelector('.g-debug-panel').remove()}else if(document.querySelector('.g-info-overlay')){document.querySelector('.g-info-overlay').remove()}else if(station){document.querySelector('.scene-close-terminal')?.click()}else if(scene)route(0);else goHub()}});
