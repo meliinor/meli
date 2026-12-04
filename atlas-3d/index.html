@@ -190,6 +190,10 @@ details.scene-stage-section[open] summary{margin-bottom:9px}
 .scene-review-open{border-color:#8f6e48!important;color:#ffe1a6!important;background:#392615!important;font-weight:800}
 .scene-review-note{margin:3px 0 0}
 .scene-review-text{margin-top:8px;border:1px solid #527b80;border-radius:9px;padding:8px 9px}
+.scene-replay-list{margin-top:8px;border:1px solid #527b80;border-radius:9px;padding:7px 9px}
+.scene-replay-list summary{color:#ffe1a6;font-weight:750;cursor:pointer}
+.scene-replay-list ol{margin:7px 0 0;padding-inline-start:25px;max-height:29dvh;overflow:auto;overscroll-behavior:contain;color:#def4ef;font-size:12px}
+.scene-replay-list li{padding:4px 0;overflow-wrap:anywhere}.scene-replay-list li strong{color:#ace9d4}
 .scene-review-text summary{color:#ffe1a6;font-weight:750;cursor:pointer;min-height:24px}
 .scene-review-text pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40dvh;overflow:auto;margin:6px 0 0;user-select:text}
 .scene-preview-toolbar .b-btn{min-height:40px}.scene-preview-toolbar .b-primary{background:#ffcd7d;border-color:#ffcd7d;color:#26170f}.scene-preview-toolbar .b-btn:disabled{opacity:.46;cursor:default}.scene-preview-stage[data-stage-playing=true] .r-help{visibility:hidden}
@@ -218,7 +222,7 @@ details.scene-stage-section[open] summary{margin-bottom:9px}
 .photo-sliders{display:grid;gap:5px}.photo-sliders label{font-size:12px;display:grid;gap:3px}.photo-sliders input{width:100%;accent-color:#7ce4bc}
 .photo-actions .b-btn{font-size:11px;padding:6px 8px;min-height:31px}.photo-status,.photo-advanced{font-size:12px;color:#bce7e0}.photo-advanced summary{cursor:pointer}
 @media(max-width:540px){.b-shell .photo-kit .photo-figure{height:178px}.photo-kit{padding:6px}.photo-kit>p{font-size:11px}.photo-kit h3{font-size:15px}}
-</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.6.1</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
+</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.6.2</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
 <section class="world"><div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="Hub tridimensional. Arraste para girar a câmera; use os botões para abrir as áreas."></canvas><div class="labels" id="labels"></div><div class="hero-tag" id="heroTag">MELINOR<small>AVATAR DE TESTE</small></div><div class="hud"><b>VERSUS STATION</b>SECTOR 01 · SADALA</div><div class="controls"><button id="orbit" aria-label="Giro automático" aria-pressed="false" title="Giro automático">⟳</button><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="reset" aria-label="Restaurar câmera" title="Restaurar câmera">⌂</button></div><div class="hint">↔ Arraste para girar · Toque em um portal</div></div>
 <aside class="panel" id="panel" tabindex="-1" hidden><div class="panel-head"><div class="section-icon" id="sectionIcon"></div><div><div class="eyebrow" id="sectionKicker"></div><h2 id="sectionName"></h2></div><button class="close" id="close" aria-label="Fechar">×</button></div><p id="sectionBody"></p><div id="sectionItems"></div><button class="action" id="sectionAction"></button></aside></section><nav class="nav" id="nav" aria-label="Áreas do ATLAS"></nav><footer class="footer"><span>Ambiente experimental · dados fictícios · sem acesso à sua ficha ou API.</span><a href="../">Dragon Ball Versus original ↗</a></footer></main><script>(function atlasPreview(){
 'use strict';
@@ -344,7 +348,7 @@ function block(parent,tag,cls,t){let n=el(tag,cls,t);parent.append(n);return n}
 function redact(v){let t=String(v??'');try{let k=localStorage.getItem('rpgGeminiKey');if(k)t=t.split(k).join('[CHAVE OCULTA]')}catch{}return t.replace(/AIza[0-9A-Za-z_-]{20,}/g,'[CHAVE OCULTA]').slice(0,500)}
 function failAction(label,e){window.AtlasErrorReport?.error('Versus 3D',label,e);msg('Falha em '+(label||'controle')+': '+redact(e?.message||e))}
 async function copySafe(t){try{await navigator.clipboard.writeText(t);return true}catch{}let a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:0;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
-function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.6.1\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
+function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.6.2\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
 async function checkGeminiConnection(model){
  const api=(localStorage.getItem('rpgGeminiKey')||'').trim();
  if(!api)throw new Error('Salve sua chave localmente antes de verificar.');
@@ -987,7 +991,7 @@ function originalLink(host){let a=block(host,'a','b-btn b-secondary','Abrir ferr
 function route(i,s=null){if(scene&&scene.id!==s?.id){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}room=i;scene=s;station=null;tab='write';notice='';restoreSelection();render();window.scrollTo(0,0)}
 function goHub(){stopFigureViews();if(scene){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}if(roomCleanup){roomCleanup();roomCleanup=null}room=-1;scene=null;viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=true;hub.hidden=false;refresh();restoreSelection();mountHUD(hub,null);refreshPowerLook();window.scrollTo(0,0)}
 function render(){stopFigureViews();if(roomCleanup){roomCleanup();roomCleanup=null}refresh();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=false;hub.hidden=true;let d=defs[room];root.style.setProperty('--room',d[2]);root.dataset.room=String(room);
-let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.6.1');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
+let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.6.2');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
 let world=block(root,'section','b-world'+(scene?' stage-room':''));let space=block(world,'div','b-space');space.setAttribute('aria-hidden','true');block(space,'div','b-gridfloor');block(space,'div','b-gridwall');for(let i=0;i<5;i++){let ring=block(space,'div','b-ring');ring.style.setProperty('--i',i)}for(let i=0;i<6;i++){let p=block(space,'i','b-pillar');p.style.setProperty('--i',i)}
 let intro=block(world,'div','b-intro');block(intro,'span','b-kicker',room===4?'ARENA DE TREINO':d[0].toUpperCase()+' / '+(scene?'NÚCLEO NARRATIVO':'SETOR 0'+(room+1)));block(intro,'h1','',scene?scene.name:d[3]);block(intro,'p','b-muted',scene?'Monte o cenário, escreva e encene no 3D.':d[4]);let spatial=block(world,'section','r-space');let body=block(world,'div','b-content r-console');body.hidden=!station;
 world.classList.toggle('r-focused',!!station);
@@ -1181,65 +1185,93 @@ function stageEditor(world,s){
  draw();
 }
 
-const STAGE_VERBS={
- walk:['ando','caminho','avanço','aproximo','sigo','anda','caminha','avança','aproxima','segue'],
- back:['recuo','afasto','recua','afasta'],
- jump:['pulo','salto','pula','salta'],
- fly:['voo','decolo','levito','voa','decola','levita'],
- dash:['corro','disparo','arranco','corre','dispara','arranca'],
- hit:['soco','chuto','golpeio','ataco','soca','chuta','golpeia','ataca'],
- beam:['lanço','carrego','libero','uso','lança','carrega','libera','usa'],
- aura:['transformo','emano','transforma','emana'],
- shield:['erguo','ativo','ergue','ativa'],
- heal:['curo','restauro','cura','restaura'],
- land:['pouso','aterrisso','pousa','aterrissa']
+const REPLAY_LABELS={
+ walk:'Avanço',back:'Recuo',dodge:'Esquiva',jump:'Salto',fly:'Voo',dash:'Arrancada',
+ teleport:'Teletransporte',hit:'Golpe',beam:'Disparo de ki',orb:'Esfera de ki',
+ charge:'Carga de ki',aura:'Aura / transformação',shield:'Barreira',heal:'Cura',
+ guard:'Guarda',land:'Pouso',wave:'Aceno',kneel:'Abaixar',stand:'Levantar'
 };
+const REPLAY_LEADS=/^(?:(?:e\s+)?(?:logo depois|logo em seguida|em seguida|na sequencia|no mesmo instante|nesse instante|naquele momento|por fim|em um instante|num instante|de repente|sem hesitar|sem perder tempo|rapidamente|lentamente|imediatamente|primeiro|depois|entao|assim|logo|agora|finalmente|tambem|enquanto isso|nesse momento)(?:\s+|$))+/;
+const REPLAY_NEG=/^(?:(?:eu|ele|ela|me|se|ainda|ja|mais|tambem)\s+)*(?:nao|nunca|jamais|nem|sem|talvez|quase|poderia|pretendo|queria|planejo|se eu|se ele|se ela|como se)\b/;
+const REPLAY_ENERGY=String.raw`(?:ki|energia|poder)`;
+const REPLAY_ORB=String.raw`(?:(?:uma?|a|minha|sua)\s+)?(?:esfera|bola|orbe)(?:\s+de\s+(?:ki|energia))?`;
+const REPLAY_ATTACK=String.raw`(?:(?:uma?|o|a|seu|sua|meu|minha)\s+)?(?:kamehameha|galick gun|final flash|masenko|makankosappo|raio|feixe|onda de (?:ki|energia)|rajada(?: de (?:ki|energia))?)`;
+const REPLAY_PATTERNS=[
+ ['dodge',/(?:dou|da|deu|dar)\s+(?:um|dois|uns|alguns)\s+passos?\s+(?:de lado|pro lado|para o lado|(?:pra|para a)\s+(?:esquerda|direita))\b|(?:me )?(?:movo|move|moveu)\s+(?:de lado|pro lado|para o lado|(?:pra|para a)\s+(?:esquerda|direita))\b|(?:esquivo|esquiva|esquivou|esquivar|desvio|desvia|desviou|desviar|saio|sai|saiu|sair)\s+(?:do caminho|da frente|da trajetoria|da linha|para (?:o lado|a esquerda|a direita)|pro lado|pra (?:esquerda|direita|lateral))\b|(?:esquivo|esquiva|esquivou|esquivar|desvio|desvia|desviou|desviar)\b/],
+ ['back',/(?:dou|da|deu|dar)\s+(?:um|dois|tres|alguns|uns|varios)\s+passos?\s+(?:(?:para|pra)\s+tras|para longe|de recuo)\b|(?:recuo|recua|recuou|recuar|afasto|afasta|afastou|afastar|retrocedo|retrocede|retrocedeu)\b|(?:salto|pulo|saltou|pulou)\s+(?:para|pra)\s+tras\b/],
+ ['teleport',/(?:teleporto|teleporta|teleportou|teleportar|teletransporto|teletransporta|teletransportou|teletransportar)\b|(?:uso|usa|usou|usar|ativo|ativa|ativou|ativar)\s+(?:o\s+)?(?:hiraishin|shunkan ido|teletransporte|teleportacao)\b/],
+ ['land',/(?:pouso|pousa|pousou|pousar|aterrisso|aterrissa|aterrissou|aterrissar)\b|(?:desco|desce|desceu|descer|volto|volta|voltou)\s+(?:(?:ate|para|pro|pra)\s+(?:o\s+)?(?:chao|solo)|ao solo)\b/],
+ ['fly',/(?:voo|voa|voou|voar|decolo|decola|decolou|decolar|levito|levita|levitou|levitar|alco|alca|alcou)\b|(?:subo|sobe|subiu|subir|ergo|ergue|ergueu)\s+(?:no|ao|pelo|pro|para o|pelo proprio)\s+(?:ar|ceu)\b/],
+ ['jump',/(?:pulo|pula|pulou|pular|salto|salta|saltou|saltar)\b|(?:dou|da|deu|dar|faco|faz|fez|fazer)\s+(?:um|o)\s+(?:grande\s+|pequeno\s+)?(?:salto|pulo)\b|(?:tomo|toma|tomou)\s+impulso\s+(?:e\s+)?(?:salto|salta|saltou|pulo|pula|pulou)\b/],
+ ['guard',/(?:assumo|assume|assumiu|adoto|adota|adotou|entro|entra|entrou|fico|fica|ficou)\s+(?:(?:uma|a|na|em)\s+)?(?:postura\s+defensiva|posicao\s+de\s+defesa|guarda)\b|(?:levanto|levanta|levantou|ergo|ergue|ergueu|fecho|fecha|fechou)\s+(?:a|minha|sua)\s+guarda\b|(?:bloqueio|bloqueia|bloqueou|bloquear|apar[oa]|aparou|aparar)\b/],
+ ['shield',/(?:erguo|ergo|ergue|ergueu|levanto|levanta|levantou|crio|cria|criou|ativo|ativa|ativou|uso|usa|usou|monto|monta|montou)\s+(?:(?:uma?|a|o|minha|meu|sua|seu)\s+)?(?:barreira|escudo|redoma)(?:\s+de\s+(?:ki|energia))?\b/],
+ ['heal',/(?:curo|cura|curou|curar|restauro|restaura|restaurou|restaurar)\b|(?:ativo|ativa|ativou|uso|usa|usou)\s+(?:(?:uma?|a|minha|sua|habilidade\s+de|tecnica\s+de)\s+)*(?:cura|curativo|curativa)\b/],
+ ['charge',new RegExp(String.raw`^(?:(?:concentro|concentra|concentrou|concentrar|acumulo|acumula|acumulou|acumular|reuno|reune|reuniu|reunir|canalizo|canaliza|canalizou|canalizar|carrego|carrega|carregou|carregar|junto|junta|juntou|juntar|condenso|condensa|condensou|condensar|recarrego|recarrega|recarregou)\s+(?:(?:o|a|meu|minha|seu|sua|mais|muito)\s+)*${REPLAY_ENERGY}|(?:carrego|carrega|carregou|preparo|prepara|preparou|formo|forma|formou|crio|cria|criou)\s+(?:${REPLAY_ORB}|${REPLAY_ATTACK}))\b`)],
+ ['orb',new RegExp(String.raw`^(?:lanco|lanca|lancou|lancar|arremesso|arremessa|arremessou|arremessar|disparo|dispara|disparou|disparar|jogo|joga|jogou|libero|libera|liberou|solto|solta|soltou)\s+${REPLAY_ORB}\b`)],
+ ['beam',new RegExp(String.raw`^(?:lanco|lanca|lancou|lancar|disparo|dispara|disparou|disparar|solto|solta|soltou|libero|libera|liberou|uso|usa|usou|executo|executa|executou)\s+(?:${REPLAY_ATTACK}|(?:uma?\s+)?(?:at[a-z]+ de )?(?:ki|energia))\b`)],
+ ['aura',/(?:transformo|transforma|transformou|transformar)\s+(?:(?:em|num|na forma|no modo)\s+)?(?:super saiy?ajin|ssj\d*|saiyajin|oozaru|forma|estado|modo)\b|(?:emano|emana|emanou|libero|libera|liberou|ativo|ativa|ativou|desperto|desperta|despertou|assumo|assume|assumiu|viro|vira|virou|entro|entra|entrou|elevo|eleva|elevou)\s+(?:(?:a|o|uma|minha|sua|meu|seu|em|no|na|na forma|no modo)\s+)*(?:aura|orgulho saiy?ajin|super saiy?ajin|ssj\d*|oozaru)\b/],
+ ['hit',/(?:soco|soca|socou|socar|chuto|chuta|chutou|chutar|golpeio|golpeia|golpeou|golpear|ataco|ataca|atacou|atacar|atinjo|atinge|atingiu|atingir)\b|(?:dou|da|deu|dar|desfiro|desfere|desferiu|desferir|aplico|aplica|aplicou|acerto|acerta|acertou)\s+(?:um|uma|o|a)\s+(?:forte\s+|rapido\s+)?(?:soco|chute|golpe|joelhada|cotovelada|cabecada)\b/],
+ ['dash',/(?:corro|corre|correu|correr|arranco|arranca|arrancou|arrancar|avanco|avanca|avancou)\s+(?:em\s+)?(?:alta velocidade|disparado|correndo|em disparada)\b|(?:corro|corre|correu|correr|(?:disparo|dispara|disparou)(?=\s+(?:pra|pro|para|em|ate|na|no)\b|$)|arranco|arranca|arrancou|arrancar|arrancada)\b|(?:dou|da|deu)\s+(?:um|uma)\s+(?:arrancada|dash)\b/],
+ ['wave',/(?:aceno|acena|acenou|acenar)\b|(?:balanco|balanca|balancou|levanto|levanta|levantou)\s+(?:a|minha|sua|uma)\s+mao\s+(?:em\s+)?(?:sinal\s+de\s+)?(?:de\s+)?(?:despedida|cumprimento|adeus)\b/],
+ ['kneel',/(?:agacho|agacha|agachou|agachar|ajoelho|ajoelha|ajoelhou|ajoelhar|abaixo|abaixa|abaixou|abaixar)\b(?!\s+(?:(?:a|as|o|os|minha|minhas|meu|meus|sua|suas|seu|seus)\s+)?(?:cabeca|mao|maos|braco|bracos|olhar|guarda|escudo|aura)\b)/],
+ ['stand',/(?:levanto|levanta|levantou|levantar|ergo|ergue|ergueu|erguer)(?:\s+do\s+(?:solo|chao))?\s*$|(?:fico|fica|ficou|ponho|poe|pos)\s+de\s+pe\b/],
+ ['walk',/(?:ando|anda|andou|andar|caminho|caminha|caminhou|caminhar|avanco|avanca|avancou|avancar|aproximo|aproxima|aproximou|aproximar|sigo|segue|seguiu|seguir)\b|(?:dou|da|deu|dar)\s+(?:um|dois|tres|alguns|uns|varios)\s+passos?\b|(?:vou|vai|foi|ir)\s+(?:ate|em direcao a|na direcao d[eo]|ao encontro d[eo])\b/]
+].map(([kind,rx])=>[kind,new RegExp('^(?:'+rx.source.replace(/^\^/,'')+')')]);
+
+function replayAction(phrase){
+ let body=phrase.replace(REPLAY_LEADS,'').replace(/^(?:me|se)\s+/,'');
+ if(REPLAY_NEG.test(body)||/^(?:(?:corro|corre|correu)\s+(?:o\s+)?riscos?\b|(?:sigo|segue|seguiu)\s+(?!andando|caminhando|correndo|voando)\S+(?:ando|endo|indo)\b)/.test(body))return null;
+ const attempt=/^(?:tento|tenta|tentou|procuro|procura|procurou|busco|busca|buscou)\s+/.test(body);
+ if(attempt)body=body.replace(/^(?:tento|tenta|tentou|procuro|procura|procurou|busco|busca|buscou)\s+/,'').replace(/^(?:me|se)\s+/,'');
+ const kind=REPLAY_PATTERNS.find(([,rx])=>rx.test(body))?.[0];
+ if(!kind)return null;
+ return {kind,attempt,body};
+}
+
 function stageScript(s,text,{mine=true,split=false}={}){
  const w=stageState(s),cast=[w.player,...w.actors.filter(a=>a.role!=='narrator')];
- const names=cast.map(a=>({actor:a,key:stageNorm(a.name)})).filter(a=>a.key).sort((a,b)=>b.key.length-a.key.length);
- const verbs=new Map();for(const [kind,words] of Object.entries(STAGE_VERBS))for(const word of words)verbs.set(stageNorm(word),kind);
+ const clean=x=>stageNorm(x).replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();
+ const names=cast.map(actor=>({actor,key:clean(actor.name)})).filter(a=>a.key).sort((a,b)=>b.key.length-a.key.length);
+ const speaker=clean(hero.name),out=[];
  let self=mine;
- const clauses=[];
- const speaker=stageNorm(hero.name);
- // Original saved rounds use "Narrador:" and "Character:" on their own lines.
- for(const line of String(text||'').slice(0,24000).split(/\r?\n/)){
+ const subjectOf=phrase=>names.find(n=>phrase===n.key||phrase.startsWith(n.key+' '));
+ for(let line of String(text||'').slice(0,24000).split(/\r?\n/).slice(0,320)){
   const plain=line.trim().replace(/^[_*]+|[_*]+$/g,'').trim();
-  if(split&&/^.{1,80}:$/.test(plain)){self=stageNorm(plain.slice(0,-1))===speaker;continue;}
-  if(/^\s*(?:>|"|“|[—–]|\*[^*])/.test(line)||/^\s*[^:]{1,46}:/.test(line))continue;
-  for(const part of line.split(/[.;!?]+\s*|,\s*|\s+e\s+(?=(?:eu\s+)?\S+)/i)){
-   if(clauses.length>=320)break;
-   clauses.push({part,self});
+  if(split&&/^.{1,80}:$/.test(plain)){self=clean(plain.slice(0,-1))===speaker;continue;}
+  if(/^\s*[_ ]*(?:>|"|“|[—–]|\*[^*])/.test(line)||/^\s*[^:]{1,46}:/.test(line))continue;
+  // Protect quotes before splitting into sentences, then protect "sem ataques" and hypothetical clauses.
+  line=line.replace(/"[^"\n]*"|“[^”\n]*”|«[^»\n]*»/g,' ').replace(/["“«].*$/,'');
+  for(const sentence of line.split(/[.!?;]+/)){
+   if(out.length>=24)return out;
+   const top=clean(sentence).replace(REPLAY_LEADS,'');
+   if(/^(?:se\s+(?!teleport|teletransport|esquiv|afast|aproxim|transform|abaix|ajoelh|agach|levant|ergu|desvi)|caso\s+|quando\s+(?:eu\s+)?(?:puder|conseguir|tiver)|talvez\s+|como se\s+)/.test(top))continue;
+   let inherited=null,negated=false;
+   for(const segment of sentence.split(/,\s*|\s+(?:e|mas|depois\s+disso|em\s+seguida|na\s+sequ[eê]ncia|logo\s+depois|ent[aã]o)\s+/gi)){
+    if(out.length>=24)return out;
+    const excerpt=segment.trim().replace(/^[_*\s]+|[_*\s]+$/g,'');
+    const phrase=clean(excerpt).replace(REPLAY_LEADS,'');
+    if(!phrase)continue;
+    const subject=subjectOf(phrase),first=/^eu(?:\s+|$)/.test(phrase);
+    const body=(subject?phrase.slice(subject.key.length).trim():phrase.replace(/^eu\s*/,'')).replace(REPLAY_LEADS,'');
+    if(REPLAY_NEG.test(body)){negated=true;inherited=null;continue;}
+    if(negated&&!subject&&!first)continue;
+    if(!body&&(subject||first)){inherited=subject?.actor||(self?w.player:null);negated=false;continue;}
+    const action=replayAction(body);
+    if(!action){inherited=null;negated=true;continue;}
+    const verb=body.replace(/^(?:me|se)\s+/,'').split(' ')[0];
+    const personal=first||verb==='dou'||verb==='vou'||verb==='faco'||verb.endsWith('o');
+    const actor=subject?.actor||(personal?(self?w.player:null):inherited||(self?w.player:null));
+    if(!actor){inherited=null;continue;}
+    inherited=actor;negated=false;
+    const direction=/\besquerd[ao]\b/.test(action.body)?-1:/\bdireit[ao]\b/.test(action.body)?1:0;
+    const target=names.find(n=>n.actor.id!==actor.id&&(' '+action.body+' ').includes(' '+n.key+' '))?.actor;
+    out.push({kind:action.kind,id:actor.id,into:target?.id||null,excerpt,direction,attempt:action.attempt});
+   }
   }
- }
- const out=[];
- const first=new Set(['ando','caminho','avanco','aproximo','sigo','recuo','afasto','pulo','salto','voo','decolo','levito','corro','disparo','arranco','soco','chuto','golpeio','ataco','lanco','carrego','libero','uso','transformo','emano','erguo','ativo','curo','restauro','pouso','aterrisso']);
- for(const {part:raw,self} of clauses){
-  if(out.length>=24)break;
-  const excerpt=raw.replace(/^[\s_*]+|[\s_*]+$/g,'').trim();
-  let phrase=stageNorm(excerpt);
-  if(!phrase||/\b(?:nao|nunca|jamais|se eu|talvez|poderia|tentaria)\b/.test(phrase))continue;
-  phrase=phrase.replace(/^(?:depois|em seguida|logo depois|por fim|enquanto isso|entao|agora)\s+/,'');
-  const subject=names.find(n=>phrase.startsWith(n.key+' '));
-  if(subject)phrase=phrase.slice(subject.key.length).trim();
-  const candidate=phrase.replace(/^eu\s+/,'').replace(/^(?:me\s+)?(?:entao\s+)?/,'').replace(/^me\s+/,'');
-  const word=candidate.match(/^([a-z]+)/)?.[1]||'';
-  if(!subject&&(!self||!first.has(word)))continue;
-  let kind=verbs.get(word);
-  if(!kind)continue;
-  if(kind==='beam'||kind==='shield'||kind==='dash'){
-   if(/\b(?:barreira|escudo)\b/.test(candidate))kind='shield';
-   else if(/\b(?:cura|curativo|curativa)\b/.test(candidate))kind='heal';
-   else if(/\b(?:aura|super saiyajin|ssj|orgulho saiyajin|transformacao)\b/.test(candidate))kind='aura';
-   else if(/\b(?:ki|kamehameha|energia|esfera|raio|galick|final flash|masenko)\b/.test(candidate))kind='beam';
-   else if(kind==='beam'||kind==='shield')continue;
-  }
-  const actor=subject?.actor||w.player;
-  const tail=' '+candidate.replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ';
-  const target=names.find(n=>n.actor.id!==actor.id&&tail.includes(' '+n.key.replace(/[^a-z0-9 ]/g,' ')+' '))?.actor;
-  out.push({kind,id:actor.id,into:target?.id||null,excerpt});
  }
  return out;
 }
+
 function sceneDialog(label,s){
  const existing=document.querySelector('dialog.scene-dialog[open]');
  if(existing)existing.close();
@@ -1305,6 +1337,9 @@ function showScenePreview(s,initial){
  const actions=block(bar,'div','b-actions');
  const feedback=block(ui,'p','scene-dialog-feedback scene-review-note');
  const stage=block(ui,'section','r-space scene-preview-stage');
+ const detected=block(ui,'details','scene-replay-list');
+ const summary=block(detected,'summary','','Ações reconhecidas');
+ const sequence=block(detected,'ol','');
  const details=block(ui,'details','scene-review-text');
  block(details,'summary','','Texto completo');
  const full=block(details,'pre','b-sheet');
@@ -1318,6 +1353,14 @@ function showScenePreview(s,initial){
   view.stopStage();pause.textContent='Pausar';
   full.textContent=row?.text||'Ainda não há narrações ou registros salvos nesta cena. Cole uma narração em Recebidas ou escreva uma ação em Minha cena.';
   clips=row?stageScript(s,row.text,{mine:row.mine,split:row.split}):[];
+  detected.hidden=!clips.length;detected.open=false;
+  summary.textContent='Ordem das ações ('+clips.length+')';
+  sequence.replaceChildren();
+  for(const clip of clips){
+   const li=block(sequence,'li','');
+   block(li,'strong','',(clip.attempt?'Tentativa: ':'')+REPLAY_LABELS[clip.kind]);
+   li.append(' · '+clip.excerpt);
+  }
   replay.disabled=!clips.length;pause.disabled=true;
   stage.hidden=!clips.length;details.open=!clips.length;
   feedback.textContent=clips.length?
@@ -1587,14 +1630,16 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   }
  }
  function stageAvatar(actor,pos,action){
-  const a=pos.angle??(actor.role==='hero'?.28:-.17),h=pos.h||0,x=pos.x,z=pos.z;
-  const pulse=action?.pulse||0,walking=['walk','dash','back'].includes(action?.kind);
+  const a=pos.angle??(actor.role==='hero'?.28:-.17),h=pos.h||0,x=pos.x,z=pos.z,crouch=pos.crouch||0;
+  const pulse=action?.pulse||0,walking=['walk','dash','back','dodge'].includes(action?.kind);
   const sw=walking?Math.sin(pulse*14)*.22:0;
-  const push=['hit','beam','shield','heal'].includes(action?.kind)?Math.sin(pulse*Math.PI)*.39:0;
+  const push=['hit','beam','orb','charge','guard','shield','heal'].includes(action?.kind)?Math.sin(pulse*Math.PI)*.48:0;
+  const waving=action?.kind==='wave'?Math.sin(pulse*Math.PI):0;
+  const guard=action?.kind==='guard'||action?.kind==='charge'?push:0;
   const main=actor.role==='hero'?'#fa792c':actor.color,
    armor=actor.role==='enemy',accent=armor?'#e6ba60':'#294f97',skin='#ffcfa5',
    hair=(!preview&&actor.role==='hero'&&activeLook?.hair)?activeLook.hair:(action?.kind==='aura'&&action.gold?'#ffdb39':'#22283e');
-  const pt=(u,y,v)=>[x+u*Math.cos(a)+v*Math.sin(a),h+y,z-u*Math.sin(a)+v*Math.cos(a)];
+  const pt=(u,y,v)=>[x+u*Math.cos(a)+v*Math.sin(a),h+y*(1-crouch*.23),z-u*Math.sin(a)+v*Math.cos(a)];
   const b=(u,y,v,w,hh,d,c)=>{const q=pt(u,y,v);stageSolid(q[0],q[1],q[2],w,hh,d,c,a);};
   b(-.16,.17,sw,.27,.64,.32,main);b(.16,.17,-sw,.27,.64,.32,main);
   b(-.16,.02,.09+sw,.28,.25,.45,accent);b(.16,.02,.09-sw,.28,.25,.45,accent);
@@ -1605,8 +1650,10 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   }else{
    b(-.16,1.20,.20,.20,.17,.052,accent);b(.15,1.03,.205,.16,.28,.053,accent);
   }
-  b(-.43,.85,.06-sw,.22,.40,.26,skin);b(.43,.85+push*.5,.06+sw+push,.22,.40,.26,skin);
-  b(-.43,.84,.07-sw,.23,.14,.27,accent);b(.43,.84+push*.5,.07+sw+push,.23,.14,.27,accent);
+  const lx=-.43+guard*.29,rx=.43+waving*(.16+Math.sin(pulse*23)*.10)-guard*.29;
+  const ly=.85+guard*.64,ry=.85+push*.5+waving*.72;
+  b(lx,ly,.06-sw+guard,.22,.40,.26,skin);b(rx,ry,.06+sw+push,.22,.40,.26,skin);
+  b(lx,ly-.01,.07-sw+guard,.23,.14,.27,accent);b(rx,ry-.01,.07+sw+push,.23,.14,.27,accent);
   b(0,1.36,0,.19,.14,.18,skin);b(0,1.49,0,.46,.42,.37,skin);
   b(0,1.80,-.04,.52,.21,.43,hair);
   const texture=actor.role==='hero'?faceTexture:null;
@@ -1630,6 +1677,18 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
     const length=clip.kind==='back'?-1.8:other?Math.max(0,dist-(clip.kind==='dash'?1.15:1.6)):clip.kind==='dash'?2.5:1.2;
     end.x=Math.max(-5,Math.min(5,old.x+ux*length));end.z=Math.max(-5,Math.min(5,old.z+uz*length));
    }
+   if(clip.kind==='dodge'){
+    const direction=clip.direction||1;
+    end.x=Math.max(-5,Math.min(5,old.x-uz*1.55*direction));
+    end.z=Math.max(-5,Math.min(5,old.z+ux*1.55*direction));
+   }
+   if(clip.kind==='teleport'){
+    const length=other?Math.max(0,dist-1.35):3.4;
+    end.x=Math.max(-5,Math.min(5,old.x+ux*length));
+    end.z=Math.max(-5,Math.min(5,old.z+uz*length));
+   }
+   if(clip.kind==='kneel')end.crouch=1;
+   if(['stand','walk','dash','jump','fly','teleport'].includes(clip.kind))end.crouch=0;
    if(clip.kind==='fly')end.h=1.35;
    if(clip.kind==='land')end.h=0;
    points.set(clip.id,end);
@@ -1646,10 +1705,10 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
    for(let j=Math.max(0,replay.index);j<stop;j++){const m=replay.rows[j];replay.prior.set(m.id,m.end);}
    replay.index=i;
    const row=replay.rows[i];
-   if(row)stageCaption.textContent=(i+1)+'/'+replay.rows.length+' · '+row.excerpt;
+   if(row){host.dataset.replayKind=row.kind;stageCaption.textContent=(i+1)+'/'+replay.rows.length+' · '+row.excerpt;}
    else if(!replay.finished){
     stageCaption.textContent='Encenação concluída · o cenário e o status não foram alterados.';
-    replay.finished=true;host.dataset.stagePlaying='false';host.dispatchEvent(new Event('scene-replay-end'));
+    replay.finished=true;delete host.dataset.replayKind;host.dataset.stagePlaying='false';host.dispatchEvent(new Event('scene-replay-end'));
     
    }
   }
@@ -1693,7 +1752,9 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
     const {old,end}=row;
     const arc=reduced?0:row.kind==='jump'?Math.sin(q*Math.PI)*1.15:0;
     const impact=row.kind==='hit'&&!reduced?Math.sin(q*Math.PI)*.48:0;
-    pos={x:old.x+(end.x-old.x)*q+Math.sin(row.angle)*impact,z:old.z+(end.z-old.z)*q+Math.cos(row.angle)*impact,h:old.h+(end.h-old.h)*q+arc,angle:row.angle};
+    const travel=row.kind==='teleport'?Number(u>.47):q;
+    pos={x:old.x+(end.x-old.x)*travel+Math.sin(row.angle)*impact,z:old.z+(end.z-old.z)*travel+Math.cos(row.angle)*impact,
+     h:old.h+(end.h-old.h)*q+arc,angle:row.angle,crouch:(old.crouch||0)+((end.crouch||0)-(old.crouch||0))*q};
    }
    const shadow=project([pos.x,.03,pos.z]);if(shadow.depth>=NEAR){
     ctx.beginPath();ctx.ellipse(shadow.x,shadow.y,Math.max(3,shadow.scale*.48),Math.max(2,shadow.scale*.17),0,0,Math.PI*2);ctx.fillStyle='#15203180';ctx.fill();
@@ -1706,7 +1767,23 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
    const xy=project([pos.x,(pos.h||0)+1.19,pos.z]);
    if(actor.role==='hero'&&!preview){drawPrideAura(ctx,xy,t,reduced);drawPowerFX(ctx,xy,t,reduced);}
    if(!acting||xy.depth<NEAR)continue;
-   if(row.kind==='beam'){
+   if(row.kind==='teleport'){
+    for(const pt of [row.old,row.end])glow([pt.x,(pt.h||0)+1,pt.z],'#e5d4ff',.9+Math.sin(u*Math.PI)*1.3);
+    const flash=Math.max(0,1-Math.abs(u-.47)*4);
+    ctx.strokeStyle=rgba('#e5d4ff',flash);ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(xy.x,xy.y,xy.scale*.38,xy.scale*1.3,0,0,Math.PI*2);ctx.stroke();
+   }else if(row.kind==='charge'||row.kind==='orb'){
+    const initial=project([pos.x+Math.sin(row.angle)*.52,(pos.h||0)+1.17,pos.z+Math.cos(row.angle)*.52]);
+    const tx=initial.x+(Math.sin(row.angle+1.57)*initial.scale*.23),ty=initial.y;
+    const dst=project([row.other.x,(row.other.h||0)+1,row.other.z]);
+    const shot=row.kind==='orb'?Math.max(0,(u-.32)/.68):0;
+    const x=tx+(dst.x-tx)*shot,y=ty+(dst.y-ty)*shot;
+    const radius=Math.max(3,Math.min(48,initial.scale*(.11+Math.sin(u*Math.PI)*.19)));
+    const light=ctx.createRadialGradient(x,y,0,x,y,radius*3);
+    light.addColorStop(0,'#ffffff');light.addColorStop(.3,'#90f0ff');light.addColorStop(1,'#4187ff00');
+    ctx.fillStyle=light;ctx.fillRect(x-radius*3,y-radius*3,radius*6,radius*6);
+    ctx.fillStyle='#e2ffff';ctx.beginPath();ctx.arc(x,y,radius*.63,0,Math.PI*2);ctx.fill();
+   }else if(row.kind==='beam'){
     const dst=project([row.other.x,(row.other.h||0)+.99,row.other.z]);
     const endX=xy.x+(dst.x-xy.x)*Math.min(1,q*2),endY=xy.y+(dst.y-xy.y)*Math.min(1,q*2);
     for(const [c,width] of [['#2f9aff',11],['#b9fcff',4]]){ctx.beginPath();ctx.moveTo(xy.x,xy.y);ctx.lineTo(endX,endY);ctx.strokeStyle=c;ctx.lineWidth=width;ctx.stroke();}
@@ -1778,7 +1855,7 @@ else if(anim.kind==='exit'){fp=1-q;if(p>=1){fp=0;anim=null;look=null;host.datase
 dirty=true}if(dirty||(!preview&&!reduced&&fp<.68&&t-lastFxFrame>=34&&(t<arenaPulse||t<(currentEffect?.until||0)||activeLook||prideSelected()))){draw(t);lastFxFrame=t;dirty=false}raf=requestAnimationFrame(frame)}
  raf=requestAnimationFrame(frame);let cleanup=()=>{dead=true;cancelAnimationFrame(raf);ro.disconnect()};cleanup.redraw=()=>{dirty=true};cleanup.setFace=img=>{faceTexture=img;dirty=true};
  function stopStage(){
-  replay=null;dirty=true;
+  replay=null;delete host.dataset.replayKind;dirty=true;
   if(stageCaption){stageCaption.hidden=true;host.dataset.stagePlaying='false';}
   
  }
@@ -1794,6 +1871,7 @@ dirty=true}if(dirty||(!preview&&!reduced&&fp<.68&&t-lastFxFrame>=34&&(t<arenaPul
   if(!stageScene||fp>.12||anim)return;
   replay=makeStageReplay(clips);
   if(!replay.rows.length){replay=null;return;}
+  host.dataset.replayKind=replay.rows[0].kind;
   stageCaption.textContent='1/'+replay.rows.length+' · '+replay.rows[0].excerpt;
   stageCaption.hidden=false;host.dataset.stagePlaying='true';
   
@@ -2135,7 +2213,7 @@ else{field(center,'Sua intenção',l.idea,v=>{l.idea=v;save()},'O que seu person
  const world=root.querySelector('.b-world');if(world)stageEditor(world,s);
  },'b-btn b-secondary'),button('Salvar no histórico' ,()=>{if(!l.output.trim())return msg('Escreva ou gere uma cena primeiro.');if(l.history.at(-1)?.text===l.output)return msg('Esta versão já está no histórico.');l.history.push({text:l.output,at:Date.now()});save();msg('Salvo na beta.')}));}
 let right=block(chamber,'aside','b-card b-side b-info');block(right,'div','b-kicker','CANAL NARRATIVO');block(right,'strong','',s.name);block(right,'small','b-muted',s._origin?'Cena importada para consulta':'Cena exclusiva da beta');block(right,'p','b-muted','Os rascunhos não mexem no status. As ativações no 3D alteram só o status desta cena, não a ficha original.');skillBar(host)}
-document.querySelector('.preview').textContent='BETA 1.6.1';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
+document.querySelector('.preview').textContent='BETA 1.6.2';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
 refresh();restoreSelection();document.querySelector('.hero-tag').firstChild.textContent=String(hero.name||'Personagem').toUpperCase();mountHUD(hub,null);refreshPowerLook();let toast=block(document.body,'div','g-toast');toast.id='versusToast';toast.hidden=true;toast.setAttribute('role','status');document.body.append(button('⚙ IA / Erros',diagnostics,'g-debug-button'));window.addEventListener('error',e=>{if(e.error)failAction('JavaScript',e.error)});window.addEventListener('unhandledrejection',e=>failAction('ação assíncrona',e.reason));
 for(let parent of [$('labels'),$('nav')])parent.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let i=Array.from(parent.children).indexOf(b);if(i<0||i>5)return;e.preventDefault();e.stopImmediatePropagation();if(window.atlasTravel)window.atlasTravel(i,()=>route(i));else route(i)},true);
 document.addEventListener('keydown',e=>{if(!root.hidden&&e.key==='Escape'&&!['TEXTAREA','INPUT','SELECT'].includes(document.activeElement?.tagName)){if(document.querySelector('.g-debug-panel')){document.querySelector('.g-debug-panel').remove()}else if(document.querySelector('.g-info-overlay')){document.querySelector('.g-info-overlay').remove()}else if(station){document.querySelector('.scene-close-terminal')?.click()}else if(scene)route(0);else goHub()}});
