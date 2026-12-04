@@ -285,7 +285,7 @@ body:has(.b-shell[data-surface=flat]:not([hidden]))>.g-toast{bottom:calc(12px + 
 .photo-sliders{display:grid;gap:5px}.photo-sliders label{font-size:12px;display:grid;gap:3px}.photo-sliders input{width:100%;accent-color:#7ce4bc}
 .photo-actions .b-btn{font-size:11px;padding:6px 8px;min-height:31px}.photo-status,.photo-advanced{font-size:12px;color:#bce7e0}.photo-advanced summary{cursor:pointer}
 @media(max-width:540px){.b-shell .photo-kit .photo-figure{height:178px}.photo-kit{padding:6px}.photo-kit>p{font-size:11px}.photo-kit h3{font-size:15px}}
-</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">VERSÃO 2.0.1</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
+</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">VERSÃO 2.1</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
 <section class="world"><div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="Hub tridimensional. Arraste para girar a câmera; use os botões para abrir as áreas."></canvas><div class="labels" id="labels"></div><div class="hero-tag" id="heroTag">MELINOR<small>AVATAR DE TESTE</small></div><div class="hud"><b>VERSUS STATION</b>SECTOR 01 · SADALA</div><div class="controls"><button id="orbit" aria-label="Giro automático" aria-pressed="false" title="Giro automático">⟳</button><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="reset" aria-label="Restaurar câmera" title="Restaurar câmera">⌂</button></div><div class="hint">↔ Arraste para girar · Toque em um portal</div></div>
 <aside class="panel" id="panel" tabindex="-1" hidden><div class="panel-head"><div class="section-icon" id="sectionIcon"></div><div><div class="eyebrow" id="sectionKicker"></div><h2 id="sectionName"></h2></div><button class="close" id="close" aria-label="Fechar">×</button></div><p id="sectionBody"></p><div id="sectionItems"></div><button class="action" id="sectionAction"></button></aside></section><nav class="nav" id="nav" aria-label="Áreas do Dragon Ball Versus"></nav><footer class="footer"><span>Ambiente experimental · dados fictícios · sem acesso à sua ficha ou API.</span><a href="../">Dragon Ball Versus original ↗</a></footer></main><script>(function atlasPreview(){
 'use strict';
@@ -430,11 +430,11 @@ const WORLD_DEMO_SCENE={id:'__demo_dupla_v1__',name:'Treino em Sadala · Demo',t
 const MOVEMENT_DEMO='_Melinor está caminhando em direção a Genos. Em seguida, levanta o braço esquerdo e aponta para o céu._\nMelinor: Olha lá em cima, Genos!\n_Genos gesticula com as mãos._\nGenos: Tô vendo. Pode ir na frente!\n_Melinor decola e voa para a direita. Depois, pousa e acena._';
 let worldDemoBackup=null,demoHero=WORLD_DEMO_HERO;
 function mountWorldDemo(mode='dupla'){
- const impact=mode==='golpe',speaking=mode==='falas',movement=mode==='movimento';
+ const impact=mode==='golpe',speaking=mode==='falas',flight=mode==='voo',movement=mode==='movimento'||flight;
  demoHero=movement?{...WORLD_DEMO_HERO,name:'Melinor'}:WORLD_DEMO_HERO;
  worldDemoBackup=store;
  store={hero:WORLD_DEMO_HERO.id,created:[],scenes:{[WORLD_DEMO_HERO.id+'::'+WORLD_DEMO_SCENE.id]:{
-  idea:'',output:movement?MOVEMENT_DEMO:speaking?'Goku: Você tá pronto, Vegeta?\n_Vegeta ergue uma barreira de Ki._\nVegeta: Pode vir, Kakarotto!':impact?'_Goku acerta um Kamehameha em Vegeta e causa 120 de dano._':'_Goku voa e acena._\n_Vegeta ergue uma barreira de ki._',received:'',history:[],
+  idea:'',output:flight?'_Melinor decola. Em seguida, voa para a direita. Por fim, pousa._':movement?MOVEMENT_DEMO:speaking?'Goku: Você tá pronto, Vegeta?\n_Vegeta ergue uma barreira de Ki._\nVegeta: Pode vir, Kakarotto!':impact?'_Goku acerta um Kamehameha em Vegeta e causa 120 de dano._':'_Goku voa e acena._\n_Vegeta ergue uma barreira de ki._',received:'',history:[],
   stage3d:{preset:'sadala',player:{x:-2,z:1},actors:[{id:'dupla-vegeta',name:movement?'Genos':'Vegeta',role:movement?'ally':'enemy',color:'#759dff',x:2,z:-1,hp:800,hpm:800,ki:380,kim:380}],props:[{id:'dupla-plate',kind:'plate',x:0,z:-2}]}
  }}};
  route(0,WORLD_DEMO_SCENE);
@@ -458,7 +458,7 @@ function block(parent,tag,cls,t){let n=el(tag,cls,t);parent.append(n);return n}
 function redact(v){let t=String(v??'');try{let k=localStorage.getItem('rpgGeminiKey');if(k)t=t.split(k).join('[CHAVE OCULTA]')}catch{}return t.replace(/AIza[0-9A-Za-z_-]{20,}/g,'[CHAVE OCULTA]').slice(0,500)}
 function failAction(label,e){window.AtlasErrorReport?.error('Versus 3D',label,e);msg('Falha em '+(label||'controle')+': '+redact(e?.message||e))}
 async function copySafe(t){try{await navigator.clipboard.writeText(t);return true}catch{}let a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:0;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
-function reportText(){return 'DRAGON BALL VERSUS 3D · VERSÃO 2.0.1\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
+function reportText(){return 'DRAGON BALL VERSUS 3D · VERSÃO 2.1\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
 async function checkGeminiConnection(model){
  const api=(localStorage.getItem('rpgGeminiKey')||'').trim();
  if(!api)throw new Error('Salve sua chave localmente antes de verificar.');
@@ -1107,7 +1107,7 @@ function originalLink(host){let a=block(host,'a','b-btn b-secondary','Abrir ferr
 function route(i,s=null){if(scene&&scene.id!==s?.id){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}room=i;scene=s;if(scene?._worldDemo)refresh();else leaveWorldDemo();station=null;tab='write';notice='';restoreSelection();render();window.scrollTo(0,0)}
 function goHub(){window.atlasCancelTravel?.();refreshSceneDrawer=null;stopFigureViews();if(scene){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}if(roomCleanup){roomCleanup();roomCleanup=null}room=-1;scene=null;leaveWorldDemo();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=true;hub.hidden=false;refresh();restoreSelection();mountHUD(hub,null);refreshPowerLook();window.scrollTo(0,0)}
 function render(){refreshSceneDrawer=null;stopFigureViews();if(roomCleanup){roomCleanup();roomCleanup=null}refresh();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=false;hub.hidden=true;let d=defs[room];root.style.setProperty('--room',d[2]);root.dataset.room=String(room);root.dataset.surface=isFlatArea(room)?'flat':'world';
-let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):isFlatArea(room)?'‹ Início':'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','VERSÃO 2.0.1');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
+let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):isFlatArea(room)?'‹ Início':'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','VERSÃO 2.1');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
 if(isFlatArea(room)){renderFlatArea(d);renderRoomFooter();return;}
 let world=block(root,'section','b-world'+(scene?' stage-room':''));let space=block(world,'div','b-space');space.setAttribute('aria-hidden','true');block(space,'div','b-gridfloor');block(space,'div','b-gridwall');for(let i=0;i<5;i++){let ring=block(space,'div','b-ring');ring.style.setProperty('--i',i)}for(let i=0;i<6;i++){let p=block(space,'i','b-pillar');p.style.setProperty('--i',i)}
 let intro=block(world,'div','b-intro');block(intro,'span','b-kicker',scene?._worldDemo?'TESTE ISOLADO · NÃO ALTERA SUAS CENAS':room===4?'ARENA DE TREINO':d[0].toUpperCase()+' / '+(scene?'NÚCLEO NARRATIVO':'SETOR 0'+(room+1)));block(intro,'h1','',scene?scene.name:d[3]);block(intro,'p','b-muted',scene?'Escreva a ação e veja a cena mudar no 3D.':d[4]);let spatial=block(world,'section','r-space');let body=block(world,'div','b-content r-console');body.hidden=!station;
@@ -2054,7 +2054,7 @@ function worldStageProjection(s,only=null){
   if(c.kind==='fly'||c.kind==='hover'){
    if(c.kind==='fly'&&(target||/\b(?:frente|direcao|esquerda|direita|adiante)\b/i.test(c.excerpt))){
     const a=target?pos.angle:pos.angle+(c.direction||0)*Math.PI*.5;
-    const length=target?Math.max(0,dist-1.48):1.8;
+    const length=target?Math.max(0,dist-1.48):3.15;
     pos.angle=a;pos.x=bound(pos.x+Math.sin(a)*length);pos.z=bound(pos.z+Math.cos(a)*length);
    }
    pos.h=1.22;
@@ -2566,12 +2566,31 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   const posture=pos.crouch||0,tilt=s.lean||0,side=s.side||0;
   const main=actor.role==='hero'?'#fa792c':actor.color,armor=actor.role==='enemy',accent=armor?'#dfaf55':'#294f97',skin='#ffcfa5';
   const styled=(!preview&&actor.role==='hero'&&activeLook?.hair)||pos.hair||(action?.gold?'#ffdb39':null)||'#22283e';
-  const posePoint=(u,y,v)=>[u+side*Math.max(0,y-.5),y*(1-posture*.19)+Math.max(0,y-.35)*(s.rise||0),v+tilt*Math.max(0,y-.6)];
+  const pitch=s.pitch||0,bank=s.bank||0,twist=s.twist||0;
+   const cp=Math.cos(pitch),sp=Math.sin(pitch),cb=Math.cos(bank),sb=Math.sin(bank);
+   const posePoint=(u,y,v)=>{
+    const upper=Math.max(0,Math.min(1,(y-.74)*2)),c=Math.cos(twist*upper),q=Math.sin(twist*upper);
+    let x=u*c+v*q+side*Math.max(0,y-.5),z=v*c-u*q+tilt*Math.max(0,y-.6);
+    let yy=y*(1-posture*.19)+Math.max(0,y-.30)*(s.rise||0)-(s.drop||0)*Math.min(1,Math.max(0,y)/.73);
+    const rel=yy-.79,py=rel*cp-z*sp;
+    z=rel*sp+z*cp;
+    return [x*cb+py*sb,.79+py*cb-x*sb,z];
+   };
   const world=(u,y,v)=>[x+u*Math.cos(a)+v*Math.sin(a),h+y,z-u*Math.sin(a)+v*Math.cos(a)];
   const pt=(u,y,v)=>world(...posePoint(u,y,v));
-  const b=(u,y,v,w,hh,d,c)=>{const q=pt(u,y,v);stageSolid(q[0],q[1],q[2],w,hh,d,c,a);};
+  const b=(u,y,v,w,hh,d,c)=>{
+   if(!pitch&&!bank&&!twist){const q=pt(u,y,v);stageSolid(q[0],q[1],q[2],w,hh,d,c,a);return;}
+   const vertices=[[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1],[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]].map(([x,dy,z])=>pt(u+x*w*.5,y+dy*hh,v+z*d*.5));
+   const center=pt(u,y+hh*.5,v);
+   [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7],[3,2,1,0]].forEach((indices,i)=>{
+    const face=indices.map(j=>vertices[j]);
+    const f=face[0].map((_,k)=>indices.reduce((sum,j)=>sum+vertices[j][k],0)*.25);
+    if((f[0]-center[0])*(cam.x-f[0])+(f[1]-center[1])*(cam.y-f[1])+(f[2]-center[2])*(cam.z-f[2])>0)poly(face,stageTint(c,[.72,.80,1,.77,1.13,.63][i]),'#182237');
+   });
+  };
+  const hands={};
   for(const d of [-1,1]){
-   const foot=[d*(.16+(s.spread||0)),.09+(d===1?(s.liftR||0):(s.liftL||0)),d*(s.step||0)+(s.sit||0)*.35];
+   const foot=[d*(.16+(s.spread||0)),.09+(d===1?(s.liftR||0):(s.liftL||0)),d*(s.step||0)+(s.sit||0)*.35-(d===1?s.trailR||0:s.trailL||0)];
    if(d===1&&s.kick){foot[1]+=s.kick*.84;foot[2]+=s.kick*.81;}
    const hip=[d*.165,.77,0],knee=[d*(.18+(s.spread||0)*.54),.41+foot[1]*.55,foot[2]*.43+(s.bend||0)*.23];
    stageBone(pt(...hip),pt(...knee),.16,.126,main);
@@ -2595,6 +2614,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
    const swing=d*(s.swing||0),shoulder=[d*.326,1.245,0];
    const elbow=arm?.[0]||[d*.44,.99,-.035+swing*.62];
    const hand=arm?.[1]||[d*.42,.76,.03+swing];
+   hands[right?'right':'left']=pt(...hand);
    const wrist=hand.map((v,i)=>v*.82+elbow[i]*.18);
    stageBone(pt(...shoulder),pt(...elbow),.116,.090,skin);
    stageBone(pt(...elbow),pt(...wrist),.094,.081,stageTint(skin,.95));
@@ -2619,45 +2639,85 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
    const l=pt(dx-.105,1.815,.061),rr=pt(dx+.067,1.835,.073),back=pt(dx+.027,1.803,-.22),peak=pt(dx+lean,tip,-.13);
    poly([l,rr,peak],styled,'#172237');poly([rr,back,peak],stageTint(styled,.74),'#182135');
   }
+  return {head:pt(0,2.42,-.04),hands};
  }
- const clipTime={ability:1520,walk:1440,back:1510,dodge:1330,dash:1250,fly:1850,land:1460,jump:1460,hit:1380,beam:1850,orb:1750,charge:2130,breath:2100,focus:1700,scan:1700,fold:1500,watch:1450,turn:1320,portal:1770,teleport:1300,aura:2040,heal:1850,hover:1400,stop:720,raise:1200,lower:960,openarms:1300,point:1260,gesture:1550,nod:1000,wave:1400};
+ const clipTime={ability:1520,walk:1440,back:1510,dodge:1330,dash:1250,fly:1880,land:1300,jump:1280,hit:1380,beam:1850,orb:1750,charge:2130,breath:2100,focus:1700,scan:1700,fold:1500,watch:1450,turn:1320,portal:1770,teleport:1300,aura:2040,heal:1850,hover:1400,stop:720,raise:1200,lower:960,openarms:1300,point:1260,gesture:1550,nod:1000,wave:1400};
  const unit=x=>Math.max(0,Math.min(1,x)),ease=x=>{const v=unit(x);return v*v*(3-2*v);};
  const cue=(u,a,b)=>ease((u-a)/(b-a));
  const between=(a,b,x)=>a+(b-a)*x;
  const angleAt=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
  function replayPose(row,u){
-  const k=row.kind,beat=Math.sin(u*Math.PI),step=cue(u,.09,.84),coil=cue(u,.03,.22)*(1-cue(u,.22,.44));
-  const movement=['walk','back','dash','dodge'].includes(k);
-  const foot=Math.sin(step*Math.PI*(k==='dodge'?2:k==='dash'?8:k==='walk'&&row.steps?2*Math.min(row.steps,6):4))*Math.sin(step*Math.PI);
-  const move=movement?(k==='dash'?.51:.38):0;
-  const up=cue(u,.12,.42)*(1-cue(u,.70,.95)),guard=cue(u,.08,.32)*(1-cue(u,.73,1));
-  const pose={step:foot*move,swing:-foot*move*.86,liftL:Math.max(0,foot)*move*.54,liftR:Math.max(0,-foot)*move*.54};
-  if(movement){pose.lean=(k==='back'?-.10:k==='dash'?.34:.12)*beat;pose.rise=Math.abs(foot)*.03;}
-  if(k==='dodge'){pose.side=-(row.direction||1)*beat*.24;pose.lean=.11*beat;pose.spread=.15*beat;pose.bend=.40*beat;}
-  if(k==='jump'||k==='land'||k==='fly'){pose.bend=(coil+up*.72)*.49;pose.step=up*.24;pose.lean=k==='fly'?up*.36:up*.11;pose.spread=coil*.10;}
+  const k=row.kind,beat=Math.sin(u*Math.PI),coil=cue(u,.01,.19)*(1-cue(u,.20,.43));
+  const strideKinds=['walk','back','dash','dodge'];
+  const clock=cue(u,.07,.89),stepEnvelope=cue(u,0,.13)*(1-cue(u,.83,1));
+  const turns=k==='dash'?3:k==='dodge'?1:k==='walk'&&row.steps?Math.min(row.steps,6)/2:2;
+  const cycle=clock*2*Math.PI*turns,foot=Math.sin(cycle)*stepEnvelope;
+  const guard=cue(u,.08,.31)*(1-cue(u,.77,1)),up=cue(u,.08,.37)*(1-cue(u,.70,.99));
+  const pose={};
+  if(strideKinds.includes(k)){
+   const drive=k==='dash'?.56:k==='back'?-.35:.36,high=k==='dash'?.25:.13;
+   pose.step=foot*drive;
+   const lift=Math.cos(cycle)*stepEnvelope;
+   pose.liftL=Math.max(0,lift)*high;pose.liftR=Math.max(0,-lift)*high;
+   pose.drop=Math.abs(lift)*.044;pose.bank=foot*.085;pose.twist=-foot*.29;
+   pose.swing=-foot*drive*.85;
+   pose.pitch=k==='dash'?.40*up:k==='back'?-.15*up:.12*up;
+   pose.bend=up*(k==='dash'?.63:.26);
+  }
+  if(k==='dodge'){
+   const slip=cue(u,.17,.42)*(1-cue(u,.64,1));
+   pose.bank=-(row.direction||1)*.41*slip;pose.drop=.22*slip;
+   pose.spread=.19*slip;pose.pitch=.23*slip;pose.bend=.64*slip;
+  }
+  if(k==='jump'){
+   const tuck=cue(u,.19,.47)*(1-cue(u,.55,.76)),recover=cue(u,.73,.84)*(1-cue(u,.85,.99));
+   pose.pitch=.31*tuck+.19*recover;pose.drop=.20*coil+.16*recover;pose.bend=coil*.63+tuck*.52;
+   pose.liftR=.26*tuck;pose.liftL=.10*tuck;pose.trailL=.20*tuck;
+   pose.swing=.30*tuck;pose.spread=.12*recover;
+  }
   if(k==='fly'){
-   const air=cue(u,.15,.48)*(1-cue(u,.80,1));
-   const moving=row.old&&row.end&&Math.hypot(row.old.x-row.end.x,row.old.z-row.end.z)>.28;
-   pose.lean=air*(moving?.56:.18);
-   pose.right=[[.44,.99+.16*air,.01+.32*air],[.42,.76+.56*air,.03+.73*air]];
-   pose.left=[[-.44,.99+.09*air,.01-.13*air],[-.42-air*.25,.76+.17*air,.03-.31*air]];
+   const startGround=(row.old?.h||0)<.18;
+   const vertical=startGround?cue(u,.17,.40)*(1-cue(u,.64,.94)):0;
+   const dx=(row.end?.x||0)-(row.old?.x||0),dz=(row.end?.z||0)-(row.old?.z||0);
+   const moving=Math.hypot(dx,dz)>.20;
+   const cruise=moving?cue(u,startGround?.25:.08,.43)*(1-cue(u,.73,.99)):0;
+   const preload=startGround?coil:0,brake=moving?cue(u,.74,.87)*(1-cue(u,.89,1)):0;
+   pose.pitch=1.13*cruise+.19*preload-.15*vertical;
+   pose.bank=(row.direction||1)*(.23*cruise-.12*brake);pose.twist=-.18*cruise;
+   pose.drop=.29*preload;pose.bend=.81*preload+.34*vertical+.28*brake;
+   pose.trailL=.31*cruise+.21*vertical;pose.trailR=.18*cruise+.10*vertical;
+   pose.liftR=.12*vertical+.10*brake;pose.liftL=.08*vertical;
+   pose.right=[[.44-.10*cruise,.99+.42*cruise,-.03+.09*vertical],[.42-.16*cruise,.76+1.25*cruise,.03+.17*vertical-.30*preload]];
+   pose.left=[[-.44,.99+.11*cruise,-.035-.10*brake],[-.42-.34*brake,.76-.16*cruise,.03-.22*cruise-.27*preload]];
+  }
+  if(k==='land'){
+   const glide=cue(u,0,.15)*(1-cue(u,.27,.62)),touch=cue(u,.52,.68)*(1-cue(u,.70,1));
+   pose.pitch=.23*glide+.31*touch;pose.bank=-.12*glide;
+   pose.drop=.28*touch;pose.bend=.87*touch;pose.spread=.14*touch;
+   pose.liftR=.14*glide;pose.trailL=.10*glide;
+   pose.right=[[.44+.20*glide,.99+.09*touch,-.035+.14*touch],[.42+.30*glide,.76+.20*glide+.21*touch,.03+.29*touch]];
+   pose.left=[[-.44-.17*glide,.99+.09*touch,-.035+.14*touch],[-.42-.26*glide,.76+.28*glide+.21*touch,.03+.29*touch]];
   }
   if(k==='hit'){
-   const strike=cue(u,.24,.42)*(1-cue(u,.49,.93)),wind=coil;
-   pose.lean=strike*.29-wind*.22;pose.spread=strike*.12;
-   if(row.kick)pose.kick=strike;
-   else pose.right=[[.42,.99+strike*.19,-.18*wind+.33*strike],[.32,1.03+strike*.11,-.27*wind+.76*strike]];
-   pose.left=[[-.39,1.05,.16],[-.24,1.29,.42]];
+   const strike=cue(u,.22,.43)*(1-cue(u,.50,.97)),wind=coil;
+   pose.pitch=strike*.49-wind*.24;pose.twist=strike*.53-wind*.55;
+   pose.bank=-strike*.18;pose.drop=wind*.16;pose.step=strike*.23;pose.spread=strike*.12;
+   if(row.kick){pose.kick=strike;pose.pitch=-strike*.28;pose.bank=.31*strike;}
+   else pose.right=[[.44-.12*strike,.99+strike*.20,-.035-.30*wind+.43*strike],[.42-.19*strike,.76+.59*strike+.54*wind,.03-.27*wind+.80*strike]];
+   pose.left=[[-.44,.99+.13*up,-.03+.13*up],[-.42+.16*up,.76+.50*up,.03+.35*up]];
   }
   if(['guard','shield','heal','charge','beam','orb','focus','portal','fold','ability'].includes(k)){
    const g=(k==='fold'?up:guard),release=['beam','orb'].includes(k)?cue(u,.40,.55)*(1-cue(u,.75,1)):0;
    const gather=['charge','focus'].includes(k),crossed=k==='fold';
    for(const [d,name] of [[-1,'left'],[1,'right']])
     pose[name]=[[d*(.44+g*.035),.99+g*.12,.045+g*.12],[d*(crossed?.42-g*.63:.42-g*(gather?.24:.18)),.76+g*(k==='guard'?.52:.36),.03+g*.35+release*(d===1?.52:.32)]];
-   pose.lean=release*.16;pose.bend=release*.20;
+   pose.pitch=release*.25-(gather?.10*g:0);pose.bend=release*.39+g*.25;
+   pose.drop=(release*.15+(k==='guard'||k==='shield'?.14*g:.06*g));pose.spread=g*.10+release*.12;
+   if(k==='beam'||k==='orb'){pose.twist=-.40*g*(1-release)+.19*release;pose.step=release*.23;}
   }
   if(k==='wave'){
-   pose.right=[[.43+up*.15,1.02+up*.16,.069+up*.12],[.43+up*(.23+.12*Math.sin(u*26)),.76+up*.96,.06+up*.10]];
+   pose.right=[[.44+up*.12,.99+up*.15,-.035+up*.10],[.42+up*(.25+.15*Math.sin(u*29)),.76+up*.96,.03+up*.18]];
+   pose.bank=-up*.10;pose.twist=.17*up;
   }
   if(['raise','lower','openarms','point','gesture','talk'].includes(k)){
    const f=k==='lower'?1-cue(u,.05,.86):row.hold?1:k==='talk'?cue(u,0,.14)*(1-cue(u,.82,1)):cue(u,.05,.56);
@@ -2671,15 +2731,29 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
      k==='gesture'||k==='talk'?[[d*(.44+.04*g),.99+.12*g,.015+.17*g],[d*(.42+.10*g+.16*bob),.76+.48*g+.15*bob,.03+.46*g-.11*bob]]:
      [[d*(.44+.10*g),.99+.32*g,.01+.16*g],[d*(.42+.02*g),.76+1.02*g,.03+.32*g]];
    }
+   pose.bank=(k==='point'?(row.arm==='left'?-.16:.16):.055*Math.sin(u*14))*f;
+   pose.twist=(k==='point'?.22:.13*Math.sin(u*13))*f;
    if(k==='talk')pose.mouth=(Math.sin(u*64)**2)*f;
   }
-  if(k==='nod'){pose.lean=.12*Math.sin(u*Math.PI*2)*beat;pose.rise=-.05*beat;}
-  if(k==='hover'){pose.rise=.035*beat;pose.spread=.14*beat;}
+  if(k==='nod'){pose.pitch=.28*cue(u,.14,.43)*(1-cue(u,.44,.91));pose.rise=-.05*beat;}
+  if(k==='hover'){pose.rise=.038*beat;pose.spread=.10*beat;pose.bank=.10*Math.sin(u*Math.PI*2)*beat;}
   if(k==='stop'){pose.lean=-.17*beat;pose.bend=.33*beat;}
-  if(k==='breath'||k==='focus'){pose.rise=beat*.049;pose.lean=-beat*.08;pose.closed=k==='breath'||row.closed;}
-  if(k==='scan'||k==='watch'){pose.lean=beat*.12;pose.rise=beat*.018;}
-  if(k==='aura'){pose.lean=-up*.18;pose.spread=up*.15;pose.bend=coil*.33;}
-  if(k==='kneel'||k==='stand'){pose.bend=.27*beat;pose.sit=row.kind==='kneel'?u:1-u;}
+  if(k==='breath'||k==='focus'){pose.rise=beat*.062;pose.pitch=-beat*.08;pose.closed=k==='breath'||row.closed;}
+  if(k==='scan'||k==='watch'){pose.twist=.29*Math.sin(u*2*Math.PI)*beat;pose.pitch=.07*beat;}
+  if(k==='turn'){pose.step=.17*beat;pose.liftR=.09*beat;pose.bank=(row.direction||1)*.14*beat;}
+  if(k==='teleport'){pose.pitch=coil*.43;pose.drop=coil*.16;pose.step=.15*coil;pose.bend=coil*.51;}
+  if(row.off||['unshield','unaura','unportal'].includes(k)){pose.pitch=-.13*up;pose.drop=.053*up;pose.swing=.14*up;}
+  if(k==='aura'){
+   pose.pitch=.24*coil-.17*up;pose.spread=up*.17;pose.drop=coil*.20;
+   pose.bend=coil*.58;
+   pose.right=[[.44+up*.06,.99+.10*coil,-.035],[.42+up*.17,.76+.36*coil,.03-.24*up]];
+   pose.left=[[-.44-up*.06,.99+.10*coil,-.035],[-.42-up*.17,.76+.36*coil,.03-.24*up]];
+  }
+  if(k==='kneel'||k==='stand'){
+   const low=k==='kneel'?cue(u,.13,.87):1-cue(u,.13,.87);
+   pose.bend=.65*low;pose.drop=.23*low;pose.sit=low*.45;pose.pitch=.17*beat;
+   pose.step=.17*low;pose.spread=.11*low;
+  }
   return pose;
  }
  function makeStageReplay(clips){
@@ -2785,7 +2859,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
  function positionSpeech(posed){
   if(!speaking||speechBubble.hidden)return;
   const actor=posed.find(x=>x.actor.id===speaking.id);
-  const pt=actor?project([actor.pos.x,(actor.pos.h||0)+2.49,actor.pos.z]):null;
+  const pt=actor?project(actor.rig.head.map((v,i)=>v+(i===1?.07:0))):null;
   const bw=speechBubble.offsetWidth,bh=speechBubble.offsetHeight;
   const anchored=!!(pt&&pt.depth>=NEAR&&pt.x>0&&pt.x<W);
   const x=anchored?Math.max(bw/2+8,Math.min(W-bw/2-8,pt.x)):W/2;
@@ -2951,20 +3025,33 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
     const {old,end}=row;
     const arc=reduced?0:row.kind==='jump'?Math.sin(cue(u,.16,.82)*Math.PI)*1.02:0;
     const impact=row.kind==='hit'&&!reduced?(cue(u,.23,.41)*(1-cue(u,.48,.94))*.31):0;
-    const travel=row.kind==='teleport'?Number(u>.46):reduced?q:cue(u,row.kind==='dash'?.15:.09,row.kind==='dash'?.67:.89);
+    const travel=row.kind==='teleport'?Number(u>.46):reduced?q:row.kind==='fly'?cue(u,old.h<.18?.32:.15,.89):cue(u,row.kind==='dash'?.15:.09,row.kind==='dash'?.67:.89);
+    let height=reduced?q:cue(u,.11,.88),lift=arc;
+    if(!reduced&&row.kind==='fly'){
+     height=cue(u,.20,.59);
+     lift=(old.h<.18?.19:.16)*Math.sin(Math.PI*cue(u,.24,.87));
+    }else if(!reduced&&row.kind==='land'){
+     height=Math.pow(unit((u-.09)/.55),1.42);
+    }
     const tilt=row.kind==='dodge'&&!reduced?Math.sin(u*Math.PI)*.27:0;
     pos={...pos,facts:u>.64?end.facts:old.facts, x:between(old.x,end.x,travel)+Math.sin(row.angle)*impact,z:between(old.z,end.z,travel)+Math.cos(row.angle)*impact,
-     h:between(old.h,end.h,reduced?q:cue(u,.11,.88))+arc,angle:angleAt(old.angle??(actor.role==='hero'?.28:-.17),row.angle,reduced?q:cue(u,.02,.42)),
+     h:between(old.h,end.h,height)+lift,angle:angleAt(old.angle??(actor.role==='hero'?.28:-.17),row.angle,reduced?q:cue(u,.02,.42)),
      crouch:Math.min(1,between(old.crouch||0,end.crouch||0,q)+tilt),hair:u>.55?end.hair:old.hair};
    }
    const shadow=project([pos.x,.03,pos.z]);if(shadow.depth>=NEAR){
     ctx.beginPath();ctx.ellipse(shadow.x,shadow.y,Math.max(3,shadow.scale*.48),Math.max(2,shadow.scale*.17),0,0,Math.PI*2);ctx.fillStyle='#15203180';ctx.fill();
    }
    const hold=pos.stance&&pos.stance!=='neutral'&&pos.stance!=='kneel'?{kind:pos.stance,closed:pos.last?.closed}:null;
+   const rest=pos.crouch?replayPose({kind:'kneel'},1):pos.h>.18?{pitch:.07,trailL:.10,trailR:.08,spread:.07}:null;
    const holdArm=pos.armHold?replayPose({...pos.armHold,hold:true},1):null;
-   const model=impacted?{lean:-reactive*.39,spread:reactive*.14,side:reactive*.12}:acting?replayPose(row,reduced?.62:u):hold?replayPose(hold,.55):holdArm;
-   if(acting&&!reduced&&pos.h<.24&&['land','dash','back','dodge'].includes(row.kind)){
-    const bloom=row.kind==='land'?cue(u,.60,.76)*(1-cue(u,.76,.99)):cue(u,.20,.31)*(1-cue(u,.35,.92));
+   const model=impacted?{pitch:-reactive*.38,bank:reactive*.20,drop:reactive*.17,spread:reactive*.14,side:reactive*.12}:acting?replayPose(row,reduced?.62:u):hold?replayPose(hold,.55):holdArm||rest;
+   if(row?.kind==='fly'&&acting){
+    host.dataset.airPitch=(model?.pitch||0).toFixed(3);
+    host.dataset.airHeight=pos.h.toFixed(3);
+   }else if(acting&&row?.kind==='land')host.dataset.airHeight=pos.h.toFixed(3);
+   if(acting&&!reduced&&pos.h<.28&&['fly','jump','land','dash','back','dodge'].includes(row.kind)){
+    const launch=row.kind==='fly'||row.kind==='jump';
+    const bloom=row.kind==='land'?cue(u,.58,.70)*(1-cue(u,.72,.99)):launch?cue(u,.16,.24)*(1-cue(u,.27,.65)):cue(u,.20,.31)*(1-cue(u,.35,.92));
     if(bloom>.03&&shadow.depth>=NEAR){
      const dust=ring(pos.x,.028,pos.z,.30+(1-bloom)*.43,12);
      line(closed(dust),rgba(p.light,bloom*.52),1.5);
@@ -2974,11 +3061,11 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
      }
     }
    }
-   stageAvatar(actor,pos,acting?{kind:row.kind,pulse:u,gold:row.gold&&u>.57,pose:model}:model?{kind:hold?.kind||'impact',pose:model}:null);
-   return {actor,pos,acting,impacted,reactive};
+   const rig=stageAvatar(actor,pos,acting?{kind:row.kind,pulse:u,gold:row.gold&&u>.57,pose:model}:model?{kind:hold?.kind||'impact',pose:model}:null);
+   return {actor,pos,acting,impacted,reactive,rig,model};
   });
   faces.sort((a,b)=>b.depth-a.depth);fillFaces();
-  for(const {actor,pos,acting,impacted,reactive} of posed){
+  for(const {actor,pos,acting,impacted,reactive,rig,model} of posed){
    const xy=project([pos.x,(pos.h||0)+1.19,pos.z]);
    if(actor.role==='hero'&&!preview){drawPrideAura(ctx,xy,t,reduced);drawPowerFX(ctx,xy,t,reduced);}
    if(pos.facts)liveStageEffects(pos);
@@ -2992,8 +3079,21 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
     }
    }
    if(!acting||row.off||row.attempt||xy.depth<NEAR)continue;
-   if(row.kind==='scan'){
-    const from=project([pos.x,(pos.h||0)+1.61,pos.z]),theta=pos.angle+(u-.5)*1.08;
+   if(row.kind==='fly'&&!reduced){
+    const dx=row.end.x-row.old.x,dz=row.end.z-row.old.z,moving=Math.hypot(dx,dz)>.20;
+    const tension=moving?cue(u,.20,.45)*(1-cue(u,.69,.96)):row.old.h<.18?cue(u,.22,.33)*(1-cue(u,.53,.76)):0;
+    if(tension>.04){
+     const a=pos.angle,sx=Math.sin(a),cz=Math.cos(a);
+     for(let i=0;i<9;i++){
+      const side=(i%2?1:-1)*(.42+(i%4)*.13),p=(i*.185+u*1.8)%1;
+      const back=.34+p*1.65,trail=.35+tension*.47,lift=(i%3-1)*.18;
+      const head=[pos.x+cz*side-(moving?sx*back:0),Math.max(.025,pos.h+.76+lift-(moving?0:back*.65)),pos.z-sx*side-(moving?cz*back:0)];
+      const tail=[head[0]-(moving?sx*trail:0),Math.max(.005,head[1]-(moving?.08:trail)),head[2]-(moving?cz*trail:0)];
+      line([tail,head],rgba(i%3?'#d8f4ff':'#a2d9ff',tension*(1-p*.65)*.77),i%3?1.2:2.35);
+     }
+    }
+   }else if(row.kind==='scan'){
+    const from=project([pos.x,(pos.h||0)+1.61,pos.z]),theta=pos.angle+(model?.twist||0)+(u-.5)*1.08;
     const to=(d,spread)=>[pos.x+Math.sin(theta+spread)*d,(pos.h||0)+1.25-d*.20,pos.z+Math.cos(theta+spread)*d];
     const end=project(to(3.0,0));
     if(from.depth>=NEAR&&end.depth>=NEAR){line([[pos.x,(pos.h||0)+1.61,pos.z],to(3,-.35)],'#ffe18196',1);line([[pos.x,(pos.h||0)+1.61,pos.z],to(3,.35)],'#ffe18196',1);glow(to(2.7,0),'#ffd26b',.42);}
@@ -3025,7 +3125,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
      ctx.fillRect(x+Math.cos(arc)*dist,y+Math.sin(arc)*dist*.68,1.8,1.8);
     }
    }else if(row.kind==='beam'){
-    const origin=[pos.x+Math.sin(pos.angle)*.57,(pos.h||0)+1.16,pos.z+Math.cos(pos.angle)*.57];
+    const origin=rig.hands.right||[pos.x+Math.sin(pos.angle)*.57,(pos.h||0)+1.16,pos.z+Math.cos(pos.angle)*.57];
     const from=project(origin),dst=project([row.other.x,(row.other.h||0)+1.03,row.other.z]);
     const shot=cue(u,.40,.63),strength=cue(u,.35,.50)*(1-cue(u,.70,.98));
     if(u<.56)glow(origin,'#8cdfff',.26+cue(u,.06,.41)*1.06);
@@ -3045,8 +3145,8 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   }
   positionSpeech(posed);
   const nameTags=[];
-  for(const {actor,pos} of posed){
-   const pt=project([pos.x,(pos.h||0)+2.42,pos.z]);if(pt.depth<NEAR)continue;
+  for(const {actor,pos,rig} of posed){
+   const pt=project(rig.head);if(pt.depth<NEAR)continue;
    if(sceneLive&&(actor.hp!=null||actor.ki!=null||actor.id==='hero'))pt.y-=23;
    ctx.font=(W<480?'600 11':'600 12')+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
    const title=actor.role==='hero'||W<480?actor.name:actor.name+' · '+STAGE_ROLES[actor.role][0];
@@ -3472,7 +3572,7 @@ else{field(center,'Sua intenção',l.idea,v=>{l.idea=v;save()},'O que seu person
  const world=root.querySelector('.b-world');if(world)stageEditor(world,s);
  },'b-btn b-secondary'),button('Salvar no histórico' ,()=>{if(!l.output.trim())return msg('Escreva ou gere uma cena primeiro.');if(l.history.at(-1)?.text===l.output)return msg('Esta versão já está no histórico.');l.history.push({text:l.output,at:Date.now(),committed:true});save();sceneTextChanged(s);msg('Salvo no histórico desta cena.')}));}
 let right=block(chamber,'aside','b-card b-side b-info');block(right,'div','b-kicker','CANAL NARRATIVO');block(right,'strong','',s.name);block(right,'small','b-muted',s._origin?'Cena importada para consulta':'Cena criada no Dragon Ball Versus 3D');block(right,'p','b-muted','Os rascunhos não mexem no status. As ativações no 3D alteram só o status desta cena, não a ficha original.');skillBar(host)}
-document.querySelector('.preview').textContent='VERSÃO 2.0.1';document.querySelector('.footer span').textContent='Dragon Ball Versus 3D · sem alterar a ficha original.';document.querySelector('.intro p').textContent='Entre no 3D por Cenas ou Arena. As outras áreas abrem em abas.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
+document.querySelector('.preview').textContent='VERSÃO 2.1';document.querySelector('.footer span').textContent='Dragon Ball Versus 3D · sem alterar a ficha original.';document.querySelector('.intro p').textContent='Entre no 3D por Cenas ou Arena. As outras áreas abrem em abas.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
 refresh();restoreSelection();document.querySelector('.hero-tag').firstChild.textContent=String(hero.name||'Personagem').toUpperCase();mountHUD(hub,null);refreshPowerLook();let toast=block(document.body,'div','g-toast');toast.id='versusToast';toast.hidden=true;toast.setAttribute('role','status');document.body.append(button('⚙ IA / Erros',diagnostics,'g-debug-button'));window.addEventListener('error',e=>{if(e.error)failAction('JavaScript',e.error)});window.addEventListener('unhandledrejection',e=>failAction('ação assíncrona',e.reason));
 for(const parent of [$('labels'),$('nav')])parent.addEventListener('click',e=>{
  const b=e.target.closest('button[data-area]');if(!b||!parent.contains(b))return;
@@ -3495,5 +3595,5 @@ document.addEventListener('keydown',e=>{
 });
 
 const demoMode=new URLSearchParams(location.search).get('demo');
-if(['dupla','golpe','falas','movimento'].includes(demoMode))mountWorldDemo(demoMode);
+if(['dupla','golpe','falas','movimento','voo'].includes(demoMode))mountWorldDemo(demoMode);
 })();</script></body></html>
