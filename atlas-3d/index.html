@@ -194,7 +194,15 @@ details.scene-stage-section[open] summary{margin-bottom:9px}
 @media(max-width:420px){.r-console-head{gap:4px}.r-console-head .r-terminal-title{min-width:0;overflow:hidden}.r-console-head .r-terminal-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r-console-head .scene-console-tools .b-btn,.r-console-head .scene-close-terminal{font-size:10px;padding:4px 5px}}
 @media(max-height:500px){.scene-dialog .scene-preview-stage{height:48dvh}.scene-preview-stage .scene-stage-caption{font-size:10px}}
 
-</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.5.8</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
+@media(max-width:540px) and (min-height:501px){
+ .b-shell .stage-room:not(.r-focused) .b-intro{top:49px;left:12px;right:12px}
+ .b-shell .stage-room:not(.r-focused) .b-intro h1{font-size:18px;line-height:1.12;max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;text-shadow:0 1px 9px #142635}
+ .stage-room:not(.r-focused) .b-intro .b-kicker,.stage-room:not(.r-focused) .b-intro p{display:none}
+ .b-shell .stage-room .g-quick{top:86px;right:8px;width:calc(100% - 181px);max-width:210px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .b-shell .stage-room .g-quick .g-quick-btn{height:34px;min-width:0;padding:3px 4px;font-size:10px;line-height:1.12}
+ .b-shell .stage-room.r-focused .g-quick{display:none}
+}
+</style></head><body><main class="shell"><header class="header"><div class="brand"><div class="emblem">✧</div><div><strong>DRAGON BALL VERSUS</strong><small>Visual Lab · 3D</small></div></div><span class="preview">BETA 1.5.9</span></header><section class="intro"><div><div class="eyebrow">Universo 07 / Centro de comando</div><h1>Seu RPG, em outra dimensão.</h1><p>Explore o espaço e escolha uma das seis áreas.</p></div><span class="live">DEMO INTERATIVA</span></section>
 <section class="world"><div class="stage" id="stage"><canvas id="scene" tabindex="0" aria-label="Hub tridimensional. Arraste para girar a câmera; use os botões para abrir as áreas."></canvas><div class="labels" id="labels"></div><div class="hero-tag" id="heroTag">MELINOR<small>AVATAR DE TESTE</small></div><div class="hud"><b>VERSUS STATION</b>SECTOR 01 · SADALA</div><div class="controls"><button id="orbit" aria-label="Giro automático" aria-pressed="false" title="Giro automático">⟳</button><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="reset" aria-label="Restaurar câmera" title="Restaurar câmera">⌂</button></div><div class="hint">↔ Arraste para girar · Toque em um portal</div></div>
 <aside class="panel" id="panel" tabindex="-1" hidden><div class="panel-head"><div class="section-icon" id="sectionIcon"></div><div><div class="eyebrow" id="sectionKicker"></div><h2 id="sectionName"></h2></div><button class="close" id="close" aria-label="Fechar">×</button></div><p id="sectionBody"></p><div id="sectionItems"></div><button class="action" id="sectionAction"></button></aside></section><nav class="nav" id="nav" aria-label="Áreas do ATLAS"></nav><footer class="footer"><span>Ambiente experimental · dados fictícios · sem acesso à sua ficha ou API.</span><a href="../">Dragon Ball Versus original ↗</a></footer></main><script>(function atlasPreview(){
 'use strict';
@@ -320,7 +328,7 @@ function block(parent,tag,cls,t){let n=el(tag,cls,t);parent.append(n);return n}
 function redact(v){let t=String(v??'');try{let k=localStorage.getItem('rpgGeminiKey');if(k)t=t.split(k).join('[CHAVE OCULTA]')}catch{}return t.replace(/AIza[0-9A-Za-z_-]{20,}/g,'[CHAVE OCULTA]').slice(0,500)}
 function failAction(label,e){window.AtlasErrorReport?.error('Versus 3D',label,e);msg('Falha em '+(label||'controle')+': '+redact(e?.message||e))}
 async function copySafe(t){try{await navigator.clipboard.writeText(t);return true}catch{}let a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:0;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
-function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.5.8\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
+function reportText(){return 'DRAGON BALL VERSUS 3D · BETA 1.5.9\nSetor: '+room+' · Terminal: '+(station||'nenhum')+'\n'+(window.AtlasErrorReport?.report('Versus 3D',notice)||'Diagnóstico indisponível. '+redact(notice))}
 async function checkGeminiConnection(model){
  const api=(localStorage.getItem('rpgGeminiKey')||'').trim();
  if(!api)throw new Error('Salve sua chave localmente antes de verificar.');
@@ -875,12 +883,12 @@ function originalLink(host){let a=block(host,'a','b-btn b-secondary','Abrir ferr
 function route(i,s=null){if(scene&&scene.id!==s?.id){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}room=i;scene=s;station=null;tab='write';notice='';restoreSelection();render();window.scrollTo(0,0)}
 function goHub(){if(scene){selectedSkills.clear();selectedEffects.clear();activeLook=null;currentEffect=null}if(roomCleanup){roomCleanup();roomCleanup=null}room=-1;scene=null;viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=true;hub.hidden=false;refresh();restoreSelection();mountHUD(hub,null);refreshPowerLook();window.scrollTo(0,0)}
 function render(){if(roomCleanup){roomCleanup();roomCleanup=null}refresh();viewToken++;urls.forEach(URL.revokeObjectURL);urls=[];root.replaceChildren();root.hidden=false;hub.hidden=true;let d=defs[room];root.style.setProperty('--room',d[2]);root.dataset.room=String(room);
-let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.5.8');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
-let world=block(root,'section','b-world');let space=block(world,'div','b-space');space.setAttribute('aria-hidden','true');block(space,'div','b-gridfloor');block(space,'div','b-gridwall');for(let i=0;i<5;i++){let ring=block(space,'div','b-ring');ring.style.setProperty('--i',i)}for(let i=0;i<6;i++){let p=block(space,'i','b-pillar');p.style.setProperty('--i',i)}
+let header=block(root,'header','b-header');header.append(button(scene?(room===4?'‹ Arena':'‹ Cenas'):'‹ Portais',()=>scene?route(room):goHub(),'b-btn b-secondary'));let brand=block(header,'div','b-brand','DRAGON BALL VERSUS');block(brand,'small','','BETA 1.5.9');let chars=arr(source.chars);if(chars.length>1){let sel=block(header,'select','b-select');sel.setAttribute('aria-label','Personagem da beta');for(let c of chars){let opt=block(sel,'option','',c.name);opt.value=c.id}sel.value=hero.id;sel.onchange=()=>{store.hero=sel.value;activeLook=null;currentEffect=null;selectedSkills.clear();selectedEffects.clear();save();refresh();route(room)}}else block(header,'span','b-char',hero.name);
+let world=block(root,'section','b-world'+(scene?' stage-room':''));let space=block(world,'div','b-space');space.setAttribute('aria-hidden','true');block(space,'div','b-gridfloor');block(space,'div','b-gridwall');for(let i=0;i<5;i++){let ring=block(space,'div','b-ring');ring.style.setProperty('--i',i)}for(let i=0;i<6;i++){let p=block(space,'i','b-pillar');p.style.setProperty('--i',i)}
 let intro=block(world,'div','b-intro');block(intro,'span','b-kicker',room===4?'ARENA DE TREINO':d[0].toUpperCase()+' / '+(scene?'NÚCLEO NARRATIVO':'SETOR 0'+(room+1)));block(intro,'h1','',scene?scene.name:d[3]);block(intro,'p','b-muted',scene?'Monte o cenário, escreva e encene no 3D.':d[4]);let spatial=block(world,'section','r-space');let body=block(world,'div','b-content r-console');body.hidden=!station;
 world.classList.toggle('r-focused',!!station);
 const closeStation=()=>{if(!station)return;station=null;body.hidden=true;world.classList.remove('r-focused');mountHUD(world,scene);if(roomCleanup?.exit)roomCleanup.exit();else render();};
-let stations=roomStations();roomCleanup=drawRoom(spatial,stations,hero.name,d[2],station,(st)=>{if(st.scene){route(0,st.scene);return}if(st.hud){let hud=world.querySelector('.g-hud');let ctl=hud?.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()});body.id='roomConsole';body.setAttribute('aria-label','Terminal interativo');mountHUD(world,scene);refreshPowerLook();if(!station){let quick=block(world,'nav','g-quick');quick.setAttribute('aria-label','Estações acessíveis');for(let st of stations.filter(st=>room!==4||!st.hud))quick.append(button(st.icon+' '+st.name,()=>{if(st.scene){route(0,st.scene);return}if(st.hud){let ctl=world.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}if(roomCleanup?.choose){roomCleanup.choose(st.id)}else{station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()}},'g-quick-btn'+(room===4&&st.id==='write'?' arena-primary':'')));}if(scene&&!station){
+let stations=roomStations();roomCleanup=drawRoom(spatial,stations,hero.name,d[2],station,(st)=>{if(st.scene){route(0,st.scene);return}if(st.hud){let hud=world.querySelector('.g-hud');let ctl=hud?.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()});body.id='roomConsole';body.setAttribute('aria-label','Terminal interativo');mountHUD(world,scene);refreshPowerLook();if(!station){let quick=block(world,'nav','g-quick');quick.setAttribute('aria-label','Estações acessíveis');for(let st of stations.filter(st=>room!==4||!st.hud))quick.append(button(st.icon+' '+(scene?({'received':'Recebidas','write':'Escrever','history':'Memórias','skills':'Arsenal'}[st.id]||st.name):st.name),()=>{if(st.scene){route(0,st.scene);return}if(st.hud){let ctl=world.querySelector(st.hud==='stats'?'.g-more':'.g-arsenal-toggle');ctl?.click();return}if(roomCleanup?.choose){roomCleanup.choose(st.id)}else{station=st.id;if(scene&&['received','write','history'].includes(st.id))tab=st.id;render()}},'g-quick-btn'+(room===4&&st.id==='write'?' arena-primary':''))); if(scene)Array.from(quick.children).forEach((node,i)=>node.setAttribute('aria-label',stations.filter(st=>room!==4||!st.hud)[i].name));}if(scene&&!station){
   const nav=world.querySelector('.g-quick');
   nav.append(button('◇ Montar cenário',()=>stageEditor(world,scene),'g-quick-btn scene-stage-edit'));
   nav.append(button('▶ Encenar no 3D',()=>{
@@ -896,7 +904,7 @@ let stations=roomStations();roomCleanup=drawRoom(spatial,stations,hero.name,d[2]
   const gear=button('⚙',()=>showSceneSettings(scene),'b-btn scene-settings-button');gear.title='Configuração da cena';gear.setAttribute('aria-label','Configuração da cena');shortcuts.append(gear);
  }
  bar.append(button('‹ Voltar ao 3D',closeStation,'b-btn b-secondary scene-close-terminal'))}
-if(!station){}else if(room===4&&station==='write'){if(scene)renderScene(body);else renderArenaPicker(body)}else if(station==='new'&&room===0&&!scene){let c=block(body,'section','b-card');block(c,'h2','','Nova cena');let label=block(c,'label','b-label','Nome da cena');let input=block(label,'input','b-input');input.type='text';input.placeholder='Ex.: Encontro em Sadala';let create=()=>{let name=input.value.trim();if(!name){msg('Informe o nome da cena.');return}let s={id:'b'+Date.now(),name,type:'Cena beta',hero:hero.id,log:[]};store.created.push(s);if(!save()){store.created.pop();return}route(0,s)};c.append(button('Criar e entrar na cena',create,'b-btn b-primary'));input.addEventListener('keydown',e=>{if(e.key==='Enter')create()})}else if(room===0&&scene){if(station==='skills'){statBox(body,scene);skillBar(body)}else renderScene(body)}else if(room===0)renderSceneList(body);else if(room===1){if(station==='lab'){renderLab(body);originalLink(body)}else{let f=block(body,'section','b-card');block(f,'h2','',hero.name);statBox(f,null);if(window.AtlasBulkArchive)window.AtlasBulkArchive.memory(f,hero,{analyze:memoryAI});if(hero.ficha){let dt=block(f,'details','b-extra');block(dt,'summary','','Ficha original (consulta)');block(dt,'pre','b-sheet',hero.ficha)}originalLink(body)}}
+if(!station){}else if(room===4&&station==='write'){if(scene)renderScene(body);else renderArenaPicker(body)}else if(station==='new'&&room===0&&!scene){let c=block(body,'section','b-card');block(c,'h2','','Nova cena');let label=block(c,'label','b-label','Nome da cena');let input=block(label,'input','b-input');input.type='text';input.placeholder='Ex.: Encontro em Sadala';block(c,'p','b-muted','Já vem com bonecos e objetos editáveis. O nome ajuda a escolher o ambiente.');let create=()=>{let name=input.value.trim();if(!name){msg('Informe o nome da cena.');return}let s=createStagedScene(name);if(s)route(0,s)};c.append(button('Criar e entrar na cena',create,'b-btn b-primary'));input.addEventListener('keydown',e=>{if(e.key==='Enter')create()})}else if(room===0&&scene){if(station==='skills'){statBox(body,scene);skillBar(body)}else renderScene(body)}else if(room===0)renderSceneList(body);else if(room===1){if(station==='lab'){renderLab(body);originalLink(body)}else{let f=block(body,'section','b-card');block(f,'h2','',hero.name);statBox(f,null);if(window.AtlasBulkArchive)window.AtlasBulkArchive.memory(f,hero,{analyze:memoryAI});if(hero.ficha){let dt=block(f,'details','b-extra');block(dt,'summary','','Ficha original (consulta)');block(dt,'pre','b-sheet',hero.ficha)}originalLink(body)}}
 else if(room===2){let s=read('atlasSeasonMissions1',{}),se=s.season,card=block(body,'section','b-card');block(card,'h2','',se?.name||'Nenhuma temporada carregada');if(se?.context)block(card,'p','b-muted',se.context);for(let m of arr(se?.missions)){let b=block(card,'div','b-entry');block(b,'strong','',m.name);block(b,'small','',m.description||'');block(b,'small','b-muted','Limite diário: '+(m.max??'—'))}if(station==='operations'){let entries=arr(s.entries).filter(e=>e.character===hero.id&&e.season===se?.id);block(card,'h2','','Registros de operações');for(let e of entries.slice(-15).reverse())block(card,'div','b-entry',(arr(se?.missions).find(m=>m.id===e.mission)?.name||'Missão')+' · '+(e.status||'rascunho')+' · '+(e.day||''));if(!entries.length)block(card,'p','b-muted','Nenhum registro encontrado para este personagem.')}block(card,'p','b-muted','Consulta da temporada. Realizações e recompensas continuam no Dragon Ball Versus original.');originalLink(body)}
 else if(room===3){let c=block(body,'section','b-card');block(c,'h2','','Conexões do personagem');let soc=station==='people'?arr(read('atlasFichas42',[])).map(e=>({name:String(e.parsed?.character||e.original||'Ficha cadastrada').slice(0,100)})):arr(hero.soc);for(let p of soc){let b=block(c,'div','b-entry');block(b,'strong','',typeof p==='string'?p:p.name||p.nick||p.character||'Contato');if(typeof p==='object'&&p.note)block(b,'small','',p.note)}if(!soc.length)block(c,'p','b-muted','Nenhum contato na ficha.');block(c,'p','b-muted','Consulta local. Não há sincronização multiplayer ou WhatsApp ao vivo.');originalLink(body)}
 else if(room===4){let c=block(body,'section','b-card');block(c,'h2','','Leitura tática');if(station==='stats')statBox(c,null);else skillBar(c);block(c,'p','b-muted','Os gastos e buffs cadastrados aparecem no status de treino. O 3D não calcula dano a outros personagens.');originalLink(body)}
@@ -906,10 +914,38 @@ const STAGE_PRESETS={
  arena:{label:'Arena de pedra',sky:'#122d45',horizon:'#4b748b',floor:'#38444d',light:'#7b93a0',accent:'#76dfcf',props:[['wall',-6,-4],['wall',6,-5],['rock',-4,5],['rock',5,4]]},
  forest:{label:'Floresta',sky:'#142c36',horizon:'#658979',floor:'#284332',light:'#557a50',accent:'#82d884',props:[['tree',-6,-5],['tree',6,-5],['tree',-6,1],['tree',6,2],['tree',-5,-5],['rock',4,5],['tree',-4,5]]},
  desert:{label:'Deserto',sky:'#593b4c',horizon:'#e6a171',floor:'#9a684e',light:'#d5a378',accent:'#ffcc88',props:[['rock',-6,-5],['rock',6,-5],['rock',-6,0],['rock',6,4],['rock',-5,4]]},
- space:{label:'Planeta cósmico',sky:'#1b1539',horizon:'#6d4790',floor:'#3a3155',light:'#736092',accent:'#d29eff',props:[['crystal',-6,-5],['crystal',6,-5],['crystal',-6,2],['crystal',6,4],['rock',-5,4]]}
+ space:{label:'Planeta cósmico',sky:'#1b1539',horizon:'#6d4790',floor:'#3a3155',light:'#736092',accent:'#d29eff',props:[['crystal',-6,-5],['crystal',6,-5],['crystal',-6,2],['crystal',6,4],['rock',-5,4]]},
+ namek:{label:'Namekusei',sky:'#168c54',horizon:'#b8ed78',floor:'#397f81',light:'#79bdac',accent:'#fbeb84',props:[['tree',-6,-4],['tree',6,-5],['rock',-6,4],['rock',6,3]]},
+ grok:{label:'Planeta Grok',sky:'#3b206c',horizon:'#c177dc',floor:'#403766',light:'#9078b8',accent:'#f098ff',props:[['crystal',-6,-4],['crystal',6,-6],['crystal',-6,3],['rock',6,4]]},
+ sadala:{label:'Sadala',sky:'#2864a2',horizon:'#f3ae86',floor:'#625358',light:'#9c8696',accent:'#ffd390',props:[['wall',-6,-5],['wall',6,-5],['rock',-6,4],['rock',6,2]]}
 };
 const STAGE_ROLES={player:['Jogador','#a4e8a3'],ally:['Aliado','#62d8ff'],enemy:['Inimigo','#ff7775'],npc:['Personagem / NPC','#ffd081'],narrator:['Narrador','#c1a9ed']};
-const STAGE_OBJECTS={tree:['Árvore','▲'],rock:['Rocha','◆'],crystal:['Cristal','✧'],wall:['Pilar','▥']};
+const STAGE_OBJECTS={tree:['Árvore','▲'],rock:['Rocha','◆'],crystal:['Cristal','✧'],wall:['Pilar','▥'],capsule:['Cápsula de viagem','▰'],orb:['Esfera do Dragão','★'],dummy:['Boneco de treino','♟'],arch:['Portal de Ki','◎'],plate:['Plataforma de torneio','▱']};
+const SCENE_KITS={
+ arena:{actors:[['Aliado de treino','ally',-2,0],['Rival de treino','enemy',2,-1]],props:[['plate',0,0],['dummy',-4,-2],['orb',4,1],['wall',4,-3]]},
+ forest:{actors:[['Batedor','ally',-2,0],['Rival da floresta','enemy',2,-1]],props:[['tree',-4,-2],['tree',4,-3],['rock',4,1],['orb',-4,2]]},
+ desert:{actors:[['Guia das dunas','ally',-2,0],['Lutador errante','enemy',2,-1]],props:[['rock',-4,-2],['wall',4,-3],['orb',4,1],['capsule',-4,2]]},
+ space:{actors:[['Piloto aliado','ally',-2,0],['Sentinela rival','enemy',2,-1]],props:[['capsule',-4,-2],['arch',0,-4],['crystal',4,-3],['orb',4,2]]},
+ namek:{actors:[['Guardião namekuseijin','ally',-2,0],['Invasor rival','enemy',2,-1]],props:[['orb',0,-3],['capsule',-4,-2],['rock',4,-3],['tree',4,2]]},
+ grok:{actors:[['Mago aliado','ally',-2,0],['Demônio rival','enemy',2,-1]],props:[['crystal',-4,-2],['arch',0,-4],['crystal',4,-3],['orb',4,2]]},
+ sadala:{actors:[['Guarda de Sadala','ally',-2,0],['Desafiante Saiyajin','enemy',2,-1]],props:[['plate',0,-1],['wall',-4,-2],['capsule',4,-3],['orb',4,2]]}
+};
+function guessStage(name){
+ const n=stageNorm(name);
+ for(const [pattern,preset] of [[/namek/,'namek'],[/grok|cristais/,'grok'],[/sadala|palacio/,'sadala'],[/deserto|dunas/,'desert'],[/floresta|bosque/,'forest'],[/espaco|nave|orbita|cosmico/,'space']])if(pattern.test(n))return preset;
+ return 'arena';
+}
+function stageKit(preset){
+ const k=SCENE_KITS[preset]||SCENE_KITS.arena,tag=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+ return {preset,player:{x:0,z:2},actors:k.actors.map(([name,role,x,z],i)=>({id:'kit-'+tag+'-a'+i,name,role,x,z,color:STAGE_ROLES[role][1],demo:true})),props:k.props.map(([kind,x,z],i)=>({id:'kit-'+tag+'-p'+i,kind,x,z}))};
+}
+function createStagedScene(name,preset){
+ const s={id:'b'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,type:'Cena beta',hero:hero.id,log:[]};
+ const k=key(s);
+ local(s).stage3d=stageKit(owns(SCENE_KITS,preset)?preset:guessStage(name));store.created.push(s);
+ if(save())return s;
+ store.created.pop();delete store.scenes[k];return null;
+}
 const STAGE_ACTIONS={walk:'Avançar',back:'Recuar',jump:'Saltar',fly:'Voar',dash:'Disparar',hit:'Golpear',beam:'Energia',aura:'Aura',shield:'Barreira',heal:'Cura',land:'Pousar'};
 const stageClamp=v=>Math.max(-5,Math.min(5,Math.round(Number(v)||0)));
 const stageName=(v,max=45)=>String(v??'').trim().replace(/\s+/g,' ').slice(0,max);
@@ -922,7 +958,7 @@ function stageState(s){
  const pos=m=>({x:stageClamp(m.x),z:stageClamp(m.z)});
  const player={id:'hero',name:hero.name,role:'hero',color:'#75e6c5',...pos(w.player||{x:0,z:2})};
  const actors=arr(w.actors).filter(a=>a&&typeof a.id==='string'&&a.id!=='hero'&&owns(STAGE_ROLES,a.role)&&stageName(a.name)).slice(0,10)
- .map(a=>({id:a.id,name:stageName(a.name),role:a.role,color:stageColor(a.color,STAGE_ROLES[a.role][1]),hp:storedSceneHp(a.hp),hpm:storedSceneHp(a.hpm),...pos(a)}));
+ .map(a=>({id:a.id,name:stageName(a.name),role:a.role,color:stageColor(a.color,STAGE_ROLES[a.role][1]),hp:storedSceneHp(a.hp),hpm:storedSceneHp(a.hpm),demo:!!a.demo,...pos(a)}));
  const props=arr(w.props).filter(a=>a&&typeof a.id==='string'&&owns(STAGE_OBJECTS,a.kind)).slice(0,14)
  .map(a=>({id:a.id,kind:a.kind,...pos(a)}));
  return {preset,player,actors,props};
@@ -966,6 +1002,15 @@ function stageEditor(world,s){
   body.replaceChildren();
   const type=select(body,'Ambiente',Object.entries(STAGE_PRESETS).map(([id,p])=>[id,p.label]),w.preset);
   type.onchange=()=>persist({...w,preset:type.value},STAGE_PRESETS[type.value].label+' salvo.');
+  const kit=block(body,'details','scene-stage-section');block(kit,'summary','','Kit do cenário');
+  block(kit,'small','b-muted','Adiciona personagens de exemplo e objetos do ambiente atual, sem substituir os seus.');
+  kit.append(button('Adicionar kit deste ambiente',()=>{
+   const k=stageKit(w.preset),keep=new Set(w.actors.map(a=>stageNorm(a.name))),props=new Set(w.props.map(a=>a.kind+':'+a.x+':'+a.z));
+   const actors=[...w.actors,...k.actors.filter(a=>!keep.has(stageNorm(a.name)))].slice(0,10);
+   const objects=[...w.props,...k.props.filter(a=>!props.has(a.kind+':'+a.x+':'+a.z))].slice(0,14);
+   if(actors.length===w.actors.length&&objects.length===w.props.length){note.textContent='O kit já está neste cenário ou não há espaço livre.';return}
+   persist({...w,actors,props:objects},'Kit adicionado. Os itens existentes foram mantidos.');
+  },'b-btn b-secondary'));
   const spawn=block(body,'details','scene-stage-section');
   block(spawn,'summary','','＋ Adicionar boneco');
   const inputLabel=block(spawn,'label','g-info-label','Nome do boneco');
@@ -1002,6 +1047,13 @@ function stageEditor(world,s){
   selection.onchange=()=>{selected=selection.value;draw();body.querySelector('.scene-stage-map')?.scrollIntoView({block:'nearest'});};
   const entry=entries.find(a=>a.id===selected);
   if(entry.role&&entry.role!=='hero'){
+   const nl=block(move,'label','g-info-label','Nome do participante'),nf=block(nl,'input','g-info-input');
+   nf.value=entry.name;nf.maxLength=45;
+   move.append(button('Salvar nome',()=>{
+    const name=stageName(nf.value);
+    if(!name||entries.some(a=>a.id!==entry.id&&a.name&&stageNorm(a.name)===stageNorm(name))){note.textContent='Escolha um nome não usado neste cenário.';return;}
+    persist({...w,actors:w.actors.map(a=>a.id===entry.id?{...a,name,demo:false}:a)},'Nome salvo.');
+   },'b-btn b-secondary'));
    const colorLabel=block(move,'label','scene-stage-color','Cor do boneco');
    const swatch=block(colorLabel,'input');swatch.type='color';swatch.value=entry.color;
    swatch.onchange=()=>persist({...w,actors:w.actors.map(a=>a.id===entry.id?{...a,color:stageColor(swatch.value,entry.color)}:a)},'Cor salva.',false);
@@ -1281,7 +1333,7 @@ function drawRoom(host,stations,name,color,active,onSelect,options={}){
  const n=stations.length, ps=stations.map((s,i)=>{let angle=n<=3?(-.95+i*1.9/Math.max(1,n-1)):(-2.3+i*4.6/(n-1));return {...s,x:4.2*Math.sin(angle),z:-4.2*Math.cos(angle),a:angle}});
  const current=ps.find(p=>p.id===active);if(current){ax=current.x*.66;az=current.z*.66;look=current;fp=1;host.dataset.view='first'}else host.dataset.view='third';
  function camera(){let targetYaw=look?-look.a:yaw;while(targetYaw-yaw>Math.PI)targetYaw-=Math.PI*2;while(targetYaw-yaw<-Math.PI)targetYaw+=Math.PI*2;let a=yaw+(targetYaw-yaw)*fp,b=pitch+(.025-pitch)*fp;
-let third=[16*Math.sin(yaw)*Math.cos(pitch),.55+16*Math.sin(pitch),16*Math.cos(yaw)*Math.cos(pitch)];let eye=[ax,1.64,az];return {x:third[0]+(eye[0]-third[0])*fp,y:third[1]+(eye[1]-third[1])*fp,z:third[2]+(eye[2]-third[2])*fp,a,b,f:Math.min(W/13,H/10.4)*16*(1-.12*fp)}}
+let third=[16*Math.sin(yaw)*Math.cos(pitch),.55+16*Math.sin(pitch),16*Math.cos(yaw)*Math.cos(pitch)];let eye=[ax,1.64,az];return {x:third[0]+(eye[0]-third[0])*fp,y:third[1]+(eye[1]-third[1])*fp,z:third[2]+(eye[2]-third[2])*fp,a,b,f:Math.min(W/(scene&&fp<.12?10.4:13),H/10.4)*16*(1-.12*fp)}}
 let cam=null;const NEAR=.25;
 function view(v){let c=cam||camera(),x=v[0]-c.x,y=v[1]-c.y,z=v[2]-c.z,side=x*Math.cos(c.a)-z*Math.sin(c.a),rad=x*Math.sin(c.a)+z*Math.cos(c.a);return {side,up:y*Math.cos(c.b)-rad*Math.sin(c.b),depth:-rad*Math.cos(c.b)-y*Math.sin(c.b)}}
 function screen(v){let c=cam||camera(),scale=c.f/Math.max(NEAR,v.depth);return{x:W*.5+v.side*scale,y:H*.54-v.up*scale,depth:v.depth,scale}}
@@ -1305,7 +1357,55 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
  let replay=null;
  const stageCaption=stageScene?block(host,'div','scene-stage-caption'):null;
  if(stageCaption){stageCaption.hidden=true;stageCaption.setAttribute('role','status');}
+ function stageTint(hex,k){
+  return '#'+[1,3,5].map(i=>Math.round(Math.min(255,parseInt(hex.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('');
+ }
+ function stageSolid(x,y,z,w,h,d,c,a=0){
+  const sa=Math.sin(a),ca=Math.cos(a);
+  const v=[[-w/2,0,-d/2],[w/2,0,-d/2],[w/2,0,d/2],[-w/2,0,d/2],[-w/2,h,-d/2],[w/2,h,-d/2],[w/2,h,d/2],[-w/2,h,d/2]].map(([u,v,t])=>[x+u*ca+t*sa,y+v,z-u*sa+t*ca]);
+  const normals=[[0,-1],[1,0],[0,1],[-1,0]];
+  [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]].forEach((indices,i)=>{
+   const at=indices.map(j=>v[j]);
+   if(i===4 ? cam.y<y+h : (cam.x-at[0][0])*(normals[i][0]*ca+normals[i][1]*sa)+(cam.z-at[0][2])*(-normals[i][0]*sa+normals[i][1]*ca)<=0)return;
+   poly(at,stageTint(c,[.72,.80,1,.65,1.14][i]),'#182237');
+  });
+ }
+ function stageLathe(x,z,rings,c,n=12){
+  const arr=rings.map(([y,r])=>ring(x,y,z,r,n));
+  for(let j=0;j<arr.length-1;j++)for(let i=0;i<n;i++){
+   const k=(i+1)%n,a=arr[j][i],b=arr[j][k];
+   if((cam.x-x)*(a[0]+b[0]-2*x)+(cam.z-z)*(a[2]+b[2]-2*z)<0)continue;
+   const hue=.62+.40*Math.sin((i+.5)*2*Math.PI/n+.62)**2+j/(arr.length*6);
+   poly([a,b,arr[j+1][k],arr[j+1][i]],stageTint(c,hue),'#24283b');
+  }
+ }
  function terrainProp(type,x,z,tone){
+  if(type==='plate'){
+   stageSolid(x,.026,z,3.10,.15,2.20,'#9aa1a3');
+   stageSolid(x,.175,z,2.94,.039,2.00,'#e0d4bc');
+   for(let dx of [-.98,0,.98])for(let dz of [-.66,0,.66])stageSolid(x+dx,.21,z+dz,.92,.024,.61,'#c4bac3');
+   return;
+  }
+  if(type==='capsule'){
+   stageLathe(x,z,[[.05,.32],[.19,.61],[.95,.62],[1.48,.48],[1.68,.14]],'#e8eef1');
+   stageSolid(x,.48,z+.51,.77,.59,.14,'#5794d7');
+   stageSolid(x-.40,.06,z+.20,.19,.17,.39,'#364a5b');stageSolid(x+.40,.06,z+.20,.19,.17,.39,'#364a5b');
+   return;
+  }
+  if(type==='orb'){
+   stageLathe(x,z,[[.03,.055],[.10,.25],[.28,.34],[.45,.26],[.59,.036]],'#ffb32d',12);
+   stageSolid(x-.07,.26,z+.30,.12,.10,.048,'#ed663b');return;
+  }
+  if(type==='dummy'){
+   stageSolid(x,0,z,.66,.15,.66,'#724b39');stageSolid(x,.13,z,.17,1.00,.17,'#b4794e');
+   stageSolid(x,.92,z,.47,.56,.37,'#cb9d66');stageSolid(x,1.48,z,.30,.28,.30,'#e6ac75');
+   stageSolid(x,1.20,z,.94,.13,.17,'#be8b65');return;
+  }
+  if(type==='arch'){
+   for(let side of [-1,1]){stageSolid(x+side*.83,0,z,.51,2.05,.48,'#513e78');stageSolid(x+side*.57,.18,z,.11,1.79,.20,tone);}
+   stageSolid(x,2.01,z,2.14,.32,.45,'#68578d');
+   const m=ring(x,.01,z,.7,20); poly(m,rgba(tone,.24),tone);return;
+  }
   if(type==='tree'){
    box(x,0,z,.26,1.5,.26,'#866752',.17);
    for(let j=0;j<3;j++){
@@ -1324,21 +1424,32 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   }
  }
  function stageAvatar(actor,pos,action){
-  const a=pos.angle??(actor.role==='hero'?Math.PI:.17),h=pos.h||0,x=pos.x,z=pos.z; 
-  const pulse=action?.pulse||0,walk=action?.kind==='walk'||action?.kind==='dash'||action?.kind==='back';
-  const sw=walk?Math.sin(pulse*14)*.22:0;
-  const push=['hit','beam','shield','heal'].includes(action?.kind)?Math.sin(pulse*Math.PI)*.38:0;
-  const avatarColor=actor.color, hair=actor.role==='hero'&&activeLook?.hair?activeLook.hair:action?.kind==='aura'&&action.gold?'#ffd634':'#28343d';
-  const b=(u,y,v,w,hh,d,c)=>box(x+u*Math.cos(a)+v*Math.sin(a),y+h,z-u*Math.sin(a)+v*Math.cos(a),w,hh,d,c,a);
-  glow([x,.03,z],avatarColor,.94);
-  b(-.20,.04,sw,.22,.64,.29,'#4a5c71');b(.20,.04,-sw,.22,.64,.29,'#4a5c71');
-  b(-.20,.01,.13+sw,.28,.17,.40,'#263744');b(.20,.01,.13-sw,.28,.17,.40,'#263744');
-  b(0,.65,0,.65,.66,.39,avatarColor);b(0,.65,.01,.67,.10,.43,'#e5bd71');
-  b(-.44,.76,-sw+.10,.23,.56,.28,'#687c91');b(.44,.76+push*.7,sw+push,.23,.52,.31,'#687c91');
-  b(0,1.32,0,.45,.42,.40,'#e7bd97');b(0,1.66,-.04,.50,.17,.45,hair);
-  const at=(u,y,v)=>[x+u*Math.cos(a)+v*Math.sin(a),y+h,z-u*Math.sin(a)+v*Math.cos(a)];
-  for(const [off,top] of [[-.17,1.99],[0,2.13],[.15,1.98]]){
-   poly([at(off-.11,1.72,-.10),at(off+.12,1.72,-.10),at(off-.07,top,-.17)],hair,rgba(avatarColor,.55));
+  const a=pos.angle??(actor.role==='hero'?.28:-.17),h=pos.h||0,x=pos.x,z=pos.z;
+  const pulse=action?.pulse||0,walking=['walk','dash','back'].includes(action?.kind);
+  const sw=walking?Math.sin(pulse*14)*.22:0;
+  const push=['hit','beam','shield','heal'].includes(action?.kind)?Math.sin(pulse*Math.PI)*.39:0;
+  const main=actor.role==='hero'?'#fa792c':actor.color,
+   armor=actor.role==='enemy',accent=armor?'#e6ba60':'#294f97',skin='#ffcfa5',
+   hair=(actor.role==='hero'&&activeLook?.hair)?activeLook.hair:(action?.kind==='aura'&&action.gold?'#ffdb39':'#22283e');
+  const pt=(u,y,v)=>[x+u*Math.cos(a)+v*Math.sin(a),h+y,z-u*Math.sin(a)+v*Math.cos(a)];
+  const b=(u,y,v,w,hh,d,c)=>{const q=pt(u,y,v);stageSolid(q[0],q[1],q[2],w,hh,d,c,a);};
+  b(-.16,.17,sw,.27,.64,.32,main);b(.16,.17,-sw,.27,.64,.32,main);
+  b(-.16,.02,.09+sw,.28,.25,.45,accent);b(.16,.02,.09-sw,.28,.25,.45,accent);
+  b(0,.72,0,.66,.68,.39,main);b(0,.73,.015,.70,.15,.43,accent);
+  if(armor){
+   b(0,.94,.16,.58,.37,.12,'#ebe8de');b(0,.90,.234,.32,.20,.05,accent);
+   b(-.37,1.20,0,.28,.18,.44,accent);b(.37,1.20,0,.28,.18,.44,accent);
+  }else{
+   b(-.16,1.20,.20,.20,.17,.052,accent);b(.15,1.03,.205,.16,.28,.053,accent);
+  }
+  b(-.43,.85,.06-sw,.22,.40,.26,skin);b(.43,.85+push*.5,.06+sw+push,.22,.40,.26,skin);
+  b(-.43,.84,.07-sw,.23,.14,.27,accent);b(.43,.84+push*.5,.07+sw+push,.23,.14,.27,accent);
+  b(0,1.36,0,.19,.14,.18,skin);b(0,1.49,0,.46,.42,.37,skin);
+  b(0,1.80,-.04,.52,.21,.43,hair);
+  for(const dx of [-.105,.105]){b(dx,1.66,.192,.113,.056,.028,'#faf0db');b(dx+.012,1.669,.208,.056,.043,.021,'#263b52');}
+  for(const [dx,tip,lean] of [[-.23,2.19,-.14],[-.10,2.37,-.10],[.04,2.29,.03],[.20,2.19,.14],[.28,2.04,.17]]){
+   const l=pt(dx-.12,1.83,.08),rr=pt(dx+.07,1.85,.08),back=pt(dx+.03,1.81,-.22),peak=pt(dx+lean,tip,-.13);
+   poly([l,rr,peak],hair,'#172237');poly([rr,back,peak],stageTint(hair,.74),'#182135');
   }
  }
  function makeStageReplay(clips){
@@ -1393,7 +1504,7 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   const sun=ctx.createRadialGradient(xp,yp,r*.25,xp,yp,r*1.85);
   sun.addColorStop(0,rgba(p.accent,.75));sun.addColorStop(1,rgba(p.accent,0));
   ctx.fillStyle=sun;ctx.fillRect(xp-r*1.9,yp-r*1.9,r*3.8,r*3.8);
-  if(st.preset==='space')for(let i=0;i<32;i++){ctx.fillStyle=rgba('#eedcff',.48);ctx.fillRect((i*5927%917)/917*W,(i*713%883)/883*H*.57,i%3===0?2:1,1);}
+  if(st.preset==='space'||st.preset==='grok')for(let i=0;i<32;i++){ctx.fillStyle=rgba('#eedcff',.48);ctx.fillRect((i*5927%917)/917*W,(i*713%883)/883*H*.57,i%3===0?2:1,1);}
   for(let j=0;j<2;j++){
    ctx.beginPath();ctx.moveTo(0,H*.56);
    for(let i=0;i<=12;i++){let x=i/12*W;ctx.lineTo(x,H*(.42+j*.055-Math.abs(Math.sin(i*1.73+yaw*.9+j))*(.12-j*.025)));}
@@ -1404,6 +1515,8 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
   for(let i=-6;i<=6;i+=2)for(let k=-6;k<=6;k+=2){
    poly([[i-1,.001,k-1],[i+1,.001,k-1],[i+1,.001,k+1],[i-1,.001,k+1]],rgba(p.light,((i+k)/2)%2?.17:.10),rgba(p.light,st.preset==='arena'?.44:.15));
   }
+  const fillFaces=()=>{for(const f of faces){ctx.beginPath();f.p.forEach((pt,i)=>i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y));ctx.closePath();ctx.fillStyle=f.fill;ctx.fill();if(f.stroke){ctx.strokeStyle=f.stroke;ctx.lineWidth=.8;ctx.stroke();}}};
+  fillFaces();faces=[];
   for(const [kind,x,z] of p.props)terrainProp(kind,x,z,p.accent);
   for(const obj of st.props)terrainProp(obj.kind,obj.x,obj.z,p.accent);
   const motion=stageMotion(t),row=motion.row,u=motion.progress,q=reduced?Number(u>.5):u*u*(3-2*u);
@@ -1415,6 +1528,9 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
     const arc=reduced?0:row.kind==='jump'?Math.sin(q*Math.PI)*1.15:0;
     const impact=row.kind==='hit'&&!reduced?Math.sin(q*Math.PI)*.48:0;
     pos={x:old.x+(end.x-old.x)*q+Math.sin(row.angle)*impact,z:old.z+(end.z-old.z)*q+Math.cos(row.angle)*impact,h:old.h+(end.h-old.h)*q+arc,angle:row.angle};
+   }
+   const shadow=project([pos.x,.03,pos.z]);if(shadow.depth>=NEAR){
+    ctx.beginPath();ctx.ellipse(shadow.x,shadow.y,Math.max(3,shadow.scale*.48),Math.max(2,shadow.scale*.17),0,0,Math.PI*2);ctx.fillStyle='#15203180';ctx.fill();
    }
    stageAvatar(actor,pos,acting?{kind:row.kind,pulse:u,gold:/super saiyajin|\bssj\b/i.test(row.excerpt)}:null);
    return {actor,pos,acting};
@@ -1436,12 +1552,15 @@ function clip(v){let out=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.l
     ctx.beginPath();ctx.arc(xy.x,xy.y,size,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=2.1;ctx.stroke();
    }
   }
+  const nameTags=[];
   for(const {actor,pos} of posed){
    const pt=project([pos.x,(pos.h||0)+2.42,pos.z]);if(pt.depth<NEAR)continue;
-   ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-   const title=actor.role==='hero'?actor.name:actor.name+' · '+STAGE_ROLES[actor.role][0];
-   const w=Math.min(ctx.measureText(title).width+14,Math.max(80,W*.52));
+   ctx.font=(W<480?'600 11':'600 12')+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+   const title=actor.role==='hero'||W<480?actor.name:actor.name+' · '+STAGE_ROLES[actor.role][0];
+   const w=Math.min(ctx.measureText(title).width+14,Math.max(78,W*.46));
    const x=Math.max(w/2+3,Math.min(W-w/2-3,pt.x));
+   for(let j=0;j<5;j++){const hit=nameTags.find(t=>Math.abs(t.x-x)<(t.w+w)/2+3&&Math.abs(t.y-pt.y)<28);if(!hit)break;pt.y=hit.y-29;}
+   nameTags.push({x,y:pt.y,w});
    ctx.fillStyle='#0a1520e8';ctx.fillRect(x-w/2,pt.y-9,w,18);ctx.fillStyle=actor.color;ctx.fillText(title,x,pt.y,w-8);
    const v=actor.id==='hero'?pc:actor, hp=sceneHpNumber(v?.hp),max=sceneHpNumber(v?.hpm);
    if(hp!==null&&!Number.isNaN(hp)){
@@ -1513,7 +1632,7 @@ dirty=true}if(dirty||(!reduced&&fp<.68&&t-lastFxFrame>=34&&(t<arenaPulse||t<(cur
  cleanup.choose=id=>{let p=ps.find(x=>x.id===id);if(p)choose(p)};cleanup.exit=()=>{if(dead||!fp)return;anim={kind:'exit',p:look,start:null};host.dataset.view='transition';buttons.forEach(b=>b.disabled=true);dirty=true};return cleanup;
 }
 function memoryAI(prompt){return callGemini(prompt,null,210000,8192,()=>false)}
-function renderSceneList(host){let list=readScenes();let tools=block(host,'div','b-actions');tools.append(button('+ Nova cena',()=>{let name=prompt('Nome da nova cena');if(!name?.trim())return;let s={id:'b'+Date.now(),name:name.trim(),type:'Cena beta',hero:hero.id,log:[]};store.created.push(s);save();route(0,s)},'b-btn b-primary'),button('Atualizar lista',render));if(window.AtlasBulkArchive)tools.append(button('🧠 Revisar e arquivar todas as cenas',()=>{if(busy.size)return msg('Aguarde a geração em andamento antes de arquivar.');if(!save())return;window.AtlasBulkArchive.confirmArchive(hero.id,{analyze:memoryAI})},'b-btn b-secondary'));let active=list.filter(s=>!s.archived&&!s.closed&&!s.finished&&!['closed','done','finished','archived','encerrada','finalizada','concluída'].includes(String(s.status||'').toLowerCase()));block(host,'p','b-muted',active.length+' cena(s) disponível(is) · dados locais, não conexão ao vivo');let grid=block(host,'div','b-portals');for(let s of active){let b=button('',()=>route(0,s),'b-portal');block(b,'span','b-portal-gem','✦');block(b,'strong','',s.name||'Cena sem nome');block(b,'small','',s.type||'Cena');block(b,'small','b-muted',s._origin?'Dragon Ball Versus original · leitura':'Criada na beta');grid.append(b)}if(!active.length)block(grid,'p','b-muted','Nenhuma cena disponível para este personagem. Crie uma cena de teste ou abra o Dragon Ball Versus original para conferir suas histórias.');}
+function renderSceneList(host){let list=readScenes();let tools=block(host,'div','b-actions');tools.append(button('+ Nova cena',()=>{let name=prompt('Nome da nova cena');if(!name?.trim())return;let s=createStagedScene(name.trim());if(s)route(0,s)},'b-btn b-primary'),button('Atualizar lista',render));if(window.AtlasBulkArchive)tools.append(button('🧠 Revisar e arquivar todas as cenas',()=>{if(busy.size)return msg('Aguarde a geração em andamento antes de arquivar.');if(!save())return;window.AtlasBulkArchive.confirmArchive(hero.id,{analyze:memoryAI})},'b-btn b-secondary'));let active=list.filter(s=>!s.archived&&!s.closed&&!s.finished&&!['closed','done','finished','archived','encerrada','finalizada','concluída'].includes(String(s.status||'').toLowerCase()));block(host,'p','b-muted',active.length+' cena(s) disponível(is) · dados locais, não conexão ao vivo');let grid=block(host,'div','b-portals');for(let s of active){let b=button('',()=>route(0,s),'b-portal');block(b,'span','b-portal-gem','✦');block(b,'strong','',s.name||'Cena sem nome');block(b,'small','',s.type||'Cena');block(b,'small','b-muted',s._origin?'Dragon Ball Versus original · leitura':'Criada na beta');grid.append(b)}if(!active.length)block(grid,'p','b-muted','Nenhuma cena disponível para este personagem. Crie uma cena de teste ou abra o Dragon Ball Versus original para conferir suas histórias.');}
 function arenaSelection(){
  const display=root.querySelector('.arena-selection');
  if(!display)return;
@@ -1613,7 +1732,7 @@ function renderArenaPicker(host){
  const label=block(card,'label','b-label','Nome da cena nova');
  const input=block(label,'input','b-input');input.type='text';input.placeholder='Ex.: Treino do Melinor';input.maxLength=90;
  const open=s=>{scene=s;station='write';tab='write';notice='';restoreSelection();render()};
- const create=()=>{const name=input.value.trim()||'Treino de '+hero.name;const s={id:'b'+Date.now(),name,type:'Cena beta',hero:hero.id,log:[]};store.created.push(s);if(!save()){store.created.pop();return}open(s)};
+ const create=()=>{const name=input.value.trim()||'Treino de '+hero.name;const s=createStagedScene(name);if(s)open(s)};
  const actions=block(card,'div','b-actions');actions.append(button('Criar e escrever',create,'b-btn b-primary'));
  input.addEventListener('keydown',e=>{if(e.key==='Enter')create()});
  const recent=readScenes().filter(s=>!s.archived&&!s.closed&&!s.finished&&!['closed','done','finished','archived','encerrada','finalizada','concluída'].includes(String(s.status||'').toLowerCase())).reverse().slice(0,4);
@@ -1830,7 +1949,7 @@ else{field(center,'Sua intenção',l.idea,v=>{l.idea=v;save()},'O que seu person
  const world=root.querySelector('.b-world');if(world)stageEditor(world,s);
  },'b-btn b-secondary'),button('Salvar no histórico' ,()=>{if(!l.output.trim())return msg('Escreva ou gere uma cena primeiro.');if(l.history.at(-1)?.text===l.output)return msg('Esta versão já está no histórico.');l.history.push({text:l.output,at:Date.now()});save();msg('Salvo na beta.')}));}
 let right=block(chamber,'aside','b-card b-side b-info');block(right,'div','b-kicker','CANAL NARRATIVO');block(right,'strong','',s.name);block(right,'small','b-muted',s._origin?'Cena importada para consulta':'Cena exclusiva da beta');block(right,'p','b-muted','Os rascunhos não mexem no status. As ativações no 3D alteram só o status desta cena, não a ficha original.');skillBar(host)}
-document.querySelector('.preview').textContent='BETA 1.5.8';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
+document.querySelector('.preview').textContent='BETA 1.5.9';document.querySelector('.footer span').textContent='Beta independente · leitura local do ATLAS · sem alterar o original.';document.querySelector('.intro p').textContent='Toque em um portal para entrar no seu ambiente 3D.';document.querySelector('.hero-tag small').textContent='AVATAR DO HUB';
 refresh();restoreSelection();document.querySelector('.hero-tag').firstChild.textContent=String(hero.name||'Personagem').toUpperCase();mountHUD(hub,null);refreshPowerLook();let toast=block(document.body,'div','g-toast');toast.id='versusToast';toast.hidden=true;toast.setAttribute('role','status');document.body.append(button('⚙ IA / Erros',diagnostics,'g-debug-button'));window.addEventListener('error',e=>{if(e.error)failAction('JavaScript',e.error)});window.addEventListener('unhandledrejection',e=>failAction('ação assíncrona',e.reason));
 for(let parent of [$('labels'),$('nav')])parent.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let i=Array.from(parent.children).indexOf(b);if(i<0||i>5)return;e.preventDefault();e.stopImmediatePropagation();if(window.atlasTravel)window.atlasTravel(i,()=>route(i));else route(i)},true);
 document.addEventListener('keydown',e=>{if(!root.hidden&&e.key==='Escape'&&!['TEXTAREA','INPUT','SELECT'].includes(document.activeElement?.tagName)){if(document.querySelector('.g-debug-panel')){document.querySelector('.g-debug-panel').remove()}else if(document.querySelector('.g-info-overlay')){document.querySelector('.g-info-overlay').remove()}else if(station){document.querySelector('.scene-close-terminal')?.click()}else if(scene)route(0);else goHub()}});
