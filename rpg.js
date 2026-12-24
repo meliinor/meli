@@ -65,7 +65,7 @@ if(window.AtlasManualAI&&window.AtlasManualAI.consumeManual()){
 }
 var sample=await claude.use("sample");if(!sample)throw new Error('Nenhuma IA conectada. Use a opção manual pelo ChatGPT.');
 var r=await sample(pers(p),{cache:false,onText:function(e){out.textContent=e.text;cnt()}});
-var tx=r.text,L=limV();if(L&&sceneAmount(tx)>L&&!flowDraft){msg.textContent="Passou do limite, encurtando…";try{var r2=await sample(pers("Encurte a cena abaixo para no máximo "+L+" "+sceneUnit()+" no total, mantendo o mesmo formato (linha Melinor no começo e no fim, narração entre _ _, falas entre * *, primeira pessoa, status atual no final) e os mesmos fatos. Responda só com a cena.\n\n"+tx),{cache:false});if(sceneAmount(r2.text)<sceneAmount(tx))tx=r2.text}catch(e2){}msg.textContent=""}if(!String(tx||"").trim())throw new Error("O Gemini devolveu uma cena vazia.");tx=addSt(tx);out.textContent=tx;cnt();cp.style.display="block";document.getElementById("sv").style.display=flowDraft?"none":"block";lastNar=nar;if(flowDraft)atlasFlow.generated(flowDraft,tx);if(flowDraft&&L&&sceneAmount(tx)>L)msg.textContent="Cena gerada, mas ultrapassou o limite configurado. Você pode copiar e editar antes de enviar."}catch(e){var errorText=e&&e.message?e.message:'Não deu certo agora. Tente de novo em instantes.';msg.textContent='Erro ao gerar: '+errorText;out.style.display='none';if(window.AtlasManualAI&&typeof p==='string'&&/503|sobrecarreg|capacidade temporária|tempo.*esgotado|nenhuma ia conectada/i.test(errorText)){
+var tx=r.text,L=limV();if(L&&sceneAmount(tx)>L&&!flowDraft){msg.textContent="Passou do limite, encurtando…";try{var r2=await sample(pers("Encurte a cena abaixo, mantendo o mesmo formato e os mesmos fatos. "+sceneLimitInstruction(L,sceneUnit())+" Não escreva status, o aplicativo adiciona o bloco automaticamente. Responda só com a cena.\n\n"+tx),{cache:false});if(sceneAmount(r2.text)<sceneAmount(tx))tx=r2.text}catch(e2){}msg.textContent=""}if(!String(tx||"").trim())throw new Error("O Gemini devolveu uma cena vazia.");tx=addSt(tx);out.textContent=tx;cnt();cp.style.display="block";document.getElementById("sv").style.display=flowDraft?"none":"block";lastNar=nar;if(flowDraft)atlasFlow.generated(flowDraft,tx);if(flowDraft&&L&&sceneAmount(tx)>L)msg.textContent="Cena gerada, mas ultrapassou o limite configurado. Você pode copiar e editar antes de enviar."}catch(e){var errorText=e&&e.message?e.message:'Não deu certo agora. Tente de novo em instantes.';msg.textContent='Erro ao gerar: '+errorText;out.style.display='none';if(window.AtlasManualAI&&typeof p==='string'&&/503|sobrecarreg|capacidade temporária|tempo.*esgotado|nenhuma ia conectada/i.test(errorText)){
   window.AtlasManualAI.show(pers(p),acceptManualScene);msg.textContent+=' Para continuar agora, use o modo alternativo abaixo.';
 }}
 go.disabled=false});
@@ -138,7 +138,7 @@ function sceneParamsInit(){
     l.insertAdjacentElement('afterend',u);
     var label=document.createElement('label');label.htmlFor='sceneUnit';label.textContent='Contar limite por';u.insertAdjacentElement('beforebegin',label);
     u.addEventListener('change',function(){sceneParamsCapture();sv2();cnt()});
-    l.previousElementSibling.textContent='Limite da cena (0 = sem limite)';
+    l.previousElementSibling.textContent='Limite de narração e falas (0 = sem limite)';
   }
   var hint=document.getElementById('scenePrefsHint');
   if(!hint){hint=document.createElement('p');hint.id='scenePrefsHint';hint.className='hint';hint.style.cssText='margin:6px 0 12px;font-weight:600';
@@ -275,12 +275,72 @@ document.body.appendChild(nav);var t="p0";try{t=localStorage.getItem("rpgTab")||
 function oppList(){return S.opp=S.opp||[]}
 function limV(){var v=parseInt(document.getElementById("lim").value);return v>0?v:0}
 function sceneUnit(){var e=document.getElementById("sceneUnit");return e&&e.value==="linhas"?"linhas":"caracteres"}
-function sceneAmount(text){var t=String(text||"");return !t?0:sceneUnit()==="linhas"?t.split(/\r?\n/).length:t.length}
-function cnt(){var c=document.getElementById("cnt"),n=sceneAmount(out.textContent),L=limV();c.textContent=n+(L?" / "+L:"")+" "+sceneUnit()+(L&&n>L?" · passou do limite":"");c.style.color=L&&n>L?"#d33":""}
-function extraTxt(){var t="",L=limV(),o=oppList().filter(function(x){return x.id===S.oSel})[0];if(L)t+=" Limite: a cena inteira deve ter no máximo "+L+" "+sceneUnit()+" (incluindo o status final).";if(o)t+="\n\nOponente (use só como contexto, nunca decida o que ele faz):\n"+o.t;return t}
+/* Contador único: somente o conteúdo de narração/fala, nunca o envelope da ficha. */
+function sceneBodyLines(text,character,sceneName){
+ var src=String(text||"").replace(/\r\n?/g,"\n"),lines=src.split("\n");
+ if(!src.trim()||src.trim()==="…"||src.trim()==="...")return [];
+ var meta=character?.atlasFormat?.analyzed||{};
+ function key(v){return String(v||"").normalize("NFKC").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,"").trim().toLocaleLowerCase("pt-BR")}
+ var titles=new Set([character?.name,sceneName,meta.header,meta.footer].map(key).filter(Boolean));
+ var marked=/^(?:[_*~](?=\S)|>\s*\S|[—–]\s+\S|(?:Narra(?:ç|c)[ãa]o|Fala|Diálogo)\s*:)/i;
+ var statTitle=key(meta.statusHeading),inStatus=false,body=[],first=lines.findIndex(l=>l.trim()),last=lines.findLastIndex(l=>l.trim());
+ function isStatusHeading(t){var k=key(t);return !!k&&(k===statTitle||/^(?:status(?:\s+(?:puro|atual|final|de\s+combate|base|do\s+personagem))?|atributos(?:\s+(?:atuais|finais|de\s+combate))?)$/i.test(k.split(/\s*\(/)[0]))}
+ function isStatLine(t){
+  var plain=t.replace(/^[^\p{L}\p{N}]+/u,"").replace(/\*{1,3}|_{1,3}/g,"");
+  return /^(?:HP|Ki|Vida|Energia|Velocidade|Dano\s*(?:F[ií]sic[oa]|de\s*Ki)|Defesa\s*(?:F[ií]sic[oa]|de\s*Ki)|ATQ\s*[FK]|DEF\s*[FK])\s*:\s*[-+−]?\s*\d/i.test(plain)||
+   /^(?:Buffs?\s*ativos?|Transforma(?:ç|c)[ãa]o(?:\s+ativa)?|Itens\s*em\s*uso|Ki\s*gasto(?:\s*nesta\s*cena)?|Ki\s*restante|Poderes\s*ativos?)\s*:/i.test(plain);
+ }
+ function decoration(t){return !/[\p{L}\p{N}]/u.test(t)&&!/[!?]/.test(t)}
+ function titleAtStart(t,i){
+  if(i!==first)return false;
+  if(/^(?:#{1,6}\s+|(?:t[ií]tulo|cena)\s*:)/i.test(t))return true;
+  // Um título desconhecido só é inferido se estiver em linha própria, antes de texto marcado.
+  if(t.length>100||/[.!?…,;:]$/.test(t)||i+1>=lines.length||lines[i+1].trim())return false;
+  if(!lines.slice(i+1).some(l=>marked.test(l.trim())))return false;
+  if(marked.test(t))return false;
+  var letters=t.match(/\p{L}+/gu)||[];
+  return letters.length>0&&(t===t.toLocaleUpperCase("pt-BR")||/^[^\p{L}\p{N}\s]/u.test(t)||letters.filter(w=>/^\p{Lu}/u.test(w)).length>=Math.max(2,Math.ceil(letters.length/2)));
+ }
+ function unmark(t){
+  var v=t.replace(/^(?:>\s*|[—–]\s+|(?:Narra(?:ç|c)[ãa]o|Fala|Diálogo|Pensamento)\s*:\s*)/i,"");
+  for(var n=0;n<3;n++)v=v.replace(/(\*{1,3}|_{1,3}|~{1,2})(\S(?:.*?\S)?)\1/g,"$2").replace(/^[*_~]+(?=\S)|(?<=\S)[*_~]+$/g,"");
+  v=v.replace(/^(?:>\s*|[—–]\s+|(?:Narra(?:ç|c)[ãa]o|Fala|Diálogo|Pensamento)\s*:\s*)/i,"");
+  var colon=v.indexOf(":");if(colon>0&&key(v.slice(0,colon))===key(character?.name))v=v.slice(colon+1);
+  return v.trim();
+ }
+ for(var i=0;i<lines.length;i++){
+  var t=lines[i].trim();if(!t)continue;
+  if(isStatusHeading(t)){inStatus=true;continue}
+  if(!marked.test(t)&&/^(?:narração|narracao|fala|diálogo|dialogo|pensamento|cena|título|titulo)$/.test(key(t)))continue;
+  if(isStatLine(t)){inStatus=true;continue}
+  if(titles.has(key(t))&&(i===first||i===last||inStatus))continue;
+  if((decoration(t)&&!marked.test(t))||titleAtStart(t,i))continue;
+  // Depois do status, retome a narração se ela foi colocada após a ficha.
+  if(inStatus){
+   if(marked.test(t)&&!/^[-*]\s/.test(t))inStatus=false;
+   else if(i>0&&!lines[i-1].trim()&&!/^[^\p{L}\p{N}]*[\p{L}\p{N}][^:]{0,70}:/u.test(t))inStatus=false;
+   else continue;
+  }
+  var clean=unmark(t);if(clean&&!/^[_*~`]+$/.test(clean))body.push(clean);
+ }
+ return body;
+}
+function sceneAmount(text,unit,character,sceneName){
+ if(!character&&typeof cc==="function")character=cc();
+ if(sceneName===undefined&&typeof S!=="undefined")sceneName=(S.scenes||[]).find(s=>s.id===S.act)?.name;
+ var body=sceneBodyLines(text,character,sceneName);
+ return (unit||sceneUnit())==="linhas"?body.length:body.reduce((sum,line)=>sum+Array.from(line).length,0);
+}
+function sceneCountLabel(text,unit,limit){
+ var u=unit||sceneUnit(),L=limit===undefined?limV():Number(limit)||0,n=sceneAmount(text,u);
+ return n+(L?" / "+L:"")+" "+u+" de narração e falas"+(L&&n>L?" · passou do limite":"");
+}
+function sceneLimitInstruction(L,unit){return "Limite: no máximo "+L+" "+unit+" somente de narração e falas. Não conte título, nome do personagem, status, atributos em bloco, ornamentos, marcadores de formatação ou linhas vazias. "+(unit==="linhas"?"Conte somente as linhas não vazias do corpo, pelas quebras de linha.":"Conte os caracteres visíveis do corpo, incluindo espaços internos e pontuação, sem contar as quebras de linha.")}
+function cnt(){var c=document.getElementById("cnt"),n=sceneAmount(out.textContent),L=limV();if(c){c.textContent=sceneCountLabel(out.textContent);c.style.color=L&&n>L?"#d33":""}}
+function extraTxt(){var t="",L=limV(),o=oppList().filter(function(x){return x.id===S.oSel})[0];if(L)t+=" "+sceneLimitInstruction(L,sceneUnit());if(o)t+="\n\nOponente (use só como contexto, nunca decida o que ele faz):\n"+o.t;return t}
 function updFicha(f,L,X){var nx=L<150?cost(L+1):0,r=rk(L);f=/[Ll]evel\s*\d+/.test(f)?f.replace(/([Ll]evel)\s*\d+/,"$1 "+L):f+"\nLevel "+L;f=f.replace(/Rank\s*[A-Z]{1,2}(-\d\+*)?/,"Rank "+r);f=f.replace(/XP\s*[\d.]+(\s*\/\s*[\d.]+)?/,"XP "+X+(nx?"/"+nx:""));return f}
 var rw=document.getElementById("modo").closest(".row"),lw=el("div"),li=el("input");
-lw.appendChild(el("label","Limite da cena (0 = sem limite)"));li.id="lim";li.type="number";li.min="0";li.inputMode="numeric";li.placeholder="Ex.: 1500";li.value=S.lim==null?"":S.lim;li.oninput=function(){S.lim=li.value.trim()===""?null:Math.max(0,parseInt(li.value)||0);sv2()};lw.appendChild(li);
+lw.appendChild(el("label","Limite de narração e falas (0 = sem limite)"));li.id="lim";li.type="number";li.min="0";li.inputMode="numeric";li.placeholder="Ex.: 1500";li.value=S.lim==null?"":S.lim;li.oninput=function(){S.lim=li.value.trim()===""?null:Math.max(0,parseInt(li.value)||0);sv2();cnt()};lw.appendChild(li);
 var lc=el("div","","chips");lc.style.marginTop="8px";[500,1000,1500,2500,4000].forEach(function(n){var b=el("button",String(n),"chip q");b.type="button";b.onclick=function(){li.value=n;li.oninput()};lc.appendChild(b)});lw.appendChild(lc);rw.parentNode.insertBefore(lw,rw.nextSibling);
 var ct=el("p","","hint");ct.id="cnt";out.parentNode.insertBefore(ct,out.nextSibling);
 var op=el("div"),gb=document.getElementById("go");gb.parentNode.insertBefore(op,gb);
@@ -358,7 +418,7 @@ pc.appendChild(el("label","Especificações do inimigo"));var sp=el("textarea");
 var hm=el("p","Salvo automaticamente para as próximas lutas contra este inimigo.","hint");pc.appendChild(hm);
 ni.oninput=function(){P.nome=ni.value;var e=S.em[ni.value.trim().toLowerCase()];sp.value=e?e.t:"";sv2()};
 sp.oninput=function(){var k=P.nome.trim().toLowerCase();if(k)S.em[k]={n:P.nome.trim(),t:sp.value};sv2()}}
-extraTxt=function(){var t="",L=limV(),P=pars(),o=oppList().filter(function(x){return x.id===S.oSel})[0];if(L)t+=" Limite: a cena inteira deve ter no máximo "+L+" "+sceneUnit()+" (incluindo o status final).";if(o)t+="\n\nOponente (use só como contexto, nunca decida o que ele faz):\n"+o.t;
+extraTxt=function(){var t="",L=limV(),P=pars(),o=oppList().filter(function(x){return x.id===S.oSel})[0];if(L)t+=" "+sceneLimitInstruction(L,sceneUnit());if(o)t+="\n\nOponente (use só como contexto, nunca decida o que ele faz):\n"+o.t;
 if(P.cuid.trim())t+="\n\nCuidados a se tomar nesta cena (obedeça): "+P.cuid.trim();
 if(P.luta){t+="\n\nÉ uma luta."+(P.nome.trim()?" Inimigo: "+P.nome.trim()+".":"");var e=S.em[P.nome.trim().toLowerCase()];if(e&&e.t.trim())t+=" Especificações do inimigo (só contexto, nunca decida o que ele faz): "+e.t.trim()}return t}
 drawAll=function(){drawBar();drawChar();drawSoc();drawOpp();drawPick();drawPar();var l2=document.getElementById("lim");if(l2)l2.value=S.lim==null?"":S.lim}

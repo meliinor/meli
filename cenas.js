@@ -18,7 +18,7 @@ main.innerHTML=`
   <section id="csReceivedCard" class="cs-card"><h3>1. O que aconteceu?</h3><p class="cs-sub">Cole a narração ou a mensagem recebida. Na próxima etapa, você escreve o que o seu personagem faz.</p><div id="csReceivedFields"></div></section>
   <section id="csExampleCard" class="cs-card"><h3 id="csExampleHeading">2. Sua cena de exemplo</h3><p class="cs-sub">Escreva uma versão curta da ação ou da fala do seu personagem. A IA vai desenvolver o <strong>seu texto</strong>, mantendo as decisões e o estilo.</p><div id="csExampleFields"></div></section>
   <section id="csMakeCard" class="cs-actions"><div id="csMakeFields"></div><p class="cs-sub">O texto gerado vira um rascunho. Revise no editor antes de copiar para o WhatsApp.</p></section>
-  <section id="csResult" class="cs-card cs-result"><h3 id="csResultTitle">Minha resposta</h3><div id="csResultFields"></div>
+  <section id="csResult" class="cs-card cs-result"><h3 id="csResultTitle">Minha resposta</h3><div id="csResultFields"></div><p id="csResultCount" class="cs-sub cs-body-count" aria-live="polite"></p>
    <section id="csRetryCard" class="cs-retry" aria-label="Refazer cena com feedback">
     <div class="cs-retry-head"><strong>🔄 Não gostei da cena?</strong><span>Refaça sem perder o que já escreveu</span></div>
     <div id="csRetryConfig" class="cs-retry-config">
@@ -107,6 +107,7 @@ const style=document.createElement('style');style.id='atlasStudio49Css';style.te
 #atlasStudio49 #csHistory .af-turn summary{cursor:pointer;font-size:.82rem;font-weight:800}
 #atlasStudio49 #csHistory .af-turn button{width:100%;margin:5px 0;padding:10px;border-radius:10px}
 #atlasStudio49 .cs-pending{white-space:pre-wrap;background:var(--soft,#edf3ed);border-radius:12px;padding:12px;border:1px solid var(--bd,#dbe4db);margin-bottom:10px}
+#atlasStudio49 .cs-body-count{font-weight:800;margin:10px 0 0;color:var(--tx,#264732)}
 #atlasStudio49 .cs-retry{margin-top:15px;padding:14px;border:1px solid var(--bd,#c9dbc9);border-radius:14px;background:var(--soft,#f3f7f1)}
 #atlasStudio49 .cs-retry-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin:0 0 12px}
 #atlasStudio49 .cs-retry-head strong{font-size:.95rem}
@@ -216,7 +217,7 @@ function refresh(){const s=cur(),c=char(),f=s?.atlasFlow;
  if(tab==='history')drawExtras();
 }
 
-// ATLAS 1.0.2: refazer a MESMA parte usando os parâmetros atuais, sem duplicar controles ou perder versões.
+// ATLAS 1.0.3: refazer a MESMA parte usando os parâmetros atuais, sem duplicar controles ou perder versões.
 const retryBox=$('csRetryCard'),retryInput=$('csRetryFeedback'),retryButton=$('csRetryGo'),retryManual=$('csRetryManual'),retryStatus=$('csRetryStatus');
 let retryBusy=false,retryActiveKey='',retryNoteTimer=null;
 function retryTurn(){const s=cur(),f=s?.atlasFlow,t=f?.turns?.[f.turns.length-1];return f&&t&&['decidir','finalizada'].includes(f.stage)?{s,f,t,index:f.turns.length-1}:null}
@@ -241,15 +242,12 @@ function syncRetrySettings(){
   if(retryOptions.parentElement!==$('csSettingsFields'))$('csSettingsFields').appendChild(retryOptions);
   if(retrySummary)retrySummary.textContent=normalSummary;
  }
- $('csRetryLimitHint').textContent=$('sceneUnit')?.value==='linhas'?'A contagem usa as quebras de linha do texto. 0 = sem limite.':'O limite inclui o status se ele estiver ligado. 0 = sem limite.';
+ $('csRetryLimitHint').textContent='Somente narração e falas. Nome, título, status, marcadores e linhas vazias não contam. 0 = sem limite.';
 }
 function retryConfig(){
  return {mode:$('modo')?.value||'',size:$('tam')?.value||'',limit:$('lim')?.value??'',unit:$('sceneUnit')?.value||'caracteres',statusOn:char()?.stOn!==false};
 }
-function retryCount(text,config){
- const value=String(text||'');
- return value?(config.unit==='linhas'?value.split(/\r?\n/).length:value.length):0;
-}
+function retryCount(text,config){return root.sceneAmount(text,config.unit)}
 function retryNotice(message,isError=false){retryStatus.textContent=message;retryStatus.style.color=isError?'#a13434':'var(--mu,#486c55)'}
 function retryRestoreVersions(){
  const q=retryTurn(),items=q&&Array.isArray(q.t.atlasRevisions)?q.t.atlasRevisions:[],panel=$('csRetryRevisions'),host=$('csRetryVersionList');
@@ -270,6 +268,9 @@ function retryRefresh(){
  const q=retryTurn(),key=retryKey();retryBox.hidden=!q;
  syncRetrySettings();
  if(!q)return;
+ const counter=$('csResultCount'),config=retryConfig(),count=retryCount(q.t.output,config);
+ counter.textContent=root.sceneCountLabel(q.t.output,config.unit,Number(config.limit));
+ counter.style.color=Number(config.limit)>0&&count>Number(config.limit)?'#a13434':'';
  if(key!==retryActiveKey){retryActiveKey=key;retryInput.value=q.t.atlasRetryDraft||'';retryNotice('')}
  retryButton.disabled=retryBusy;retryManual.disabled=retryBusy;
  retryRestoreVersions();
@@ -308,7 +309,7 @@ function retryBuildPrompt(q,feedback,config){
  'VERSÃO ANTERIOR PARA CORRIGIR (NÃO REPITA SE O JOGADOR PEDIU MUDANÇAS):\n'+String(t.output||''),
  'Mantenha a mesma cena recebida, a cronologia, o personagem ativo, o rascunho original e as ações autorizadas.',
  'Mantenha a primeira pessoa, o estilo próprio e a formatação já aprendida. Não mude diálogos nem crie decisões, poderes, efeitos, gasto de Ki ou resultados de outros.',
- 'CONFIGURAÇÕES ATUAIS DA NOVA VERSÃO (substituem os parâmetros usados na versão anterior): modo '+config.mode+', tamanho '+config.size+', '+(Number(config.limit)===0?'sem limite numérico':'máximo de '+config.limit+' '+config.unit+' no texto final, incluindo o status automático se estiver ligado')+'. '+(config.statusOn?'Reserve espaço para o bloco de status que o aplicativo adicionará.':'Status desligado.')+(config.unit==='linhas'?' Conte linhas pelas quebras de linha, não pela largura da tela.':'')+' Respeite o limite, mesmo se a resposta anterior era mais extensa.',
+ 'CONFIGURAÇÕES ATUAIS DA NOVA VERSÃO (substituem os parâmetros usados na versão anterior): modo '+config.mode+', tamanho '+config.size+'. '+(Number(config.limit)===0?'Sem limite numérico.':root.sceneLimitInstruction(config.limit,config.unit))+' O status não conta no limite, mesmo quando ligado. '+(config.statusOn?'O aplicativo adiciona o status automaticamente, não o gere.':'Status desligado.')+' Respeite o limite, mesmo se a resposta anterior era mais extensa.',
  'Responda SOMENTE com a NOVA versão da cena atual, sem status adicional nem comentários de explicação.'
  ].join('\n\n');
  return typeof root.pers==='function'?root.pers(request):request;
@@ -336,7 +337,7 @@ async function retryGenerate(manual=false){
   if(!candidate||candidate==='…')throw new Error('A IA devolveu um texto vazio. A versão anterior foi mantida.');
   if(!retryReplace(q,candidate,feedback))throw new Error('Não foi possível gravar a nova cena. A versão anterior foi preservada.');
   const count=retryCount(candidate,config),over=Number(config.limit)>0&&count>Number(config.limit);
-  retryNotice('✓ Nova versão salva na mesma parte ('+count+' '+config.unit+'). A anterior está em “Versões anteriores”.'+(over?' ⚠ A resposta ultrapassou o limite de '+config.limit+' '+config.unit+'. Ajuste no editor ou refaça novamente.':' Edite e copie quando gostar.'),over);
+  retryNotice('✓ Nova versão salva na mesma parte ('+count+' '+config.unit+' de narração e falas). A anterior está em “Versões anteriores”.'+(over?' ⚠ A resposta ultrapassou o limite de '+config.limit+' '+config.unit+'. Ajuste no editor ou refaça novamente.':' Edite e copie quando gostar.'),over);
   retryRefresh();
  };
  const openManual=()=>{
@@ -381,8 +382,8 @@ $('lim')?.addEventListener('input',()=>setTimeout(refresh,0));
 $('csStyleSample').addEventListener('input',()=>{$('csStyleStatus').textContent='Exemplo alterado. Toque em Salvar estilo para aplicar.'});
 // Não assume atualizações em tempo real do WhatsApp: somente cenas já armazenadas pelo aplicativo.
 page.addEventListener('click',e=>{const el=e.target?.closest?.('#afContinue,#afFinish,#afReopen');if(el){onTab('write');refresh()}});
-document.title='Dragon RPG ATLAS · 1.0.2';
-const versionTag=document.querySelector('.atlas-tag');if(versionTag)versionTag.textContent='ATLAS · 1.0.2';
+document.title='Dragon RPG ATLAS · 1.0.3';
+const versionTag=document.querySelector('.atlas-tag');if(versionTag)versionTag.textContent='ATLAS · 1.0.3';
 root.AtlasSceneStudio={refresh,showTab:onTab};
 refresh();
 })(window);
