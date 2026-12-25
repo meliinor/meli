@@ -211,13 +211,13 @@ function refresh(){const s=cur(),c=char(),f=s?.atlasFlow;
  const m=$('modo')?.value,t=$('tam')?.value,l=$('lim')?.value;
  const missing=[];if(!m)missing.push('ON/OFF');if(!t)missing.push('tamanho');if(l===undefined||l==='')missing.push('limite');
  $('csConfigCallout').classList.toggle('cs-missing',missing.length>0);
- $('csConfigMessage').textContent=missing.length?'Antes de gerar, configure: '+missing.join(', ')+'.':'Modo '+m+' · '+t+' · limite '+(String(l)==='0'?'livre':l+' '+($('sceneUnit')?.value||'caracteres'));
+ $('csConfigMessage').textContent=missing.length?'Antes de gerar, configure: '+missing.join(', ')+'.':'Modo '+m+' · '+t+' · meta '+(String(l)==='0'?'livre':l+' '+($('sceneUnit')?.value||'caracteres'));
  $('csConfigCallout').hidden=!editNow; $('csConfigPreset').hidden=missing.length===0;
  $('csHistoryCount').textContent='('+(f?.turns?.length||s.log?.length||0)+')';
  if(tab==='history')drawExtras();
 }
 
-// ATLAS 1.0.3: refazer a MESMA parte usando os parâmetros atuais, sem duplicar controles ou perder versões.
+// ATLAS 1.0.4: refazer a MESMA parte usando os parâmetros atuais, sem duplicar controles ou perder versões.
 const retryBox=$('csRetryCard'),retryInput=$('csRetryFeedback'),retryButton=$('csRetryGo'),retryManual=$('csRetryManual'),retryStatus=$('csRetryStatus');
 let retryBusy=false,retryActiveKey='',retryNoteTimer=null;
 function retryTurn(){const s=cur(),f=s?.atlasFlow,t=f?.turns?.[f.turns.length-1];return f&&t&&['decidir','finalizada'].includes(f.stage)?{s,f,t,index:f.turns.length-1}:null}
@@ -242,7 +242,7 @@ function syncRetrySettings(){
   if(retryOptions.parentElement!==$('csSettingsFields'))$('csSettingsFields').appendChild(retryOptions);
   if(retrySummary)retrySummary.textContent=normalSummary;
  }
- $('csRetryLimitHint').textContent='Somente narração e falas. Nome, título, status, marcadores e linhas vazias não contam. 0 = sem limite.';
+ $('csRetryLimitHint').textContent='Meta de texto: só narração e falas. Nome, título, status e marcadores não contam. A IA tenta atingir o valor solicitado e ajusta a cena se ficar distante. 0 = livre.';
 }
 function retryConfig(){
  return {mode:$('modo')?.value||'',size:$('tam')?.value||'',limit:$('lim')?.value??'',unit:$('sceneUnit')?.value||'caracteres',statusOn:char()?.stOn!==false};
@@ -270,7 +270,7 @@ function retryRefresh(){
  if(!q)return;
  const counter=$('csResultCount'),config=retryConfig(),count=retryCount(q.t.output,config);
  counter.textContent=root.sceneCountLabel(q.t.output,config.unit,Number(config.limit));
- counter.style.color=Number(config.limit)>0&&count>Number(config.limit)?'#a13434':'';
+ counter.style.color=count>0&&!root.sceneTargetMet(count,config.limit,config.unit)?'#a13434':'';
  if(key!==retryActiveKey){retryActiveKey=key;retryInput.value=q.t.atlasRetryDraft||'';retryNotice('')}
  retryButton.disabled=retryBusy;retryManual.disabled=retryBusy;
  retryRestoreVersions();
@@ -306,7 +306,7 @@ function retryBuildPrompt(q,feedback,config){
  'TAREFA DE REVISÃO DA ÚLTIMA CENA — NÃO ESCREVA UMA NOVA PARTE DA HISTÓRIA.',
  'Você já havia gerado a cena abaixo, mas o jogador NÃO gostou. Reescreva SOMENTE esta mesma resposta.',
  'O QUE O JOGADOR NÃO GOSTOU / QUER CORRIGIR:\n'+guide,
- 'VERSÃO ANTERIOR PARA CORRIGIR (NÃO REPITA SE O JOGADOR PEDIU MUDANÇAS):\n'+String(t.output||''),
+ 'VERSÃO ANTERIOR PARA CORRIGIR (NÃO REPITA SE O JOGADOR PEDIU MUDANÇAS):\n'+String(root.AtlasStructureEngine?.stripStats?.(t.output)||t.output||''),
  'Mantenha a mesma cena recebida, a cronologia, o personagem ativo, o rascunho original e as ações autorizadas.',
  'Mantenha a primeira pessoa, o estilo próprio e a formatação já aprendida. Não mude diálogos nem crie decisões, poderes, efeitos, gasto de Ki ou resultados de outros.',
  'CONFIGURAÇÕES ATUAIS DA NOVA VERSÃO (substituem os parâmetros usados na versão anterior): modo '+config.mode+', tamanho '+config.size+'. '+(Number(config.limit)===0?'Sem limite numérico.':root.sceneLimitInstruction(config.limit,config.unit))+' O status não conta no limite, mesmo quando ligado. '+(config.statusOn?'O aplicativo adiciona o status automaticamente, não o gere.':'Status desligado.')+' Respeite o limite, mesmo se a resposta anterior era mais extensa.',
@@ -331,26 +331,28 @@ async function retryGenerate(manual=false){
  q.t.atlasRetryDraft=retryInput.value;
  if(!save())return retryNotice('Não foi possível guardar sua crítica. Confira o armazenamento.',true);
  const prompt=retryBuildPrompt(q,feedback,config);
- const apply=text=>{if(!retryGuard(q,original))throw new Error('A cena ou o personagem foi alterado durante a geração. A resposta antiga foi preservada.');
-  if(JSON.stringify(retryConfig())!==JSON.stringify(config))throw new Error('As configurações mudaram durante a geração. Refazer novamente aplica os novos valores.');
-  const candidate=typeof root.addSt==='function'?root.addSt(String(text||'').trim()):String(text||'').trim();
-  if(!candidate||candidate==='…')throw new Error('A IA devolveu um texto vazio. A versão anterior foi mantida.');
+ const target={limit:Number(config.limit),unit:config.unit,character:char(),sceneName:q.s.name};
+ const guard=()=>retryGuard(q,original)&&JSON.stringify(retryConfig())===JSON.stringify(config);
+ const finalize=text=>typeof root.addSt==='function'?root.addSt(String(text||'').trim()):String(text||'').trim();
+ const apply=result=>{if(!guard())throw new Error('A cena ou as configurações mudaram durante a geração. A resposta anterior foi preservada.');
+  const candidate=result.final,count=result.count;
+  if(!candidate||!count)throw new Error('A IA devolveu um texto sem narração ou falas. A versão anterior foi mantida.');
   if(!retryReplace(q,candidate,feedback))throw new Error('Não foi possível gravar a nova cena. A versão anterior foi preservada.');
-  const count=retryCount(candidate,config),over=Number(config.limit)>0&&count>Number(config.limit);
-  retryNotice('✓ Nova versão salva na mesma parte ('+count+' '+config.unit+' de narração e falas). A anterior está em “Versões anteriores”.'+(over?' ⚠ A resposta ultrapassou o limite de '+config.limit+' '+config.unit+'. Ajuste no editor ou refaça novamente.':' Edite e copie quando gostar.'),over);
+  retryNotice(root.sceneTargetResultMessage(result,target)+' A versão anterior está em “Versões anteriores”.',!root.sceneTargetMet(count,target.limit,target.unit));
   retryRefresh();
  };
+ const acceptManual=text=>{if(!guard())throw new Error('A cena ou as configurações mudaram. Prepare o pedido novamente.');const final=finalize(text);apply({final,count:root.sceneAmount(final,target.unit,target.character,target.sceneName),attempts:1})};
  const openManual=()=>{
   if(!root.AtlasManualAI?.show)return retryNotice('Alternativa manual indisponível nesta instalação.',true);
   const manualPanel=$('atlasManualPanel');if(manualPanel?.parentElement!==retryBox)retryBox.appendChild(manualPanel);
-  root.AtlasManualAI.show(prompt,apply);
+  root.AtlasManualAI.show(root.sceneTargetPrompt(prompt,target),acceptManual,target);
   retryNotice('Copie o pedido para o ChatGPT, depois cole a resposta no campo que abriu. A cena atual continua salva.');
  };
  if(manual){openManual();return}
  retryBusy=true;retryButton.textContent='⏳ Refazendo cena…';retryButton.disabled=retryManual.disabled=true;
  retryNotice('Gerando uma nova versão. O texto atual continua salvo até a nova resposta ficar pronta.');
  try{const generator=await root.claude?.use?.('sample');if(!generator)throw new Error('Gemini não está conectado.');
-  const response=await generator(prompt,{cache:false});apply(response?.text||'');
+  const result=await root.sceneGenerateSized(generator,prompt,target,{guard,finalize,onProgress:(n,L,u,i)=>retryNotice('Ajustando tamanho ('+n+' / '+L+' '+u+' de narração e falas) · tentativa '+(i+1)+' de 3…')});apply(result);
  }catch(error){retryNotice('⚠ Não consegui refazer: '+(error?.message||error)+'. Sua versão anterior permanece intacta. Você pode tentar novamente ou usar a alternativa ChatGPT.',true)}
  finally{retryBusy=false;retryButton.textContent='🔄 Refazer esta cena com IA';retryRefresh()}
 }
@@ -382,8 +384,8 @@ $('lim')?.addEventListener('input',()=>setTimeout(refresh,0));
 $('csStyleSample').addEventListener('input',()=>{$('csStyleStatus').textContent='Exemplo alterado. Toque em Salvar estilo para aplicar.'});
 // Não assume atualizações em tempo real do WhatsApp: somente cenas já armazenadas pelo aplicativo.
 page.addEventListener('click',e=>{const el=e.target?.closest?.('#afContinue,#afFinish,#afReopen');if(el){onTab('write');refresh()}});
-document.title='Dragon RPG ATLAS · 1.0.3';
-const versionTag=document.querySelector('.atlas-tag');if(versionTag)versionTag.textContent='ATLAS · 1.0.3';
+document.title='Dragon RPG ATLAS · 1.0.4';
+const versionTag=document.querySelector('.atlas-tag');if(versionTag)versionTag.textContent='ATLAS · 1.0.4';
 root.AtlasSceneStudio={refresh,showTab:onTab};
 refresh();
 })(window);

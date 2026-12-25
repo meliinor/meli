@@ -136,7 +136,7 @@ function persistEditor(){if(!editing)return false;const s=scene(editing.sceneId)
  saveDraft(s,d,editText.value);if(d.turnIndex!==undefined&&d.turnIndex!==null&&s.atlasFlow?.turns?.[d.turnIndex]){s.atlasFlow.turns[d.turnIndex].output=editText.value}
  if(s.id===S.act&&out&&(d.turnIndex===null||d.turnIndex===s.atlasFlow?.turns?.length-1)){out.textContent=editText.value;root.cnt?.()}
  save();const confirmed=verifiedDraft(s,d);status.textContent=confirmed?'✓ Alterações salvas automaticamente · '+date(now()):'⚠ Não foi possível gravar no Chrome. Faça backup e libere espaço antes de sair.';status.style.color=confirmed?'#22724b':'#b13232';return confirmed}
-function updateEditCount(){const count=$('atlasEditCount');if(!count||typeof root.sceneAmount!=='function')return;const limit=root.limV(),n=root.sceneAmount(editText.value);count.textContent=root.sceneCountLabel(editText.value);count.style.color=limit&&n>limit?'#b13232':''}
+function updateEditCount(){const count=$('atlasEditCount');if(!count||typeof root.sceneAmount!=='function')return;const limit=root.limV(),n=root.sceneAmount(editText.value);count.textContent=root.sceneCountLabel(editText.value);count.style.color=n>0&&!root.sceneTargetMet(n,limit,root.sceneUnit())?'#b13232':''}
 function schedule(){updateEditCount();status.textContent='Salvando alterações…';if(debounce)clearTimeout(debounce);debounce=setTimeout(()=>{persistEditor();debounce=null},280)}
 function openCleanEditor(turnIndex){const s=current();if(!s){alert('Selecione uma cena para editar.');return}const d=draftForEdit(s,turnIndex);if(!d){alert('Gere uma cena primeiro ou abra uma parte do histórico.');return}
  if(debounce){clearTimeout(debounce);debounce=null;persistEditor()}

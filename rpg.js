@@ -46,29 +46,45 @@ document.getElementById("q").addEventListener("input",function(e){render(e.targe
 var out=document.getElementById("out"),msg=document.getElementById("msg"),cp=document.getElementById("cp"),go=document.getElementById("go");
 var RULES="Você escreve cenas de RPG de Dragon Ball para WhatsApp do personagem selecionado (seguir ficha ativa). Regras: a cena começa e termina com o nome do personagem ativo e não tem nenhum comentário seu. Primeira pessoa, parágrafos longos e corridos com vírgulas no lugar de pontos, quebrando só em falas ou pensamentos. Narração entre _ _ e falas entre * *. Português simples, sem gírias, sem erros propositais. Escreva só o que o Melinor faz, fala e sente; nunca decida o que o narrador, NPCs ou outros players fazem. Nunca mencione a habilidade secreta Domínio dos Conceitos. Se o modo for ON, só tente desviar e nunca afirme resultado; se OFF, não gaste ki. Termine mostrando Status atual com os números dados. Dados do mundo: "+D.map(function(s){return s[0]+": "+s[1].join(" ")}).join(" ");
 go.addEventListener("click",async function(){
-var chk=sceneParamsValidate();if(!chk.ok){msg.textContent=chk.error;sceneParamsExpand();return}
-var atlasFlow=window.AtlasSceneFlow,flowDraft=atlasFlow&&atlasFlow.isActive()?atlasFlow.prepare():null;var originalSceneId=cur()?cur().id:null;var nar=flowDraft?flowDraft.input:narAll();if(flowDraft&&!flowDraft.ok){msg.textContent=flowDraft.error;return}if(!flowDraft&&!nar){msg.textContent="Cole a narração primeiro.";return}
-msg.textContent="";out.style.display="block";out.textContent="…";cp.style.display="none";document.getElementById("sv").style.display="none";go.disabled=true;
-try{var p=flowDraft?atlasFlow.prompt(flowDraft):RULES+"\n\nModo: "+document.getElementById("modo").value+". Tamanho: "+document.getElementById("tam").value+"."+extraTxt()+"\n\nStatus atual (já com os buffs ativos; copie exatamente como está, inclusive os trechos entre parênteses):\n"+stBuff()+"\n\nResumo da cena até agora:\n"+ctxLog()+"\n\nNarração:\n"+nar+"\n\nIdeia do jogador: "+(document.getElementById("ideia").value||"(sem ideia, escolha uma reação coerente)")+"\n\nEscreva a cena agora.";
-function acceptManualScene(raw){
-  if((cur()?cur().id:null)!==originalSceneId)throw new Error('Você mudou a cena ativa. Volte à cena anterior antes de importar a resposta.');
-  var tx=String(raw||'').trim();if(!tx)throw new Error('Cole o texto da cena antes de importar.');
-  tx=addSt(tx);out.style.display='block';out.textContent=tx;cnt();cp.style.display='block';
-  document.getElementById('sv').style.display=flowDraft?'none':'block';lastNar=nar;
+ var chk=sceneParamsValidate();if(!chk.ok){msg.textContent=chk.error;sceneParamsExpand();return}
+ var atlasFlow=window.AtlasSceneFlow,flowDraft=atlasFlow&&atlasFlow.isActive()?atlasFlow.prepare():null;var originalSceneId=cur()?cur().id:null;var nar=flowDraft?flowDraft.input:narAll();if(flowDraft&&!flowDraft.ok){msg.textContent=flowDraft.error;return}if(!flowDraft&&!nar){msg.textContent="Cole a narração primeiro.";return}
+ var character=cc(),target={limit:limV(),unit:sceneUnit(),character:character,sceneName:cur()?.name};
+ var originalMode=document.getElementById("modo").value,originalSize=document.getElementById("tam").value;
+ function sameScene(){return S.act===originalSceneId&&cc()?.id===character?.id}
+ function guard(){if(!sameScene()||limV()!==target.limit||sceneUnit()!==target.unit||document.getElementById("modo").value!==originalMode||document.getElementById("tam").value!==originalSize)return false;if(flowDraft){var f=cur()?.atlasFlow;return !!f&&f.stage===flowDraft.phase&&f.turns.length===flowDraft.turns.length}return true}
+ msg.textContent=target.limit?"Gerando cena para atingir "+target.limit+" "+target.unit+" de narração e falas…":"";out.style.display="block";out.textContent="…";cp.style.display="none";document.getElementById("sv").style.display="none";go.disabled=true;
+ function acceptResult(result){
+  if(!guard())throw new Error("A cena ou as configurações mudaram. Gere novamente na cena correta.");
+  var tx=result.final;
+  out.style.display="block";out.textContent=tx;cnt();cp.style.display="block";document.getElementById("sv").style.display=flowDraft?"none":"block";lastNar=nar;
   if(flowDraft)atlasFlow.generated(flowDraft,tx);
-  var L=limV();msg.textContent='Cena importada com sucesso.'+(L&&sceneAmount(tx)>L?' Atenção: ultrapassou o limite de '+L+' '+sceneUnit()+'. Confira antes de enviar.':' Confira o texto antes de usar.');
-}
-if(window.AtlasManualAI&&window.AtlasManualAI.consumeManual()){
-  window.AtlasManualAI.show(pers(p),acceptManualScene);
-  msg.textContent='Modo alternativo pronto. Copie o pedido para o ChatGPT, depois cole a resposta abaixo.';
-  out.style.display='none';go.disabled=false;return;
-}
-var sample=await claude.use("sample");if(!sample)throw new Error('Nenhuma IA conectada. Use a opção manual pelo ChatGPT.');
-var r=await sample(pers(p),{cache:false,onText:function(e){out.textContent=e.text;cnt()}});
-var tx=r.text,L=limV();if(L&&sceneAmount(tx)>L&&!flowDraft){msg.textContent="Passou do limite, encurtando…";try{var r2=await sample(pers("Encurte a cena abaixo, mantendo o mesmo formato e os mesmos fatos. "+sceneLimitInstruction(L,sceneUnit())+" Não escreva status, o aplicativo adiciona o bloco automaticamente. Responda só com a cena.\n\n"+tx),{cache:false});if(sceneAmount(r2.text)<sceneAmount(tx))tx=r2.text}catch(e2){}msg.textContent=""}if(!String(tx||"").trim())throw new Error("O Gemini devolveu uma cena vazia.");tx=addSt(tx);out.textContent=tx;cnt();cp.style.display="block";document.getElementById("sv").style.display=flowDraft?"none":"block";lastNar=nar;if(flowDraft)atlasFlow.generated(flowDraft,tx);if(flowDraft&&L&&sceneAmount(tx)>L)msg.textContent="Cena gerada, mas ultrapassou o limite configurado. Você pode copiar e editar antes de enviar."}catch(e){var errorText=e&&e.message?e.message:'Não deu certo agora. Tente de novo em instantes.';msg.textContent='Erro ao gerar: '+errorText;out.style.display='none';if(window.AtlasManualAI&&typeof p==='string'&&/503|sobrecarreg|capacidade temporária|tempo.*esgotado|nenhuma ia conectada/i.test(errorText)){
-  window.AtlasManualAI.show(pers(p),acceptManualScene);msg.textContent+=' Para continuar agora, use o modo alternativo abaixo.';
-}}
-go.disabled=false});
+  msg.textContent=sceneTargetResultMessage(result,target);
+ }
+ function acceptManualScene(raw){
+  if(!guard())throw new Error("A cena ou as configurações mudaram. Prepare o pedido novamente.");
+  var input=String(raw||"").trim();if(!input)throw new Error("Cole o texto da cena antes de importar.");
+  var tx=addSt(input),n=sceneAmount(tx,target.unit,target.character,target.sceneName);
+  if(!n)throw new Error("O texto não contém narração nem falas.");
+  acceptResult({final:tx,count:n,attempts:1});
+ }
+ try{
+ var p=flowDraft?atlasFlow.prompt(flowDraft):RULES+"\n\nModo: "+originalMode+". Tamanho: "+originalSize+"."+extraTxt()+"\n\nStatus atual (já com os buffs ativos; copie exatamente como está, inclusive os trechos entre parênteses):\n"+stBuff()+"\n\nResumo da cena até agora:\n"+ctxLog()+"\n\nNarração:\n"+nar+"\n\nIdeia do jogador: "+(document.getElementById("ideia").value||"(sem ideia, escolha uma reação coerente)")+"\n\nEscreva a cena agora.";
+ var base=pers(p);
+ if(window.AtlasManualAI&&window.AtlasManualAI.consumeManual()){
+  window.AtlasManualAI.show(sceneTargetPrompt(base,target),acceptManualScene,target);
+  msg.textContent="Modo alternativo pronto. Copie o pedido para o ChatGPT e depois cole a resposta abaixo.";
+  out.style.display="none";return;
+ }
+ var sample=await claude.use("sample");if(!sample)throw new Error("Nenhuma IA conectada. Use a opção manual pelo ChatGPT.");
+ var result=await sceneGenerateSized(sample,base,target,{guard:guard,finalize:addSt,onProgress:function(n,L,u,i){msg.textContent="Ajustando tamanho ("+n+" / "+L+" "+u+" de narração e falas) · tentativa "+(i+1)+" de 3…"}});
+ acceptResult(result);
+ }catch(e){
+  if(sameScene()){
+   var errorText=e&&e.message?e.message:"Não deu certo agora. Tente de novo em instantes.";msg.textContent="Erro ao gerar: "+errorText;out.style.display="none";
+   if(guard()&&window.AtlasManualAI&&typeof base==="string"&&/503|sobrecarreg|capacidade temporária|tempo.*esgotado|nenhuma ia conectada/i.test(errorText)){window.AtlasManualAI.show(sceneTargetPrompt(base,target),acceptManualScene,target);msg.textContent+=" Para continuar agora, use o modo alternativo abaixo."}
+  }
+ }finally{go.disabled=false}
+});
 cp.addEventListener("click",function(){try{navigator.clipboard.writeText(out.textContent);msg.textContent="Cena copiada."}catch(e){msg.textContent="Segure sobre o texto para copiar."}});
 var lastNar="",S={};try{S=JSON.parse(localStorage.getItem("rpgS")||"{}")}catch(e){}
 S.scenes=S.scenes||[];S.lv=S.lv==null?5:S.lv;S.xp=S.xp==null?5000:S.xp;
@@ -138,7 +154,7 @@ function sceneParamsInit(){
     l.insertAdjacentElement('afterend',u);
     var label=document.createElement('label');label.htmlFor='sceneUnit';label.textContent='Contar limite por';u.insertAdjacentElement('beforebegin',label);
     u.addEventListener('change',function(){sceneParamsCapture();sv2();cnt()});
-    l.previousElementSibling.textContent='Limite de narração e falas (0 = sem limite)';
+    l.previousElementSibling.textContent='Meta de narração e falas (0 = livre)';
   }
   var hint=document.getElementById('scenePrefsHint');
   if(!hint){hint=document.createElement('p');hint.id='scenePrefsHint';hint.className='hint';hint.style.cssText='margin:6px 0 12px;font-weight:600';
@@ -164,7 +180,7 @@ function sceneParamsValidate(){
   var m=document.getElementById('modo'),t=document.getElementById('tam'),l=document.getElementById('lim');
   if(!m||!m.value)return{ok:false,error:'Escolha o modo ON ou OFF nos parâmetros desta cena.'};
   if(!t||!t.value)return{ok:false,error:'Escolha o tamanho da cena nos parâmetros.'};
-  if(!l||l.value.trim()==='')return{ok:false,error:'Defina um limite: por exemplo 500, ou 0 para não limitar.'};
+  if(!l||l.value.trim()===''||!Number.isSafeInteger(Number(l.value))||Number(l.value)<0)return{ok:false,error:'Defina uma meta inteira: por exemplo 1700, ou 0 para deixar livre.'};
   return{ok:true};
 }
 function sceneParamsExpand(){var d=document.getElementById('sceneOptions');if(d&&d.tagName==='DETAILS')d.open=true;d?.scrollIntoView({behavior:'smooth',block:'center'})}
@@ -288,9 +304,10 @@ function sceneBodyLines(text,character,sceneName){
  function isStatLine(t){
   var plain=t.replace(/^[^\p{L}\p{N}]+/u,"").replace(/\*{1,3}|_{1,3}/g,"");
   return /^(?:HP|Ki|Vida|Energia|Velocidade|Dano\s*(?:F[ií]sic[oa]|de\s*Ki)|Defesa\s*(?:F[ií]sic[oa]|de\s*Ki)|ATQ\s*[FK]|DEF\s*[FK])\s*:\s*[-+−]?\s*\d/i.test(plain)||
-   /^(?:Buffs?\s*ativos?|Transforma(?:ç|c)[ãa]o(?:\s+ativa)?|Itens\s*em\s*uso|Ki\s*gasto(?:\s*nesta\s*cena)?|Ki\s*restante|Poderes\s*ativos?)\s*:/i.test(plain);
+   /^(?:Buffs?\s*ativos?|Transforma(?:ç|c)[ãa]o(?:\s+ativa)?|Itens\s*em\s*uso|Ki\s*gasto(?:\s*nesta\s*cena)?|Ki\s*restante|Poderes\s*ativos?)\s*:/i.test(plain)||
+   (inStatus&&/^(?:XP|PDL|Rank|N[ií]vel|Level|Raça|T[ií]tulos?|Habilidades?\s*ativas?|Debuffs?|Efeitos?|Estado|Forma)\s*:/i.test(plain));
  }
- function decoration(t){return !/[\p{L}\p{N}]/u.test(t)&&!/[!?]/.test(t)}
+ function decoration(t){return (!/[\p{L}\p{N}]/u.test(t)&&!/[!?]/.test(t))||(!/\p{L}/u.test(t)&&/[━─═▬✦✧★☆◆◇]/u.test(t))}
  function titleAtStart(t,i){
   if(i!==first)return false;
   if(/^(?:#{1,6}\s+|(?:t[ií]tulo|cena)\s*:)/i.test(t))return true;
@@ -314,6 +331,7 @@ function sceneBodyLines(text,character,sceneName){
   if(!marked.test(t)&&/^(?:narração|narracao|fala|diálogo|dialogo|pensamento|cena|título|titulo)$/.test(key(t)))continue;
   if(isStatLine(t)){inStatus=true;continue}
   if(titles.has(key(t))&&(i===first||i===last||inStatus))continue;
+  if((i===first||i===last)&&first!==last&&key(lines[first])===key(lines[last])&&key(t)&&!marked.test(t)&&t.length<120)continue;
   if((decoration(t)&&!marked.test(t))||titleAtStart(t,i))continue;
   // Depois do status, retome a narração se ela foi colocada após a ficha.
   if(inStatus){
@@ -331,16 +349,67 @@ function sceneAmount(text,unit,character,sceneName){
  var body=sceneBodyLines(text,character,sceneName);
  return (unit||sceneUnit())==="linhas"?body.length:body.reduce((sum,line)=>sum+Array.from(line).length,0);
 }
+function sceneTargetMinimum(L,unit){L=Number(L)||0;return unit==="linhas"?L:Math.ceil(L*0.98)}
+function sceneTargetMet(n,L,unit){L=Number(L)||0;return !L||(n>=sceneTargetMinimum(L,unit)&&n<=L)}
+function sceneTargetNote(n,L,unit){L=Number(L)||0;if(!L)return "";if(n===L)return " · meta exata";if(n>L)return " · excedeu "+(n-L);return (sceneTargetMet(n,L,unit)?" · próximo da meta, faltam ":" · faltam ")+(L-n)}
 function sceneCountLabel(text,unit,limit){
  var u=unit||sceneUnit(),L=limit===undefined?limV():Number(limit)||0,n=sceneAmount(text,u);
- return n+(L?" / "+L:"")+" "+u+" de narração e falas"+(L&&n>L?" · passou do limite":"");
+ var raw=String(text||"").replace(/\r\n?/g,"\n").trim(),whole=raw?(u==="linhas"?raw.split("\n").length:Array.from(raw).length):0,extras=n?Math.max(0,whole-n):0;
+ return n+(L?" / "+L:"")+" "+u+" de narração e falas"+sceneTargetNote(n,L,u)+(extras?" · "+extras+" fora da meta (formatação, títulos e status)":"")
 }
-function sceneLimitInstruction(L,unit){return "Limite: no máximo "+L+" "+unit+" somente de narração e falas. Não conte título, nome do personagem, status, atributos em bloco, ornamentos, marcadores de formatação ou linhas vazias. "+(unit==="linhas"?"Conte somente as linhas não vazias do corpo, pelas quebras de linha.":"Conte os caracteres visíveis do corpo, incluindo espaços internos e pontuação, sem contar as quebras de linha.")}
-function cnt(){var c=document.getElementById("cnt"),n=sceneAmount(out.textContent),L=limV();if(c){c.textContent=sceneCountLabel(out.textContent);c.style.color=L&&n>L?"#d33":""}}
+function sceneLimitInstruction(L,unit){
+ L=Number(L)||0;if(!L)return "Sem meta numérica de tamanho.";
+ var min=sceneTargetMinimum(L,unit);
+ return "META QUANTITATIVA OBRIGATÓRIA: escreva exatamente "+L+" "+unit+" de narração e falas. "+(min===L?"O total deve ser "+L+".":"Se não conseguir a quantidade exata, fique entre "+min+" e "+L+" "+unit+".")+" Não interprete como permissão para escrever menos; procure preencher a quantidade pedida. Esta meta prevalece sobre o tamanho descritivo curta/média/longa. Não conte título, nome do personagem, bloco de status, atributos em bloco, ornamentos, marcadores de formatação nem linhas vazias. "+(unit==="linhas"?"Conte apenas as linhas não vazias do corpo pelas quebras de linha.":"Conte os caracteres visíveis do corpo, inclusive espaços internos e pontuação, mas não as quebras de linha.")+" A quantidade é de TEXTO REAL da cena, não do conjunto final. Desenvolva apenas as ações, percepções, pensamentos e falas autorizadas; não invente eventos, decisões de terceiros, poderes ou gasto de Ki para preencher espaço. Não imprima a contagem nem o status."
+}
+function sceneTargetPrompt(base,target){
+ var L=Number(target.limit)||0;
+ return String(base||"")+(L?"\n\nÚLTIMA REGRA DE TAMANHO, ACIMA DE EXEMPLOS E TAMANHOS ANTERIORES:\n"+sceneLimitInstruction(L,target.unit):"");
+}
+function sceneCorrectionPrompt(base,target,previous,count){
+ var L=Number(target.limit)||0,u=target.unit,gap=L-count;
+ var clean=typeof window!=="undefined"&&window.AtlasStructureEngine?.stripStats?window.AtlasStructureEngine.stripStats(previous):previous;
+ return sceneTargetPrompt(base,target)+"\n\nAJUSTE DA MESMA CENA: o aplicativo MEDIU o texto real da versão abaixo, já sem título/status/enfeites, e encontrou "+count+" "+u+" de narração e falas. A meta é "+L+". "+(gap>0?"Faltam "+gap+" "+u+". Desenvolva naturalmente o corpo da cena, ampliando os detalhes das ações e sensações já autorizadas, até acrescentar aproximadamente essa quantidade. Não acrescente status, cabeçalho, linhas vazias ou frases repetitivas.":"A versão excedeu a meta em "+(-gap)+" "+u+". Reduza aproximadamente essa quantidade do corpo, sem perder fatos, falas essenciais nem ações.")+" Reescreva somente a cena completa corrigida, não faça continuação, não apresente cálculo nem comentários. Preserve estilo e formato.\n\nVERSÃO PARA AJUSTAR:\n"+String(clean||"")
+}
+function sceneTargetResultMessage(result,target){
+ var L=Number(target.limit)||0,u=target.unit,n=result.count;
+ if(!L)return "Cena pronta · "+n+" "+u+" de narração e falas.";
+ if(n===L)return "Meta exata: "+n+" / "+L+" "+u+" de narração e falas.";
+ if(sceneTargetMet(n,L,u))return "Cena pronta: "+n+" / "+L+" "+u+" de narração e falas. Faltam "+(L-n)+" para o valor exato.";
+ return "Atenção: "+n+" / "+L+" "+u+" de narração e falas. "+(n<L?"Faltam "+(L-n):"Excedeu em "+(n-L))+". "+(result.attempts>1?"Mantive a versão mais próxima da meta após os ajustes.":"Confira e refaça se precisar.")+(result.adjustmentError?" O ajuste automático foi interrompido pela IA.":"")
+}
+async function sceneGenerateSized(generator,base,target,options){
+ options=options||{};var L=Number(target.limit)||0,u=target.unit||"caracteres",best=null,last=null,attempts=0,adjustmentError=null;
+ var maxAttempts=L?3:1;
+ var guard=()=>{if(options.guard&&!options.guard())throw new Error("A cena, o personagem ou os parâmetros mudaram durante a geração. Gere novamente na cena correta.")};
+ function closer(a,b){if(!b)return true;var aMet=sceneTargetMet(a.count,L,u),bMet=sceneTargetMet(b.count,L,u);if(aMet!==bMet)return aMet;var da=Math.abs(a.count-L),db=Math.abs(b.count-L);return da<db||(da===db&&a.count<=L&&b.count>L)}
+ for(var i=0;i<maxAttempts;i++){
+  guard();
+  var request=i===0?sceneTargetPrompt(base,target):sceneCorrectionPrompt(base,target,best.raw,best.count);
+  if(i>0&&options.onProgress)options.onProgress(best.count,L,u,i);
+  try{
+   attempts++;
+   var response=await generator(request,{cache:false,minOutputTokens:L?Math.min(65536,Math.max(1024,Math.ceil((u==="linhas"?L*120:L)/2)+1024)):0});
+   guard();
+   var raw=String(response?.text||"").trim();
+   if(!raw||raw==="…")throw new Error("A IA devolveu uma cena vazia.");
+   var final=String(options.finalize?options.finalize(raw):raw).trim();
+   var count=sceneAmount(final,u,target.character,target.sceneName);
+   if(!count)throw new Error("A IA devolveu texto sem narração ou falas.");
+   last={raw,final,count};
+   if(closer(last,best))best=last;
+   if(!L||count===L){best=last;break}
+  }catch(err){guard();if(!best)throw err;adjustmentError=err;break}
+ }
+ guard();
+ if(!best)throw new Error("Não consegui gerar o corpo da cena.");
+ return {...best,attempts,adjustmentError,met:sceneTargetMet(best.count,L,u)}
+}
+function cnt(){var c=document.getElementById("cnt"),n=sceneAmount(out.textContent),L=limV();if(c){c.textContent=sceneCountLabel(out.textContent);c.style.color=L&&!sceneTargetMet(n,L,sceneUnit())&&n>0?"#b13232":""}}
 function extraTxt(){var t="",L=limV(),o=oppList().filter(function(x){return x.id===S.oSel})[0];if(L)t+=" "+sceneLimitInstruction(L,sceneUnit());if(o)t+="\n\nOponente (use só como contexto, nunca decida o que ele faz):\n"+o.t;return t}
 function updFicha(f,L,X){var nx=L<150?cost(L+1):0,r=rk(L);f=/[Ll]evel\s*\d+/.test(f)?f.replace(/([Ll]evel)\s*\d+/,"$1 "+L):f+"\nLevel "+L;f=f.replace(/Rank\s*[A-Z]{1,2}(-\d\+*)?/,"Rank "+r);f=f.replace(/XP\s*[\d.]+(\s*\/\s*[\d.]+)?/,"XP "+X+(nx?"/"+nx:""));return f}
 var rw=document.getElementById("modo").closest(".row"),lw=el("div"),li=el("input");
-lw.appendChild(el("label","Limite de narração e falas (0 = sem limite)"));li.id="lim";li.type="number";li.min="0";li.inputMode="numeric";li.placeholder="Ex.: 1500";li.value=S.lim==null?"":S.lim;li.oninput=function(){S.lim=li.value.trim()===""?null:Math.max(0,parseInt(li.value)||0);sv2();cnt()};lw.appendChild(li);
+lw.appendChild(el("label","Meta de narração e falas (0 = livre)"));li.id="lim";li.type="number";li.min="0";li.inputMode="numeric";li.placeholder="Ex.: 1500";li.value=S.lim==null?"":S.lim;li.oninput=function(){S.lim=li.value.trim()===""?null:Math.max(0,parseInt(li.value)||0);sv2();cnt()};lw.appendChild(li);
 var lc=el("div","","chips");lc.style.marginTop="8px";[500,1000,1500,2500,4000].forEach(function(n){var b=el("button",String(n),"chip q");b.type="button";b.onclick=function(){li.value=n;li.oninput()};lc.appendChild(b)});lw.appendChild(lc);rw.parentNode.insertBefore(lw,rw.nextSibling);
 var ct=el("p","","hint");ct.id="cnt";out.parentNode.insertBefore(ct,out.nextSibling);
 var op=el("div"),gb=document.getElementById("go");gb.parentNode.insertBefore(op,gb);
@@ -1151,7 +1220,7 @@ if(window.claude){
   window.claude.use=async function(feature){
     if(feature==='sample'&&(localStorage.getItem(KEY)||'').trim()){
       return async function(prompt,opts){
-        return callGemini(prompt,opts&&opts.onText,210000,Number(localStorage.getItem(OUTPUT)||8192)||8192);
+        return callGemini(prompt,opts&&opts.onText,210000,Math.max(Number(localStorage.getItem(OUTPUT)||8192)||8192,Number(opts?.minOutputTokens)||0));
       };
     }
     return oldUse?oldUse.call(this,feature):null;
@@ -1624,7 +1693,7 @@ function prompt(snap){const status=window.stBuff(),c=window.cc(),recent=snap.tur
  const styleGuide=personalStyle?'\n\nREFERÊNCIA DE ESCRITA DO JOGADOR: texto apenas para aprender vocabulário, ritmo, pontuação, pessoa narrativa, falas e formatação. NÃO reaproveite as ações, lugares ou resultados desta referência:\n'+trimmed(personalStyle,3200)+'\n':'\nEstilo de base: preserve a primeira pessoa e o padrão de narração em _itálico_ e falas em *asteriscos* se for assim que o personagem escreve; priorize sempre as cenas próprias anteriormente salvas.\n';
 const action=snap.phase==='abertura'?'GERAR A ABERTURA DA HISTÓRIA. Não existe cena anterior. Apresente o momento inicial com autonomia apenas sobre o personagem selecionado.':snap.turns.length===0?'RESPONDER À PRIMEIRA CENA RECEBIDA DE OUTRO PARTICIPANTE. Este é o primeiro texto do nosso personagem nesta história. Considere apenas o que a mensagem recebida afirma, sem inventar ações, resultados ou respostas de quem a escreveu.':'GERAR UMA CONTINUAÇÃO COERENTE COM A HISTÓRIA. Analise a mensagem recebida depois da última parte, sem reescrever a abertura nem reiniciar a história.';
  return 'Você escreve cenas de RPG de Dragon Ball para WhatsApp do personagem '+(c?.name||'personagem selecionado')+' (seguir a ficha ativa; não assumir Melinor caso seja outro). Escreva somente a cena, sem avisos ou explicações. Português natural, narração em primeira pessoa; formatação do personagem e estrutura aprendida têm prioridade quando disponíveis. Não decida ações, falas, danos, estados nem resultados de outros jogadores, do narrador ou de NPCs; só descreva as ações e intenções próprias. Não invente poderes, itens, porcentagens, gastos de Ki, transformações, buffs ou alterações de atributos. Não mude o HP nem qualquer valor do status. Se o modo for ON, apenas tente esquivar, sem garantir acerto. Se OFF, não gaste Ki sem uma ação explicitamente autorizada. Termine mostrando Status atual com os números dados.\n\n'+
- styleGuide+'\nREESCRITA: o texto do jogador é uma cena curta a ser desenvolvida, NÃO uma sugestão para trocar o enredo. Expanda somente movimentos, sensações, pensamentos e falas da personagem autorizadas pelo rascunho. Não crie novas ações ofensivas, técnicas, perdas, vitórias nem novas decisões. Não troque o tempo verbal, a perspectiva nem a voz do jogador. Se faltar informação, mantenha a cena breve. A consistência do estilo vale mais que floreios.\n\n'+
+ styleGuide+'\nREESCRITA: o texto do jogador é uma cena curta a ser desenvolvida, NÃO uma sugestão para trocar o enredo. Expanda somente movimentos, sensações, pensamentos e falas da personagem autorizadas pelo rascunho. Não crie novas ações ofensivas, técnicas, perdas, vitórias nem novas decisões. Não troque o tempo verbal, a perspectiva nem a voz do jogador. Se faltar informação, desenvolva somente os detalhes das ações autorizadas. Respeite a meta numérica quando informada, sem floreios repetitivos.\n\n'+
  'TIPO: '+(snap.kind==='solo'?'CENA SOLO':snap.kind==='recebida'?'RESPOSTA À CENA RECEBIDA':'PRIMEIRA CENA / HISTÓRIA CONTÍNUA')+'. ETAPA: '+snap.phase.toUpperCase()+'.\n'+action+'\n'+
  'MODO: '+$('modo').value+'. TAMANHO: '+$('tam').value+'.'+(typeof window.extraTxt==='function'?window.extraTxt():'')+'\n\n'+
  'Status atual (já com os buffs ativos; copie exatamente como está, inclusive os trechos entre parênteses):\n'+status+'\n\n'+
@@ -1652,11 +1721,15 @@ render();
 var go=document.getElementById('go'),chat=document.getElementById('chat');if(!go||!chat)return;
 var alt=document.createElement('button');alt.type='button';alt.className='sec';alt.id='atlasManualTrigger';alt.style.cssText='display:block;width:100%;margin:9px 0 8px;border:1px solid #b2c7a7';alt.textContent='↗ Alternativa: copiar pedido para ChatGPT';go.insertAdjacentElement('afterend',alt);
 var box=document.createElement('section');box.id='atlasManualPanel';box.hidden=true;box.style.cssText='display:none;margin:10px 0 14px;padding:15px;background:var(--card,#fff);border:1px solid var(--bd,#d1d7d1);border-radius:16px';
-box.innerHTML='<h3 style="margin:0 0 8px">↗ Gerar sem o Gemini</h3><p class="hint">Quando o Google estiver sobrecarregado: copie o pedido completo, cole no ChatGPT e depois importe aqui a cena pronta. <b>Ao copiar sua cena, o ATLAS sincroniza na ficha os gastos explícitos e os poderes já cadastrados que você ativou no rascunho. Efeitos incertos não são inventados.</b></p><button id="atlasManualCopy" class="big" type="button">1. Copiar pedido completo</button><p class="hint" style="margin:7px 0"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Abrir ChatGPT</a> após copiar</p><details><summary>Ver pedido enviado à IA</summary><textarea id="atlasManualPrompt" readonly rows="5" style="width:100%;font-size:.78rem"></textarea></details><label for="atlasManualReply">2. Cole aqui a cena que o ChatGPT escreveu</label><textarea id="atlasManualReply" rows="7" placeholder="Cole aqui a cena pronta, sem adicionar buffs, itens ou atributos novos…" style="width:100%;min-height:140px"></textarea><button class="big" id="atlasManualApply" type="button" style="margin-top:9px">3. Usar esta cena no RPG</button><button class="sec" id="atlasManualClose" type="button" style="width:100%;margin-top:6px">Fechar</button><p id="atlasManualMsg" class="hint" aria-live="polite"></p>';
+box.innerHTML='<h3 style="margin:0 0 8px">↗ Gerar sem o Gemini</h3><p class="hint">Quando o Google estiver sobrecarregado: copie o pedido completo, cole no ChatGPT e depois importe aqui a cena pronta. <b>Ao copiar sua cena, o ATLAS sincroniza na ficha os gastos explícitos e os poderes já cadastrados que você ativou no rascunho. Efeitos incertos não são inventados.</b></p><button id="atlasManualCopy" class="big" type="button">1. Copiar pedido completo</button><p class="hint" style="margin:7px 0"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Abrir ChatGPT</a> após copiar</p><details><summary>Ver pedido enviado à IA</summary><textarea id="atlasManualPrompt" readonly rows="5" style="width:100%;font-size:.78rem"></textarea></details><label for="atlasManualReply">2. Cole aqui a cena que o ChatGPT escreveu</label><textarea id="atlasManualReply" rows="7" placeholder="Cole aqui a cena pronta, sem adicionar buffs, itens ou atributos novos…" style="width:100%;min-height:140px"></textarea><p id="atlasManualCount" class="hint" aria-live="polite"></p><button class="sec" id="atlasManualResize" type="button" style="width:100%;margin-top:6px" hidden>Preparar pedido para ajustar o tamanho</button><button class="big" id="atlasManualApply" type="button" style="margin-top:9px">3. Usar esta cena no RPG</button><button class="sec" id="atlasManualClose" type="button" style="width:100%;margin-top:6px">Fechar</button><p id="atlasManualMsg" class="hint" aria-live="polite"></p>';
 alt.insertAdjacentElement('afterend',box);
 var promptArea=box.querySelector('#atlasManualPrompt'),reply=box.querySelector('#atlasManualReply'),info=box.querySelector('#atlasManualMsg');
-var pendingPrompt='',pendingAccept=null,manualNext=false;
-function show(prompt,accept){pendingPrompt=String(prompt||'');pendingAccept=accept;promptArea.value=pendingPrompt;box.hidden=false;box.style.display='block';reply.value='';info.textContent='Pedido pronto para copiar. A chave API não faz parte desse texto.';box.scrollIntoView({behavior:'smooth',block:'nearest'});}
+var pendingPrompt='',pendingAccept=null,manualNext=false,pendingTarget=null,pendingBase='';
+var manualCount=box.querySelector('#atlasManualCount'),manualResize=box.querySelector('#atlasManualResize');
+function measureManual(){if(!pendingTarget||!reply.value.trim()){manualCount.textContent='';manualResize.hidden=true;return}var n=sceneAmount(reply.value,pendingTarget.unit,pendingTarget.character,pendingTarget.sceneName);manualCount.textContent=sceneCountLabel(reply.value,pendingTarget.unit,pendingTarget.limit);manualResize.hidden=!pendingTarget.limit||!n||n===pendingTarget.limit}
+reply.addEventListener('input',measureManual);
+manualResize.onclick=function(){if(!pendingTarget||!reply.value.trim())return;var n=sceneAmount(reply.value,pendingTarget.unit,pendingTarget.character,pendingTarget.sceneName);pendingPrompt=sceneCorrectionPrompt(pendingBase,pendingTarget,reply.value,n);promptArea.value=pendingPrompt;info.textContent='Pedido de ajuste pronto ('+n+' / '+pendingTarget.limit+'). Copie pelo botão 1 e cole no ChatGPT; depois substitua o texto pela nova resposta.';box.querySelector('#atlasManualCopy').scrollIntoView({behavior:'smooth',block:'center'})};
+function show(prompt,accept,target){pendingPrompt=String(prompt||'');pendingBase=pendingPrompt;pendingAccept=accept;pendingTarget=target||null;promptArea.value=pendingPrompt;box.hidden=false;box.style.display='block';reply.value='';measureManual();info.textContent='Pedido pronto para copiar. A chave API não faz parte desse texto.';box.scrollIntoView({behavior:'smooth',block:'nearest'});}
 alt.onclick=function(){manualNext=true;go.click();};
 box.querySelector('#atlasManualCopy').onclick=async function(){
  if(!pendingPrompt)return info.textContent='Primeiro prepare a cena pelo botão acima.';
