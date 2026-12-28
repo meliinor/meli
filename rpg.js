@@ -237,8 +237,80 @@ function pers(p){var c=cc();var k=CATS.map(function(x){return c.sk[x[0]].join(";
 function list(t,arr,pre){var w=el("div");var h=el("h3",t);h.style.margin="16px 0 4px";w.appendChild(h);
 arr.forEach(function(v,i){var d=el("div","","ent");d.appendChild(el("span",v));var g=el("span");var e=el("button","✎");e.setAttribute("aria-label","Editar");e.onclick=function(){var inp=document.createElement("input");inp.value=v;d.replaceChild(inp,d.firstChild);inp.focus();e.textContent="✓";e.onclick=function(){var n=inp.value.trim();if(n){arr[i]=n;sv2()}drawChar()}};var x=el("button","×");x.setAttribute("aria-label","Apagar");x.onclick=function(){arr.splice(i,1);sv2();drawChar()};g.appendChild(e);g.appendChild(x);d.appendChild(g);w.appendChild(d)});
 var r=el("div","","row"),inp=el("input");inp.placeholder="Adicionar";var a=el("button","+");a.style.flex="0 0 auto";a.onclick=function(){var v=inp.value.trim();if(v){arr.push(pre?new Date().toLocaleDateString("pt-BR")+" · "+v:v);sv2();drawChar()}};r.appendChild(inp);r.appendChild(a);w.appendChild(r);return w}
-function drawChar(){var c=cc(),b=document.getElementById("chr");b.innerHTML="";b.appendChild(el("h3",c.name));b.firstChild.style.margin="0 0 6px";var tw=el("div","","chips");tw.style.margin="8px 0 12px";[["f","Ficha"],["p","Personalidade"]].forEach(function(x){var tb=el("button",x[1],"chip"+((S.fv||"f")===x[0]?" on":""));tb.type="button";tb.onclick=function(){S.fv=x[0];sv2();drawChar()};tw.appendChild(tb)});b.appendChild(tw);if(S.fv==="p"){drawPers(b,c);return}var lv=el("p","Level "+S.lv+" · XP "+S.xp+(S.lv<150?" / "+cost(S.lv+1):"")+" · Rank "+rk(S.lv),"hint");lv.style.fontWeight="700";lv.style.margin="0 0 8px";b.appendChild(lv);var sy=el("button","Atualizar ficha com o level","sec");sy.style.marginBottom="6px";sy.onclick=function(){c.ficha=updFicha(c.ficha,S.lv,S.xp);sv2();drawChar()};b.appendChild(sy);b.appendChild(el("label","Ficha"));var ta=el("textarea");ta.value=c.ficha;ta.style.minHeight="120px";b.appendChild(ta);var sb=el("button","Salvar ficha","sec");sb.style.marginTop="8px";sb.onclick=function(){c.ficha=ta.value;sv2()};b.appendChild(sb);
-b.appendChild(el("p","Itens, habilidades e títulos ficam em ☰ Menu › Itens.","hint"));
+function atlasLooksTransformation(name){
+ var n=String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+ return /orgulho saiyajin|oozaru|kaioken|super saiyajin|super saiyan|saiyajin god|saiyan god|golden oozaru|blue evolution|limit breaker|dai ni dankai|dai san dankai|(^| )ssj([0-9 ]|$)|transformacao|forma super/.test(n);
+}
+function atlasPowerKind(c,nm,source){
+ if(nm==="★")return "personal";
+ c.atlasKinds=c.atlasKinds||{};
+ if(c.sk&&c.sk.ite&&c.sk.ite.indexOf(nm)>-1)return "items";
+ if(c.sk&&c.sk.tit&&c.sk.tit.indexOf(nm)>-1)return "personal";
+ var race=(c.rc||[]).filter(function(e){return e&&e.n===nm})[0];
+ if(race){if(atlasLooksTransformation(nm)||race.ty==="trans")return "trans";if(race.st==="tenho")return "race"}
+ if(atlasLooksTransformation(nm))return "trans";
+ var saved=c.atlasKinds[nm];
+ if(saved==="race"||saved==="trans"||saved==="personal"||saved==="items")return saved;
+ return source==="race"?"race":source==="trans"?"trans":"personal";
+}
+function atlasEnsurePowerKinds(c){
+ if(!c)return;
+ c.sk=c.sk||{};["tec","hab","tit","ite"].forEach(function(k){if(!Array.isArray(c.sk[k]))c.sk[k]=[]});
+ c.atlasKinds=c.atlasKinds||{};
+ c.rc=c.rc||[];
+ c.rc.forEach(function(e){
+  if(!e||!e.n)return;
+  if(atlasLooksTransformation(e.n))e.ty="trans";
+  if(e.st==="tenho"){
+   var key=e.ty==="trans"?"hab":"tec";
+   if(c.sk.tec.indexOf(e.n)<0&&c.sk.hab.indexOf(e.n)<0)c.sk[key].push(e.n);
+   c.atlasKinds[e.n]=e.ty==="trans"?"trans":"race";
+  }
+ });
+ c.sk.ite.forEach(function(n){c.atlasKinds[n]="items"});
+ c.sk.tit.forEach(function(n){c.atlasKinds[n]="personal"});
+ c.sk.tec.concat(c.sk.hab).forEach(function(n){
+  if(c.sk.ite.indexOf(n)>-1||c.sk.tit.indexOf(n)>-1)return;
+  var rc=(c.rc||[]).filter(function(e){return e&&e.n===n&&e.st==="tenho"})[0];
+  if(rc)c.atlasKinds[n]=(rc.ty==="trans"||atlasLooksTransformation(n))?"trans":"race";
+  else if(atlasLooksTransformation(n))c.atlasKinds[n]="trans";
+  else if(!c.atlasKinds[n]||c.atlasKinds[n]==="items")c.atlasKinds[n]="personal";
+ });
+}
+function atlasPowerNames(c,kind){
+ atlasEnsurePowerKinds(c);
+ var all=[];
+ ["tec","hab","tit","ite"].forEach(function(k){(c.sk[k]||[]).forEach(function(n){if(all.indexOf(n)<0)all.push(n)})});
+ if(c.cust&&(c.cust.name||c.cust.text))all.push("★");
+ return all.filter(function(n){return atlasPowerKind(c,n)===kind});
+}
+window.atlasLooksTransformation=atlasLooksTransformation;
+window.atlasPowerKind=atlasPowerKind;
+window.atlasEnsurePowerKinds=atlasEnsurePowerKinds;
+window.atlasPowerNames=atlasPowerNames;
+function drawCharPowerCollection(b,c){
+ var groups=[["race","Habilidades de raça"],["personal","Habilidades personalizadas e títulos"],["trans","Transformações"]];
+ groups.forEach(function(g){
+  var names=atlasPowerNames(c,g[0]),sec=el("section","","card");sec.style.marginTop="12px";sec.appendChild(el("h3",g[1]));b.appendChild(sec);
+  if(!names.length){sec.appendChild(el("p","Nenhum registro nesta categoria.","hint"));return}
+  var track=el("div","","atlas-carousel-track");track.style.cssText="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:50%;padding:8px max(calc((100% - min(88vw,340px))/2),8px) 14px;-webkit-overflow-scrolling:touch";
+  names.forEach(function(nm){
+   var V=ivs(c),i=V[nm]=V[nm]||ni0(),card=el("div","","card");card.style.cssText="flex:0 0 min(88vw,340px);min-width:0;margin:0;padding:12px;scroll-snap-align:center";
+   var head=el("div","","ent"),label=nm==="★"?(c.cust.name||"Habilidade personalizada"):nm.split(" (")[0],btn=el("button",i.on?"Ativo ✓":"Ativar",i.on?"":"sec");
+   head.appendChild(el("strong",label));btn.onclick=function(){tgl(nm,i)};head.appendChild(btn);card.appendChild(head);card.appendChild(el("p",sumTxt(c,i),"hint"));track.appendChild(card);
+  });sec.appendChild(track);
+ });
+}
+function drawCharItems(b,c){
+ atlasEnsurePowerKinds(c);var sec=el("section","","card");sec.style.marginTop="12px";sec.appendChild(el("h3","Itens"));b.appendChild(sec);
+ var names=atlasPowerNames(c,"items"),V=ivs(c);
+ if(!names.length){sec.appendChild(el("p","Nenhum item cadastrado.","hint"));return}
+ var track=el("div","","atlas-carousel-track");track.style.cssText="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:50%;padding:8px max(calc((100% - min(88vw,340px))/2),8px) 14px;-webkit-overflow-scrolling:touch";
+ names.forEach(function(nm){var i=V[nm]=V[nm]||ni0(),card=el("div","","card");card.style.cssText="flex:0 0 min(88vw,340px);min-width:0;margin:0;padding:12px;scroll-snap-align:center";var head=el("div","","ent"),btn=el("button",i.on?"Ativo ✓":"Ativar",i.on?"":"sec");head.appendChild(el("strong",nm));btn.onclick=function(){tgl(nm,i)};head.appendChild(btn);card.appendChild(head);card.appendChild(el("p",sumTxt(c,i),"hint"));track.appendChild(card)});
+ sec.appendChild(track);
+}
+function drawChar(){var c=cc(),b=document.getElementById("chr");b.innerHTML="";b.appendChild(el("h3",c.name));b.firstChild.style.margin="0 0 6px";var tw=el("div","","chips");tw.style.margin="8px 0 12px";[["f","Ficha"],["powers","Poderes"],["items","Itens"],["p","Personalidade"]].forEach(function(x){var tb=el("button",x[1],"chip"+((S.fv||"f")===x[0]?" on":""));tb.type="button";tb.onclick=function(){S.fv=x[0];sv2();drawChar()};tw.appendChild(tb)});b.appendChild(tw);if(S.fv==="p"){drawPers(b,c);return}if(S.fv==="powers"){drawCharPowerCollection(b,c);return}if(S.fv==="items"){drawCharItems(b,c);return}var lv=el("p","Level "+S.lv+" · XP "+S.xp+(S.lv<150?" / "+cost(S.lv+1):"")+" · Rank "+rk(S.lv),"hint");lv.style.fontWeight="700";lv.style.margin="0 0 8px";b.appendChild(lv);var sy=el("button","Atualizar ficha com o level","sec");sy.style.marginBottom="6px";sy.onclick=function(){c.ficha=updFicha(c.ficha,S.lv,S.xp);sv2();drawChar()};b.appendChild(sy);b.appendChild(el("label","Ficha"));var ta=el("textarea");ta.value=c.ficha;ta.style.minHeight="120px";b.appendChild(ta);var sb=el("button","Salvar ficha","sec");sb.style.marginTop="8px";sb.onclick=function(){c.ficha=ta.value;sv2()};b.appendChild(sb);
+b.appendChild(el("p","Habilidades de raça, poderes personalizados, transformações e itens estão organizados nas abas Poderes e Itens.","hint"));
 var h=el("h3","Habilidade personalizada (privada: não vai pro chat)");h.style.margin="20px 0 4px";b.appendChild(h);var n=el("input");n.placeholder="Nome da habilidade";n.value=c.cust.name;b.appendChild(n);var tx=el("textarea");tx.placeholder="Descrição atual";tx.value=c.cust.text;tx.style.cssText="min-height:90px;margin-top:8px";b.appendChild(tx);var hb=el("button","Salvar habilidade","sec");hb.style.marginTop="8px";hb.onclick=function(){c.cust.name=n.value;c.cust.text=tx.value;if(window.AtlasFichas&&window.AtlasFichas.parse(c.ficha||"").template==="dragon-rpg-v1")c.ficha=window.AtlasFichas.apply(c.ficha,{abilityName:n.value,abilityDescription:tx.value});sv2();drawChar()};b.appendChild(hb);b.appendChild(list("Atualizações da habilidade",c.cust.ups,true));
 if(S.chars.length>1){var dl=el("button","Apagar este personagem","sec");dl.style.marginTop="16px";dl.onclick=function(){if(!dl.dataset.arm){dl.dataset.arm="1";dl.textContent="Toque de novo para apagar";return}{S.chars=S.chars.filter(function(x){return x!==c});S.ch=S.chars[0].id;S.lv=S.chars[0].lv||0;S.xp=S.chars[0].xp||0;cl.value=S.lv;cx.value=S.xp;sv2();drawAll()}};b.appendChild(dl)}}
 function drawPers(b,c){c.pers=c.pers||{resumo:"",ev:[]};var P=c.pers;
@@ -548,7 +620,7 @@ var _da=drawAll;drawAll=function(){_da();drawCoin();drawCalc()};drawAll();
 /* ===== v4: poderes/buffs na cena, gerador de habilidades, simulador ===== */
 function stRef(c){c.ficha=fichaTxt(c);document.getElementById("st").value=stTxt(c);sv2()}
 function cset(p,opts,cur,fn){var w=el("div","","chips");opts.forEach(function(o){var b=el("button",o,"chip"+(cur===o?" on":""));b.type="button";b.onclick=function(){[].forEach.call(w.children,function(y){y.classList.toggle("on",y===b)});fn(o)};w.appendChild(b)});p.appendChild(w);return w}
-var ac=el("section","","card");pc.parentNode.insertBefore(ac,pc);
+var ac=el("section","","card");ac.id="sceneActivePowers";pc.parentNode.insertBefore(ac,pc);
 function drawAtv(){var c=cc();mig(c);c.atv=c.atv||{};c.bf=c.bf||[];ac.innerHTML="";ac.appendChild(el("h3","Poderes, itens e buffs"));ac.appendChild(el("p","Toque para ativar o que está em uso na cena. Os ativos vão para o gerador.","hint"));
 CATS.forEach(function(k){var arr=c.sk[k[0]].filter(function(v){return !/^(voo|manipula[çc][ãa]o de ki)$/i.test(String(v).split(" (")[0].trim())});if(!arr.length)return;c.sk[k[0]].forEach(function(v){if(/^(voo|manipula[çc][ãa]o de ki)$/i.test(String(v).split(" (")[0].trim()))delete c.atv[v]});ac.appendChild(el("label",k[1]));var w=el("div","","chips atlas-carousel-track");w.style.cssText="display:flex!important;flex-wrap:nowrap!important;gap:9px!important;width:100%;max-width:100%;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;padding:5px 2px 12px!important;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory";arr.forEach(function(v){var b=el("button",v.split(" (")[0].slice(0,40),"chip"+(c.atv[v]?" on":""));b.type="button";b.style.cssText="flex:0 0 auto!important;width:auto!important;max-width:78vw;white-space:nowrap;scroll-snap-align:start";b.onclick=function(){if(c.atv[v])delete c.atv[v];else c.atv[v]=1;sv2();b.classList.toggle("on")};w.appendChild(b)});ac.appendChild(w)});
 ac.appendChild(el("label","Adicionar novo"));var ct="tec";cset(ac,CATS.map(function(k){return k[1]}),"Técnicas",function(n){ct=CATS.filter(function(k){return k[1]===n})[0][0]});
@@ -645,9 +717,9 @@ function lbl(k){var f=BS.filter(function(b){return b[0]===k})[0];return f?f[1]:(
 function mf(c,k){var m=+bfx(c)[k]||0,V=ivs(c);Object.keys(V).forEach(function(n){var i=V[n];if(i.on){var x=bv(i,k);if(x>m)m=x}});return 1+m/100}
 function nxt(c){var V=ivs(c);Object.keys(V).forEach(function(n){var i=V[n];if(!i.on)return;i.t=(i.t||0)+1;var d=idur(i);if(d&&i.t>=d){i.on=false;i.t=0}})}
 var _e2=extraTxt;extraTxt=function(){var c=cc(),t=_e2(),a=[],V=ivs(c);Object.keys(V).forEach(function(n){var i=V[n];if(i.on)a.push((n==="★"?"Habilidade secreta do personagem (não cite o nome nem explique a origem; mostre só o efeito na cena)":n.split(" (")[0])+(i.ty==="acao"?" [AÇÃO do personagem, não é buff: mostre ele executando-a na cena]":"")+(bl(i)?" — buff de "+bl(i):"")+(idur(i)?" (turno "+((i.t||0)+1)+" de "+idur(i)+")":"")+(i.d?". Detalhes: "+i.d:""))});if(a.length)t+="\n\nEfeitos ativos com detalhes (o personagem JÁ ATIVOU estes poderes antes da cena: use cada um pelo nome, de forma natural, e mostre o efeito na ação; não invente o resultado nos inimigos): "+a.join("; ");return t};
-drawAtv=function(){var c=cc();mig(c);var V=ivs(c);c.bf=c.bf||[];ac.innerHTML="";ac.appendChild(el("h3","Ativos na cena"));ac.appendChild(el("p","Toque para ativar ou desligar. O buff entra nos status e a descrição vai para o gerador.","hint"));
-var w=el("div","","chips"),n=0;CATS.concat([["cust",""]]).forEach(function(k){(k[0]==="cust"?(c.cust.name||c.cust.text?["★"]:[]):c.sk[k[0]]).forEach(function(nm){var i=V[nm]=V[nm]||ni0();n++;var b=el("button",(nm==="★"?"★ "+(c.cust.name||"Habilidade"):nm.split(" (")[0]).slice(0,32)+(i.s?" "+(i.on?ipc(i):i.p||0)+"%":""),"chip"+(i.on?" on":""));b.type="button";b.onclick=function(){tgl(nm,i)};w.appendChild(b)})});var activeTrack=grp(c,V);activeTrack.classList.add("atlas-active-skill-track");activeTrack.setAttribute("data-layout","carousel");ac.appendChild(activeTrack);
-if(!n)ac.appendChild(el("p","Nenhum item ainda. Cadastre em ☰ Menu › Itens.","hint"));
+drawAtv=function(){var c=cc();mig(c);atlasEnsurePowerKinds(c);var V=ivs(c);c.bf=c.bf||[];ac.innerHTML="";ac.appendChild(el("h3","Ativos na cena"));ac.appendChild(el("p","Poderes separados por origem e tipo. Toque em Ativar para incluir na cena.","hint"));
+var groups=[["race","Habilidades de raça"],["personal","Habilidades personalizadas e títulos"],["trans","Transformações"],["items","Itens"]],n=0;groups.forEach(function(g){var names=atlasPowerNames(c,g[0]);if(!names.length)return;n+=names.length;ac.appendChild(el("label",g[1]));var track=grp(c,V,g[0]);track.classList.add("atlas-active-skill-track");track.setAttribute("data-layout","carousel");ac.appendChild(track)});
+if(!n)ac.appendChild(el("p","Nenhum poder ou item cadastrado. Use as abas Poderes, Itens ou Raça para adicionar.","hint"));
 var tb=el("button","Próximo turno ▶","sec");tb.style.marginTop="8px";tb.onclick=function(){nxt(c);sv2();drawAll()};ac.appendChild(tb);
 ac.appendChild(el("p",TM,"hint"));var sbx=el("div",stBuf(cc()),"card");sbx.style.cssText="white-space:pre-wrap;margin-top:10px";ac.appendChild(sbx);ac.appendChild(el("label","Efeitos soltos (texto)"));c.bf.forEach(function(v,i){var d=el("div","","ent");d.appendChild(el("span",v));var x=el("button","×");x.setAttribute("aria-label","Remover");x.onclick=function(){c.bf.splice(i,1);sv2();drawAtv()};d.appendChild(x);ac.appendChild(d)});
 var bi=el("input");bi.placeholder="Ex.: veneno, congelado";bi.style.marginTop="6px";ac.appendChild(bi);var bb=el("button","+ Efeito","sec");bb.style.marginTop="8px";bb.onclick=function(){var v=bi.value.trim();if(v){c.bf.push(v);sv2();drawAtv()}};ac.appendChild(bb);
@@ -660,7 +732,7 @@ tp.appendChild(el("p","Ative o que está em uso: o buff entra nos seus status e 
 var tb=el("button","Próximo turno ▶","big");tb.onclick=function(){nxt(c);sv2();drawAll()};tp.appendChild(tb);tp.appendChild(el("p",TM,"hint"));var s2=el("div",stBuf(c),"card");s2.style.cssText="white-space:pre-wrap;margin-top:10px";tp.appendChild(s2);var kc2=kred(c);tp.appendChild(el("label","Redução de ki em uso: "+kc2.p+"%"+(kc2.n?" ("+kc2.n+")":"")));tp.appendChild(el("p","Vem sozinha de um título ATIVO que tenha, no nome ou na descrição, algo como “25% de ki”. Use o campo abaixo só se quiser forçar um valor.","hint"));var kr=el("input");kr.type="text";kr.inputMode="text";kr.value=c.kred?c.kred+"%":"";kr.placeholder="Ex.: 25%";kr.onchange=function(){c.kred=parseFloat(kr.value)||0;sv2();drawAll()};tp.appendChild(kr);
 0&&cset(tp,CATS.map(function(k){return k[1]}),"Técnicas",function(n){IC=CATS.filter(function(k){return k[1]===n})[0][0]});
 var ni=el("input");ni.placeholder="Nome (ex.: Item 1)";ni.style.marginTop="8px";var ab=el("button","+ Adicionar","sec");ab.style.marginTop="8px";ab.onclick=function(){var n=ni.value.trim();if(!n||V[n])return;c.sk[IC].push(n);V[n]=ni0();sv2();drawAll()};
-drawImp(c,V);CATS.concat([["cust","Habilidade personalizada (privada)"]]).forEach(function(k){var arr=k[0]==="cust"?(c.cust.name||c.cust.text?["★"]:[]):c.sk[k[0]];if(!arr.length)return;var h=el("h3",k[1]);h.style.margin="18px 0 6px";P13.appendChild(h);arr.forEach(function(nm){var i=V[nm]=V[nm]||ni0(),cd=el("section","","card");cd.style.marginBottom="8px";
+drawImp(c,V);CATS.concat([["cust","Habilidade personalizada (privada)"]]).forEach(function(k){var arr=k[0]==="cust"?(c.cust.name||c.cust.text?["★"]:[]):c.sk[k[0]];if(!arr.length)return;var h=el("h3",k[1]);h.style.margin="18px 0 6px";P13.appendChild(h);arr.forEach(function(nm){var i=V[nm]=V[nm]||ni0(),cd=el("section","","card");cd.dataset.powerName=nm;cd.style.marginBottom="8px";
 var hd=el("div","","ent");hd.style.cssText="border:0;padding:0;align-items:center";var tg=el("button",i.on?"Ativo ✓":"Ativar",i.on?"":"sec");tg.onclick=function(){tgl(nm,i)};hd.appendChild(el("strong",nm==="★"?(c.cust.name||"Habilidade personalizada"):nm.split(" (")[0]));hd.appendChild(tg);cd.appendChild(hd);
 cd.appendChild(el("p",sumTxt(c,i),"hint"));0&&[].concat(el("p",(idur(i)?" · turno "+(i.t||0)+"/"+idur(i):"")+(grow(i)?" · +"+grow(i)+"% por turno":""),"hint"));
 var dt=el("details");dt.appendChild(el("summary","Editar"));var ty=el("select");[["","Buff de status"],["acao","Ação do personagem (sem buff)"]].forEach(function(o){var e=el("option",o[1]);e.value=o[0];ty.appendChild(e)});ty.value=i.ty||"";ty.onchange=function(){i.ty=ty.value;sv2()};dt.appendChild(el("label","Tipo do efeito"));dt.appendChild(ty);dt.appendChild(el("label","Buff de status e % (o que muda nos seus números)"));var r=el("div","","row"),se=el("select"),pi=el("input");[["","Sem buff de status"],["all","Todos os atributos (vel., dano e defesas)"]].concat(BS).forEach(function(b){var o=el("option",b[1]);o.value=b[0];se.appendChild(o)});se.value=i.s;pi.type="text";pi.inputMode="text";pi.placeholder="Ex.: 30%";pi.value=i.p?i.p+"%":"";r.appendChild(se);r.appendChild(pi);dt.appendChild(r);var ex2=(i.m=i.m||[]),mw=el("div");dt.appendChild(mw);
@@ -717,9 +789,9 @@ IMP.it=(j.itens||[]).map(function(x){var tp=["item","habilidade","titulo"].index
 var EXP={};
 function row(c,V,nm,sub,hk){var i=V[nm]=V[nm]||ni0(),nn=nm==="★"?"★ "+(c.cust.name||"Habilidade"):nm.split(" (")[0].replace(/ #\d+$/,""),d=el("div","","card");d.style.cssText="margin-top:8px;"+(sub?"margin-left:12px;":"");var h=el("div","","ent");h.style.cssText="border:0;padding:0;align-items:center";var b=el("button",i.on?"Ativo ✓":"Ativar",i.on?"":"sec");b.onclick=function(){tgl(nm,i)};h.appendChild(el("strong",nn));h.appendChild(b);d.appendChild(h);
 var emp=!i.s&&!i.k&&!idur(i)&&!(+i.cd);d.appendChild(el("p",emp?(hk?"Abra para ver as habilidades deste item.":"Sem efeito de status."):sumTxt(c,i),"hint"));return d}
-function grp(c,V){var w=el("div","","atlas-carousel-track");w.style.cssText="display:flex!important;flex-wrap:nowrap!important;gap:10px!important;width:100%;max-width:100%;overflow-x:auto!important;overflow-y:hidden!important;padding:5px 2px 13px!important;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory";var all=[],kids={};CATS.forEach(function(k){c.sk[k[0]].forEach(function(nm){if(/^(voo|manipula[çc][ãa]o de ki)$/i.test(String(nm).split(" (")[0].trim())){delete c.atv[nm];delete V[nm];return}all.push(nm)})});if(c.cust.name||c.cust.text)all.push("★");
+function grp(c,V,filter){var w=el("div","","atlas-carousel-track");w.style.cssText="display:flex!important;flex-wrap:nowrap!important;gap:10px!important;width:100%;max-width:100%;overflow-x:auto!important;overflow-y:hidden!important;padding:8px max(calc((100% - min(88vw,340px))/2),8px) 15px!important;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-inline:50%;scroll-behavior:smooth";atlasEnsurePowerKinds(c);var all=[],kids={};CATS.forEach(function(k){c.sk[k[0]].forEach(function(nm){if(/^(voo|manipula[çc][ãa]o de ki)$/i.test(String(nm).split(" (")[0].trim())){delete c.atv[nm];delete V[nm];return}if(all.indexOf(nm)<0)all.push(nm)})});if(c.cust.name||c.cust.text)all.push("★");all=all.filter(function(nm){return !filter||atlasPowerKind(c,nm)===filter});
 all.forEach(function(nm){var p=(V[nm]||{}).pai;if(p&&all.indexOf(p)>-1)(kids[p]=kids[p]||[]).push(nm)});
-all.forEach(function(nm){var p=(V[nm]||{}).pai;if(p&&all.indexOf(p)>-1)return;var ks=kids[nm]||[],d=row(c,V,nm,false,ks.length>0);d.style.cssText+=";flex:0 0 min(78vw,270px);min-width:0;margin:0!important;scroll-snap-align:start;";
+all.forEach(function(nm){var p=(V[nm]||{}).pai;if(p&&all.indexOf(p)>-1)return;var ks=kids[nm]||[],d=row(c,V,nm,false,ks.length>0);d.style.cssText+=";flex:0 0 min(88vw,340px);width:min(88vw,340px);min-width:0;margin:0!important;scroll-snap-align:center;";
 if(ks.length){var ex=EXP[nm],tg=el("button",(ex?"▾ ":"▸ ")+ks.length+" habilidade"+(ks.length>1?"s":""),"sec");tg.style.cssText="margin-top:6px;width:100%";tg.onclick=function(){EXP[nm]=!EXP[nm];drawAtv()};d.appendChild(tg);if(ex)ks.forEach(function(k){d.appendChild(row(c,V,k,true,false))})}
 w.appendChild(d)});return w}
 function stBuff(){return stBuf(cc())}
@@ -799,14 +871,14 @@ var P15=mkTab("p15","🧬","Raça"),BR=NV.lastElementChild,RF="todas",RS={t:"",m
 var mrc=el("button","🧬 Raça","mb");mrc.onclick=function(){MN.style.display="none";BR.click()};mg2.insertBefore(mrc,mg2.children[2]||null);
 function rkL(){return String(rk(S.lv||0)).split("-")[0]}
 function rcSt(c,e){if(e.st==="tenho"||e.st==="trein")return e.st;var f=[];if(e.rk&&RO.indexOf(rkL())<RO.indexOf(e.rk))f.push("Rank "+e.rk);(e.req||[]).forEach(function(r){var x=c.rc.filter(function(y){return y.n.toLowerCase()===r.toLowerCase()})[0];if(!x||x.st!=="tenho")f.push(r)});e.falta=f;return f.length?"bloq":"pode"}
-function rcGet(c,e){e.st="tenho";var V=ivs(c),k=e.ty==="trans"?"hab":"tec";if(c.sk.tec.indexOf(e.n)<0&&c.sk.hab.indexOf(e.n)<0)c.sk[k].push(e.n);if(!V[e.n])V[e.n]={s:e.s,p:e.p,m:e.m||[],g:0,du:0,k:e.k,cd:0,d:e.d,on:false,t:0,ty:e.ac?"acao":""}}
+function rcGet(c,e){e.st="tenho";if(atlasLooksTransformation(e.n))e.ty="trans";var V=ivs(c),k=e.ty==="trans"?"hab":"tec";if(c.sk.tec.indexOf(e.n)<0&&c.sk.hab.indexOf(e.n)<0)c.sk[k].push(e.n);c.atlasKinds=c.atlasKinds||{};c.atlasKinds[e.n]=e.ty==="trans"?"trans":"race";if(!V[e.n])V[e.n]={s:e.s,p:e.p,m:e.m||[],g:0,du:0,k:e.k,cd:0,d:e.d,on:false,t:0,ty:e.ac?"acao":""}}
 function drawRc(){var c=cc();c.rc=c.rc||[];P15.innerHTML="";P15.appendChild(el("h2","Habilidades e transformações da raça"));
 var im=el("section","","card");P15.appendChild(im);im.appendChild(el("h3","Importar lista da raça"));im.appendChild(el("p","Cole a lista inteira de habilidades e transformações. O app separa cada uma com rank, requisitos, treino, custo e buff. Listas grandes: cole em partes.","hint"));
 var ta=el("textarea");ta.style.minHeight="140px";ta.value=RS.t;ta.oninput=function(){RS.t=ta.value};im.appendChild(ta);var bt=el("button","Analisar lista","big");bt.onclick=rcAn;im.appendChild(bt);im.appendChild(el("p",RS.msg,"hint"));
 if(RS.it&&RS.it.length){im.appendChild(el("p",RS.it.map(function(e){return e.n}).join(", "),"hint"));var sb=el("button","Adicionar "+RS.it.length+" à lista","big");sb.onclick=function(){RS.it.forEach(function(e){if(!c.rc.some(function(y){return y.n.toLowerCase()===e.n.toLowerCase()}))c.rc.push(e)});RS.it=null;RS.t="";RS.msg="Adicionado.";sv2();drawRc()};im.appendChild(sb)}
 var fw=el("div","","chips");fw.style.margin="12px 0";[["todas","Todas"],["tenho","Tenho"],["trein","Treinando"],["pode","Posso treinar"],["bloq","Bloqueadas"]].forEach(function(f){var b=el("button",f[1],"chip"+(RF===f[0]?" on":""));b.type="button";b.onclick=function(){RF=f[0];drawRc()};fw.appendChild(b)});P15.appendChild(fw);
 if(!c.rc.length)P15.appendChild(el("p","Nenhuma habilidade ou transformação ainda. Importe a lista acima.","hint"));
-c.rc.forEach(function(e,j){var s=rcSt(c,e);if(RF!=="todas"&&RF!==s)return;var cd=el("section","","card"),h=el("div","","ent");h.style.cssText="border:0;padding:0";var tt=el("strong",e.n);tt.appendChild(el("span",e.ty==="trans"?"transformação":"habilidade","bdg"));tt.appendChild(el("span",{tenho:"tenho",trein:"treinando",pode:"posso treinar",bloq:"bloqueada"}[s],"bdg"+(s==="tenho"?" g":"")));h.appendChild(tt);cd.appendChild(h);cd.style.marginTop="8px";
+c.rc.forEach(function(e,j){if(atlasLooksTransformation(e.n))e.ty="trans";var s=rcSt(c,e);if(RF!=="todas"&&RF!==s)return;var cd=el("section","","card"),h=el("div","","ent");h.style.cssText="border:0;padding:0";var tt=el("strong",e.n);tt.appendChild(el("span",e.ty==="trans"?"transformação":"habilidade","bdg"));tt.appendChild(el("span",{tenho:"tenho",trein:"treinando",pode:"posso treinar",bloq:"bloqueada"}[s],"bdg"+(s==="tenho"?" g":"")));h.appendChild(tt);cd.appendChild(h);cd.style.marginTop="8px";
 var ln=[];if(e.rk)ln.push("rank "+e.rk);if(e.req&&e.req.length)ln.push("exige "+e.req.join(", "));if(e.ce)ln.push("treino "+(e.pg||0)+"/"+e.ce+" cenas");if(e.k)ln.push("custo "+e.k+" ki");ln.push(bl(e)||(e.ac?"ação do personagem":"sem buff de status"));cd.appendChild(el("p",ln.join(" · "),"hint"));if(e.d)cd.appendChild(el("p",e.d));
 if(s==="bloq"&&e.falta&&e.falta.length)cd.appendChild(el("p","Falta: "+e.falta.join(", "),"hint"));
 var r=el("div","","row");r.style.marginTop="6px";function bn(t,f,sec){var b=el("button",t,sec?"sec":"");b.onclick=function(){f();sv2();drawAll();drawRc()};r.appendChild(b)}
@@ -1338,25 +1410,29 @@ if(typeof FU!=='undefined'){const d=fold('Atualizar ficha colando um texto',fals
 let skCategory='hab',skQuery='',skActive=false,skMax=18;
 const CAT=[['tec','Técnicas'],['hab','Habilidades'],['tit','Títulos'],['ite','Itens'],['cust','Pessoal']];
 function enhanceSkills(){const page=byId('p13');if(!page)return;
- const all=[...page.children],title=all.find(n=>n.tagName==='H2'),tp=all.find(n=>n.tagName==='SECTION'),imp=all.find(n=>n!==tp&&n.tagName==='DIV'&&n.classList.contains('card'));
- const summary=node('div','atlas-summary');summary.innerHTML='<strong>Habilidades e recursos</strong><small>Deslize para o lado para explorar. Toque em um card para ver detalhes, efeitos e ativação.</small>';
+ const all=[...page.children],title=all.find(n=>n.tagName==='H2'),tp=all.find(n=>n.tagName==='SECTION'),imp=all.find(n=>n!==tp&&n.tagName==='DIV'&&n.classList.contains('card')),c=cc();
+ const summary=node('div','atlas-summary');summary.innerHTML='<strong>Arsenal organizado</strong><small>Habilidades de raça, poderes personalizados, transformações e itens ficam em coleções separadas.</small>';
  if(title)title.insertAdjacentElement('afterend',summary);else page.prepend(summary);
  const tools=node('div');tools.id='atlasSkillTools';page.appendChild(tools);
  if(tp){const d=fold('Turnos, efeitos e redução de Ki',false);tools.appendChild(d);d.appendChild(tp)}
- if(imp){const d=fold('Importar lista / extrair habilidades',false);tools.appendChild(d);d.appendChild(imp)}
- const groups=[['titcust','Habilidades personalizadas e títulos'],['other','Técnicas e itens']];
- const tracks={};
- groups.forEach(([key,label])=>{const section=node('section','atlas-carousel-section');const h=node('h3','',label);section.appendChild(h);const track=node('div','atlas-carousel-track');track.dataset.group=key;section.appendChild(track);page.appendChild(section);tracks[key]=track});
+ if(imp){const d=fold('Importar item ou habilidade',false);tools.appendChild(d);d.appendChild(imp)}
+ const groups=[['race','Habilidades de raça'],['personal','Habilidades personalizadas e títulos'],['trans','Transformações'],['items','Itens']],tracks={};
+ groups.forEach(([key,label])=>{const section=node('section','atlas-carousel-section');section.appendChild(node('h3','',label));const track=node('div','atlas-carousel-track');track.dataset.group=key;section.appendChild(track);page.appendChild(section);tracks[key]=track});
  let kind='';
- all.forEach(n=>{if(n.tagName==='H3'){const m=CAT.find(x=>x[1]===n.textContent.trim());if(m)kind=m[0];return}
- if(kind&&n.tagName==='SECTION'&&n!==tp){n.classList.add('skill-row','atlas-skill-card');n.dataset.kind=kind;n.dataset.name=(n.querySelector('strong')?.textContent||'').trim();const more=node('button','skill-expand','Detalhes +');more.type='button';more.onclick=()=>{n.classList.toggle('expanded');more.textContent=n.classList.contains('expanded')?'Fechar −':'Detalhes +'};n.appendChild(more);tracks[(kind==='tit'||kind==='cust')?'titcust':'other'].appendChild(n)}
+ all.forEach(n=>{if(n.tagName==='H3'){const label=n.textContent.trim();if(/habilidade personalizada/i.test(label)){kind='cust';return}const m=CAT.find(x=>x[1]===label);if(m)kind=m[0];return}
+ if(kind&&n.tagName==='SECTION'&&n!==tp){
+  const raw=n.dataset.powerName||(n.querySelector('.ent strong')?.textContent||n.querySelector('strong')?.textContent||'').trim();
+  const mapped=window.atlasPowerKind?window.atlasPowerKind(c,raw,kind):(kind==='ite'?'items':kind==='tit'||kind==='cust'?'personal':'personal');
+  const group=tracks[mapped]||tracks.personal;n.classList.add('skill-row','atlas-skill-card');n.dataset.kind=mapped;n.dataset.name=raw;
+  const more=node('button','skill-expand','Detalhes +');more.type='button';more.onclick=()=>{n.classList.toggle('expanded');more.textContent=n.classList.contains('expanded')?'Fechar −':'Detalhes +'};n.appendChild(more);group.appendChild(n)
+ }
  });
  const empty=node('p','hint','Nenhum item nesta coleção ainda.');Object.values(tracks).forEach(t=>{if(!t.children.length)t.appendChild(empty.cloneNode(true))});
- const add=node('section','card');add.innerHTML='<strong>Adicionar ao arsenal</strong><div class="row" style="margin-top:9px"><select id="atlasNewSkillCategory" aria-label="Tipo de habilidade"><option value="tec">Técnica</option><option value="hab">Habilidade</option><option value="tit">Título</option><option value="ite">Item</option></select><input id="atlasNewSkillName" placeholder="Nome da habilidade ou item" aria-label="Nome"></div><button id="atlasAddSkill" class="sec" type="button" style="width:100%;margin-top:7px">+ Adicionar</button><p id="atlasAddSkillMsg" class="hint"></p>';
+ const add=node('section','card');add.innerHTML='<strong>Adicionar ao arsenal</strong><div class="row" style="margin-top:9px"><select id="atlasNewSkillCategory" aria-label="Tipo"><option value="hab">Habilidade personalizada</option><option value="tit">Título</option><option value="trans">Transformação</option><option value="ite">Item</option></select><input id="atlasNewSkillName" placeholder="Nome da habilidade ou item" aria-label="Nome"></div><button id="atlasAddSkill" class="sec" type="button" style="width:100%;margin-top:7px">+ Adicionar</button><p id="atlasAddSkillMsg" class="hint"></p>';
  page.appendChild(add);
- const style=node('style');style.textContent='.atlas-carousel-section{margin:18px 0}.atlas-carousel-section h3{font-size:1rem;margin:0 0 9px}.atlas-carousel-track{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 12px;-webkit-overflow-scrolling:touch}.atlas-carousel-track>.atlas-skill-card{flex:0 0 min(78vw,270px);min-width:0;margin:0!important;scroll-snap-align:start}.atlas-skill-card .skill-expand,.rc-card .rc-expand{width:100%;margin-top:9px}.atlas-skill-card.expanded{flex-basis:min(88vw,330px)}.atlas-carousel-track::-webkit-scrollbar{height:4px}.atlas-carousel-track::-webkit-scrollbar-thumb{background:var(--muted,#888);border-radius:9px}';
+ const style=node('style');style.textContent='.atlas-carousel-section{margin:18px 0}.atlas-carousel-section h3{font-size:1rem;margin:0 0 9px}.atlas-carousel-track{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:50%;padding:8px max(calc((100% - min(88vw,340px))/2),8px) 14px;-webkit-overflow-scrolling:touch}.atlas-carousel-track>.atlas-skill-card{flex:0 0 min(88vw,340px);width:min(88vw,340px);min-width:0;margin:0!important;scroll-snap-align:center}.atlas-skill-card .skill-expand,.rc-card .rc-expand{width:100%;margin-top:9px}.atlas-skill-card.expanded{flex-basis:min(94vw,360px)}.atlas-carousel-track::-webkit-scrollbar{height:4px}.atlas-carousel-track::-webkit-scrollbar-thumb{background:var(--muted,#888);border-radius:9px}';
  page.appendChild(style);
- byId('atlasAddSkill').onclick=()=>{const name=byId('atlasNewSkillName').value.trim(),type=byId('atlasNewSkillCategory').value;if(!name){byId('atlasAddSkillMsg').textContent='Digite um nome.';return}const c=cc(),V=ivs(c);if(V[name]){byId('atlasAddSkillMsg').textContent='Esse nome já existe.';return}c.sk[type].push(name);V[name]=ni0();sv2();drawAll();window.appShow('hero','p13')};
+ byId('atlasAddSkill').onclick=()=>{const name=byId('atlasNewSkillName').value.trim(),type=byId('atlasNewSkillCategory').value;if(!name){byId('atlasAddSkillMsg').textContent='Digite um nome.';return}const c=cc(),V=ivs(c);if(V[name]){byId('atlasAddSkillMsg').textContent='Esse nome já existe.';return}let target=type==='ite'?'ite':type==='tit'?'tit':'hab';c.sk[target].push(name);c.atlasKinds=c.atlasKinds||{};c.atlasKinds[name]=type==='ite'?'items':type==='trans'?'trans':'personal';V[name]=ni0();sv2();drawAll();window.appShow('hero','p13')};
 }
 
 const _drawItens=window.drawItens;
