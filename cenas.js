@@ -134,6 +134,34 @@ const style=document.createElement('style');style.id='atlasStudio49Css';style.te
 :root[data-theme='dark'] #atlasStudio49 .cs-tabs button.cs-selected{background:#358967!important}
 @media(max-width:375px){#atlasStudio49 .cs-tabs button{font-size:.71rem;padding:9px 4px}#atlasStudio49 .cs-head h2{font-size:1.28rem}}
 `;
+style.textContent += `
+/* VERSUS · Estúdio de cenas simplificado */
+#atlasStudio49{max-width:820px;margin:0 auto 28px;color:var(--tx,#1c1b19)}
+#atlasStudio49 .cs-head{padding:8px 2px 13px;align-items:center}
+#atlasStudio49 .cs-kicker{color:#d9531e;letter-spacing:.1em}
+#atlasStudio49 .cs-head h2{font-size:1.35rem;font-weight:850}
+#atlasStudio49 .cs-head p{color:var(--mu,#777)}
+#atlasStudio49 .cs-quicksteps{display:none!important}
+#atlasStudio49 .cs-tabs{background:#ece9e3;border:1px solid #e2ddd4;border-radius:13px;padding:4px;gap:3px;margin-bottom:12px}
+#atlasStudio49 .cs-tabs button{min-height:42px;padding:9px 4px;border-radius:10px;color:#5b574f!important;font-size:.76rem}
+#atlasStudio49 .cs-tabs button.cs-selected{background:#d9531e!important;color:#fff!important;box-shadow:none}
+#atlasStudio49 .cs-hint{background:#fff;border:0;border-left:3px solid #d9531e;border-radius:0 10px 10px 0;padding:10px 12px;color:#4c4943;margin-bottom:12px}
+#atlasStudio49 .cs-config-callout{background:transparent;border:1px solid var(--bd,#ded9d0);border-radius:12px;padding:9px 11px;font-size:.77rem;margin-bottom:12px}
+#atlasStudio49 .cs-config-callout button{background:#f1eee8!important;color:#4b463e!important;border:1px solid #ded8ce!important;padding:8px 10px}
+#atlasStudio49 .cs-card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:10px 1px;margin:0 0 12px;border-bottom:1px solid var(--bd,#e5e0d7)}
+#atlasStudio49 .cs-card h3{font-size:1rem;margin:0 0 5px;color:var(--tx,#24211d)}
+#atlasStudio49 .cs-sub{font-size:.78rem;color:var(--mu,#777168);margin-bottom:9px}
+#atlasStudio49 textarea,#atlasStudio49 input,#atlasStudio49 select{background:var(--card,#fff);border:1px solid var(--bd,#ded9d0);border-radius:11px;padding:12px;color:var(--tx,#211f1b);font-size:16px}
+#atlasStudio49 textarea:focus,#atlasStudio49 input:focus,#atlasStudio49 select:focus{outline:2px solid #d9531e55;border-color:#d9531e}
+#atlasStudio49 #nar{min-height:125px!important}
+#atlasStudio49 #ideia{min-height:155px!important}
+#atlasStudio49 .cs-actions{padding:8px 0;margin:0 0 16px}
+#atlasStudio49 .cs-actions #go{background:#d9531e!important;color:#fff!important;min-height:50px;border-radius:13px;font-size:.95rem;box-shadow:none}
+#atlasStudio49 .cs-actions .cs-sub{margin:8px 2px;color:var(--mu,#777)}
+#atlasStudio49 #csResult .cs-retry{background:var(--card,#fff);border:1px solid var(--bd,#ded9d0);border-radius:14px}
+#atlasStudio49 #csResult #out{border:1px solid var(--bd,#ded9d0);background:var(--card,#fff);border-radius:12px;padding:14px}
+#atlasStudio49 .cs-quiet{background:#f0ede7;color:#4c463e;border-color:#ded8ce}
+`;
 document.head.appendChild(style);
 const hold=(id, target)=>{const e=$(id),t=$(target);if(e&&t)t.appendChild(e);return e};
 const moveInput=(inputId,to)=>{const e=$(inputId);if(!e)return;const label=document.querySelector('label[for="'+inputId+'"]');const t=$(to);if(label&&t)t.appendChild(label);if(t)t.appendChild(e)};
