@@ -1436,7 +1436,7 @@ function enhanceSkills(){const page=byId('p13');if(!page)return;
 }
 
 const _drawItens=window.drawItens;
-if(typeof _drawItens==='function'){window.drawItens=function(){const r=_drawItens.apply(this,arguments);safe(enhanceSkills);return r};safe(enhanceSkills)}
+if(typeof _drawItens==='function'){window.drawItens=function(){if(window.atlasEnsurePowerKinds)window.atlasEnsurePowerKinds(cc());const r=_drawItens.apply(this,arguments);safe(enhanceSkills);return r};safe(function(){window.drawItens()})}
 // Race / transformations: separate importer, filter + compact entry actions.
 let rcQ='',rcMax=16;
 function enhanceRace(){const p=byId('p15');if(!p)return;const children=[...p.children],im=children.find(e=>e.tagName==='SECTION');
