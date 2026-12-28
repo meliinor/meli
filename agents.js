@@ -48,7 +48,7 @@ page.innerHTML='\
 document.querySelector('main')?.appendChild(page);
 const more=$('atlasV1More');
 if(more){let group=more.querySelector('.vx-group:nth-of-type(3)');if(!group){group=document.createElement('section');group.className='vx-group';group.innerHTML='<h2>Inteligência artificial</h2><div class="vx-menu"></div>';more.appendChild(group)}const menu=group.querySelector('.vx-menu')||group;const b=document.createElement('button');b.innerHTML='<span>🤖</span><span>Central de Agentes<small>Equipe de análise e diagnóstico</small></span>';b.addEventListener('click',open);menu.appendChild(b)}
-function open(){document.querySelectorAll('main .pg').forEach(x=>{x.classList.remove('atlas-visible');x.hidden=true});page.hidden=false;page.classList.add('atlas-visible');document.querySelectorAll('#atlasNav button').forEach(b=>b.classList.toggle('on',b.dataset.area==='more'));if($('atlasHero'))$('atlasHero').hidden=true;if($('atlasSubnav'))$('atlasSubnav').hidden=true;window.scrollTo(0,0);renderHistory()}
+function open(){document.querySelectorAll('main .pg').forEach(x=>x.classList.remove('atlas-visible'));page.hidden=false;page.classList.add('atlas-visible');document.querySelectorAll('#atlasNav button').forEach(b=>b.classList.toggle('on',b.dataset.area==='more'));if($('atlasHero'))$('atlasHero').hidden=true;if($('atlasSubnav'))$('atlasSubnav').hidden=true;window.scrollTo(0,0);renderHistory()}
 function activeCharacter(){try{return root.cc?.()||null}catch(e){return null}}
 function getKey(){try{return (localStorage.getItem(KEY)||'').trim()}catch(e){return ''}}
 function localChecks(){
