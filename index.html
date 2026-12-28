@@ -10,10 +10,10 @@
 </head>
 <body>
 <div id="atlasLoading" role="status"><strong>✦ DRAGON BALL VERSUS</strong><small>Iniciando o aplicativo…</small></div>
-<script src="archive-scenes.js?v=2"></script>
+<script src="archive-scenes.js?v=3"></script>
 <script>
 (function(){
-  const tick = '20261228-cleanlayout-1'; // muda somente quando houver uma nova versão publicada
+  const tick = '20261228-auditfix-1'; // muda somente quando houver uma nova versão publicada
   function fail(name){
     const el=document.getElementById('atlasLoading') || document.createElement('div');
     el.id='atlasLoading';
@@ -134,6 +134,6 @@
   const boot=function(){document.body.appendChild(game);};report.onload=boot;report.onerror=boot;document.body.appendChild(report);
 })();
 </script>
-<script src="atlas-cloud.js?v=2" defer></script>
+<script src="atlas-cloud.js?v=3" defer></script>
 </body>
 </html>
