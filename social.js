@@ -140,7 +140,9 @@ function draftForEdit(s,requestedTurn){if(requestedTurn!==undefined&&requestedTu
  const visible=clean(out?.textContent);if(visible&&visible!=='…'){const d={id:uid('draft'),createdAt:now(),text:visible};draftList(s).push(d);return d}
  return null;
 }
-function editorValue(){return String(editText.innerText||'').replace(/\r/g,'')}\nfunction setEditorValue(v){editText.innerText=String(v||'')}\nfunction persistEditor(){if(!editing)return false;const value=editorValue();const s=scene(editing.sceneId),d=s&&draftById(s,editing.id);if(!s||!d){status.textContent='Cena não encontrada. Não foi possível salvar.';return false}
+function editorValue(){return String(editText.innerText||'').replace(/\r/g,'')}
+function setEditorValue(v){editText.innerText=String(v||'')}
+function persistEditor(){if(!editing)return false;const value=editorValue();const s=scene(editing.sceneId),d=s&&draftById(s,editing.id);if(!s||!d){status.textContent='Cena não encontrada. Não foi possível salvar.';return false}
  saveDraft(s,d,value);if(d.turnIndex!==undefined&&d.turnIndex!==null&&s.atlasFlow?.turns?.[d.turnIndex]){s.atlasFlow.turns[d.turnIndex].output=value}
  if(s.id===S.act&&out&&(d.turnIndex===null||d.turnIndex===s.atlasFlow?.turns?.length-1)){out.textContent=value;root.cnt?.()}
  save();const confirmed=verifiedDraft(s,d);status.textContent=confirmed?'✓ Alterações salvas automaticamente · '+date(now()):'⚠ Não foi possível gravar no Chrome. Faça backup e libere espaço antes de sair.';status.style.color=confirmed?'#22724b':'#b13232';return confirmed}
@@ -157,7 +159,7 @@ document.addEventListener('click',e=>{if(editPopup&&!editPopup.hidden&&!e.target
 $('atlasEditFinish').onclick=()=>{editPopup.hidden=true;leaveCleanEditor(false)};
 $('atlasEditCancel').onclick=()=>{editPopup.hidden=true;leaveCleanEditor(true)};
 function addIntentionalTypos(){
- const parts=editorValue().split(/(\\n\\s*\\n)/),letters='abcdefghijklmnopqrstuvwxyz';
+ const parts=editorValue().split(/(\n\s*\n)/),letters='abcdefghijklmnopqrstuvwxyz';
  let changed=0;
  for(let i=0;i<parts.length;i+=2){
   let p=parts[i];if(!p||!p.trim())continue;
