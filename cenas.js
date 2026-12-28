@@ -185,8 +185,8 @@ retrySkillCarousel.textContent=`
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card,
 #atlasStudio49 #csRetryMore #sceneActivePowers .atlas-active-skill-track>.card,
 #atlasStudio49 #csRetryMore #sceneActivePowers .atlas-carousel-track>.card{
- display:block!important;flex:0 0 min(88vw,340px)!important;
- width:min(88vw,340px)!important;min-width:min(88vw,340px)!important;max-width:340px!important;
+ display:block!important;flex:0 0 min(92%,520px)!important;
+ width:min(92%,520px)!important;min-width:0!important;max-width:520px!important;
  height:auto!important;min-height:0!important;max-height:none!important;
  margin:0!important;padding:12px!important;box-sizing:border-box!important;
  scroll-snap-align:center!important;scroll-snap-stop:always!important;
