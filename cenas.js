@@ -169,7 +169,9 @@ const retrySkillCarousel=document.createElement('style');
 retrySkillCarousel.id='atlasRetrySkillCarouselFix';
 retrySkillCarousel.textContent=`
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track,
-#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track{
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track,
+#atlasStudio49 #csRetryMore #sceneActivePowers .atlas-active-skill-track,
+#atlasStudio49 #csRetryMore #sceneActivePowers .atlas-carousel-track{
  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
  align-items:stretch!important;justify-content:flex-start!important;gap:10px!important;
  width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;
@@ -180,7 +182,9 @@ retrySkillCarousel.textContent=`
  scroll-snap-stop:always!important;scroll-padding-inline:50%!important;scroll-behavior:smooth!important;
 }
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card,
-#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card{
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card,
+#atlasStudio49 #csRetryMore #sceneActivePowers .atlas-active-skill-track>.card,
+#atlasStudio49 #csRetryMore #sceneActivePowers .atlas-carousel-track>.card{
  display:block!important;flex:0 0 min(88vw,340px)!important;
  width:min(88vw,340px)!important;min-width:min(88vw,340px)!important;max-width:340px!important;
  height:auto!important;min-height:0!important;max-height:none!important;
