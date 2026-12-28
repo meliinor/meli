@@ -173,10 +173,10 @@ retrySkillCarousel.textContent=`
 #atlasStudio49 #csRetryMore #sceneActivePowers .atlas-active-skill-track,
 #atlasStudio49 #csRetryMore #sceneActivePowers .atlas-carousel-track{
  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
- align-items:stretch!important;justify-content:flex-start!important;gap:10px!important;
+ align-items:stretch!important;justify-content:flex-start!important;gap:0!important;
  width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;
  overflow-x:auto!important;overflow-y:hidden!important;
- padding:8px max(calc((100% - min(88vw,340px))/2),8px) 15px!important;
+ padding:8px 0 15px!important;
  box-sizing:border-box!important;-webkit-overflow-scrolling:touch!important;
  overscroll-behavior-x:contain!important;scroll-snap-type:x mandatory!important;
  scroll-snap-stop:always!important;scroll-padding-inline:50%!important;scroll-behavior:smooth!important;
@@ -189,13 +189,13 @@ retrySkillCarousel.textContent=`
  width:min(92%,520px)!important;min-width:0!important;max-width:520px!important;
  height:auto!important;min-height:0!important;max-height:none!important;
  margin:0!important;padding:12px!important;box-sizing:border-box!important;
- scroll-snap-align:center!important;scroll-snap-stop:always!important;
+ scroll-snap-align:center!important;scroll-snap-stop:always!important;box-shadow:var(--shadow)!important;border:1px solid var(--bd)!important;border-radius:19px!important;background:var(--card)!important;
  white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;
 }
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card .ent,
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card .ent{
  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
- align-items:center!important;justify-content:space-between!important;gap:10px!important;
+ align-items:center!important;justify-content:space-between!important;gap:0!important;
  min-width:0!important;white-space:normal!important;
 }
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card .ent strong,
