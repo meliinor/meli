@@ -179,14 +179,14 @@ retrySkillCarousel.textContent=`
  padding:8px 0 15px!important;
  box-sizing:border-box!important;-webkit-overflow-scrolling:touch!important;
  overscroll-behavior-x:contain!important;scroll-snap-type:x mandatory!important;
- scroll-snap-stop:always!important;scroll-padding-inline:50%!important;scroll-behavior:smooth!important;
+ scroll-snap-stop:always!important;scroll-padding-inline:0!important;scroll-behavior:smooth!important;
 }
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card,
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card,
 #atlasStudio49 #csRetryMore #sceneActivePowers .atlas-active-skill-track>.card,
 #atlasStudio49 #csRetryMore #sceneActivePowers .atlas-carousel-track>.card{
- display:block!important;flex:0 0 min(92%,520px)!important;
- width:min(92%,520px)!important;min-width:0!important;max-width:520px!important;
+ display:block!important;flex:0 0 100%!important;
+ width:100%!important;min-width:100%!important;max-width:100%!important;
  height:auto!important;min-height:0!important;max-height:none!important;
  margin:0!important;padding:12px!important;box-sizing:border-box!important;
  scroll-snap-align:center!important;scroll-snap-stop:always!important;box-shadow:var(--shadow)!important;border:1px solid var(--bd)!important;border-radius:19px!important;background:var(--card)!important;
@@ -195,7 +195,7 @@ retrySkillCarousel.textContent=`
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card .ent,
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card .ent{
  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
- align-items:center!important;justify-content:space-between!important;gap:0!important;
+ align-items:center!important;justify-content:space-between!important;gap:10px!important;
  min-width:0!important;white-space:normal!important;
 }
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card .ent strong,
