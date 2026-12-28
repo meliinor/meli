@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#102b27">
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
   <title>Dragon Ball Versus</title>
-  <style>body{margin:0;background:#f5f6f1;color:#1b2926;font-family:system-ui,-apple-system,Arial,sans-serif}#atlasLoading{min-height:90vh;display:grid;place-content:center;text-align:center;gap:12px;padding:20px}#atlasLoading strong{font-size:24px}#atlasLoading small{color:#667}#atlasLoading a{color:#bd4c30}</style>
+  <style>body{margin:0;background:#101318;color:#f1f2f4;font-family:system-ui,-apple-system,Arial,sans-serif}#atlasLoading{position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;text-align:center;gap:12px;padding:24px;background:#101318;color:#f1f2f4}#atlasLoading strong{font-size:22px;letter-spacing:-.04em}#atlasLoading small{color:#aab1ba}#atlasLoading a{color:#ffad8d}body:not(.atlas-ready)>:not(#atlasLoading):not(script){visibility:hidden!important}</style>
 </head>
 <body>
 <div id="atlasLoading" role="status"><strong>✦ DRAGON BALL VERSUS</strong><small>Iniciando o aplicativo…</small></div>
@@ -80,7 +80,37 @@
             const hub=document.createElement('script');
             hub.src='ficha-hub.js?t='+tick;
             hub.onerror=function(){console.warn('Editor integral de fichas indisponível.');};
-            const loadMissions=function(){const missions=document.createElement('script');missions.src='missoes.js?t='+tick;missions.onload=function(){const redesign=document.createElement('script');redesign.src='redesign.js?t='+tick;redesign.onerror=function(){console.warn('Redesign visual indisponível; interface anterior mantida.');};redesign.onload=function(){const agents=document.createElement('script');agents.src='agents.js?t='+tick;agents.onerror=function(){console.warn('Central de Agentes indisponível.');};document.body.appendChild(agents);};document.body.appendChild(redesign);};missions.onerror=function(){console.warn('Central de Missões indisponível.');const redesign=document.createElement('script');redesign.src='redesign.js?t='+tick;document.body.appendChild(redesign);};document.body.appendChild(missions);};
+            const revealApp=function(){
+              document.body.classList.add('atlas-ready');
+              const loading=document.getElementById('atlasLoading');
+              if(loading)loading.remove();
+            };
+            const loadRedesign=function(){
+              const redesign=document.createElement('script');
+              redesign.src='redesign.js?t='+tick;
+              redesign.onload=function(){
+                revealApp();
+                const agents=document.createElement('script');
+                agents.src='agents.js?t='+tick;
+                agents.onerror=function(){console.warn('Central de Agentes indisponível.');};
+                document.body.appendChild(agents);
+              };
+              redesign.onerror=function(){
+                console.warn('Redesign visual indisponível; interface anterior mantida.');
+                revealApp();
+              };
+              document.body.appendChild(redesign);
+            };
+            const loadMissions=function(){
+              const missions=document.createElement('script');
+              missions.src='missoes.js?t='+tick;
+              missions.onload=loadRedesign;
+              missions.onerror=function(){
+                console.warn('Central de Missões indisponível.');
+                loadRedesign();
+              };
+              document.body.appendChild(missions);
+            };
             hub.onload=loadMissions;
             hub.onerror=function(){console.warn('Editor integral de fichas indisponível.');loadMissions();};
             document.body.appendChild(hub);
