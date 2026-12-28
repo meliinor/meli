@@ -37,23 +37,7 @@ overlay.innerHTML=`<section class="agDialog" role="dialog" aria-modal="true" ari
 </section>`;document.body.appendChild(overlay);
 let card,locked=false,lastFocus;
 function currentKey(){try{return (localStorage.getItem(K)||'').trim()}catch(e){return ''}}
-function refresh(){
- if(!card)return;
- const has=!!currentKey(),last=Number(localStorage.getItem(C)||0);
- card.querySelector('strong').textContent=!has?'🤖 Gemini não conectado':last?'✅ Gemini configurado e testado':'🔑 Gemini configurado (não testado)';
- card.querySelector('p').textContent=!has?'Conecte a IA uma única vez para gerar cenas sem Termux e sem instalar arquivos.':last?'Último teste com o Google: '+new Date(last).toLocaleString('pt-BR')+'.':'A chave está salva neste aparelho. Teste a conexão se quiser confirmar.';
- card.querySelector('button').textContent=has?'⚙️ Gerenciar Gemini':'🔗 Conectar Gemini';
-}
-function mount(){
- if(card&&dashboard.contains(card))return;
- card=document.createElement('section');card.id='agQuick';card.setAttribute('aria-label','Conexão com Gemini');
- card.innerHTML='<strong></strong><p></p><button type="button"></button>';
- card.querySelector('button').onclick=open;
- const welcome=dashboard.querySelector('.v1-welcome');
- if(welcome)welcome.insertAdjacentElement('afterend',card);else dashboard.prepend(card);
- refresh();
-}
-new MutationObserver(()=>{if(!dashboard.contains(card))mount()}).observe(dashboard,{childList:true});mount();
+function refresh(){}
 const input=$('agKey'),sel=$('agModel'),status=$('agStatus'),btn=$('agTest'),save=$('agSave');
 function open(){
  lastFocus=document.activeElement;
@@ -125,4 +109,5 @@ if(manualPanel&&!manualPanel.querySelector('#agManualShortcut')){
  observeManual.observe(manualPanel,{attributes:true,attributeFilter:['hidden','style']});
 }
 window.AtlasGeminiConnect={open,refresh};
+document.addEventListener('click',e=>{if(e.target.closest?.('#vxGeminiSettings'))open()});
 })();
