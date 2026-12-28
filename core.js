@@ -89,34 +89,15 @@ function scenes(){return arr(root.S?.scenes)}
 function closed(s){return !!(s.closed||s.atlasFlow?.stage==='finalizada')}
 function peopleCount(){try{return root.AtlasPlayers?.getPeople?.().length||0}catch(e){return 0}}
 function overview(){const open=scenes().filter(x=>!closed(x));return {scenes:open.length,pending:open.reduce((sum,s)=>sum+arr(s.inbox).filter(m=>!m.done).length,0),players:peopleCount(),last:open.find(s=>s.id===root.S?.act)||open[open.length-1]}}
-function refreshDashboard(){const d=overview(),active=root.cc?.(),character=active?.name||'personagem';
+function refreshDashboard(){
+  // O painel antigo foi desativado. O único dashboard visual é montado por redesign.js.
+  const active=root.cc?.(),character=active?.name||'personagem';
   const hudName=$('hn'),hudInitial=$('hav'),hudLevel=$('hl'),hudDetail=$('hs');
   if(hudName)hudName.textContent=character;
   if(hudInitial)hudInitial.textContent=character.charAt(0).toUpperCase();
   if(hudLevel)hudLevel.textContent=String(active?.lv||0);
   if(hudDetail)hudDetail.textContent='Level '+(active?.lv||0)+' · '+(active?.fx?.raca||'Novo personagem');
-  dashboard.innerHTML=`
-<div class="v1-welcome"><span class="v1-eyebrow">DRAGON BALL VERSUS</span><h2>Bem-vindo ao seu RPG.</h2><p>Personagem ativo: <strong>${safe(character)}</strong>. Suas cenas, personagens e eventos, organizados para você continuar sem procurar ferramentas.</p><div class="v1-hero-actions"><button data-v1-go="scene">✍️ Escrever cena</button><button class="v1-light" data-v1-go="central">📋 Minha ficha</button></div></div>
-<div class="v1-stats"><div class="v1-stat"><strong>${d.scenes}</strong><span>Cenas abertas</span></div><div class="v1-stat"><strong>${d.pending}</strong><span>Devo resposta</span></div><div class="v1-stat"><strong>${d.players}</strong><span>Jogadores</span></div></div>
-${d.last?`<div class="v1-reminder">▶ Última cena aberta: <strong>${safe(d.last.name)}</strong>. <button class="v1-light" style="margin-left:5px" data-v1-last="${safe(d.last.id)}">Abrir esta cena</button></div>`:''}
-<div class="v1-sectionhead">O que você quer fazer?</div><div class="v1-grid">
-<button class="v1-tile" data-v1-go="scene"><span class="v1-icon">✍️</span><strong>Cenas</strong><small>Iniciar, continuar, editar e revisar histórico</small></button>
-<button class="v1-tile" data-v1-go="central"><span class="v1-icon">📋</span><strong>Central de Fichas</strong><small>Minha ficha, jogadores, level, PDL e molde oficial</small></button>
-<button class="v1-tile" data-v1-go="players"><span class="v1-icon">👥</span><strong>Social</strong><small>Em cena, amigos, respostas pendentes e encerrar cenas</small></button>
-<button class="v1-tile" data-v1-go="missions"><span class="v1-icon">📜</span><strong>Missões</strong><small>Temporadas, tarefas diárias e geração em massa</small></button>
-<button class="v1-tile" data-v1-go="events"><span class="v1-icon">📜</span><strong>Eventos</strong><small>Importar histórico do WhatsApp e resumir narrações</small></button>
-<button class="v1-tile" data-v1-go="combat"><span class="v1-icon">⚔️</span><strong>Arena</strong><small>Ki, buffs, técnicas e cálculos de combate</small></button>
-<button class="v1-tile" data-v1-go="adm"><span class="v1-icon">⚖️</span><strong>Central ADM</strong><small>Poderes, análises, nerfs, mobs e regras</small></button>
-</div><div class="v1-sectionhead">Ferramentas e segurança</div><div class="v1-grid">
-<button class="v1-tile" data-v1-go="growth"><span class="v1-icon">↗️</span><strong>Treinos e evolução</strong><small>Treinos, XP, moedas e técnicas</small></button>
-<button class="v1-tile" data-v1-go="system"><span class="v1-icon">📖</span><strong>Regras e Gemini</strong><small>Referências, configurações de IA e backups antigos</small></button>
-<button class="v1-tile" data-v1-go="diagnostic"><span class="v1-icon">🛡️</span><strong>Segurança e backup</strong><small>Diagnóstico, exportação e restauração</small></button>
-</div>`;
- dashboard.querySelectorAll('[data-v1-go]').forEach(b=>b.onclick=()=>open(b.dataset.v1Go));
- dashboard.querySelectorAll('[data-v1-last]').forEach(b=>b.onclick=()=>{const id=b.dataset.v1Last;open('scene');root.sceneSwitch?.(id);root.AtlasSceneEntry?.openEditor?.()});
 }
-const navItems=[['dashboard','⌂','Início'],['scene','✍️','Cenas'],['central','📋','Fichas'],['players','👥','Social'],['combat','⚔️','Arena'],['adm','⚖️','ADM']];
-nav.innerHTML='';for(const [area,icon,label] of navItems){const b=document.createElement('button');b.type='button';b.dataset.area=area;b.innerHTML=`<span class="nav-icon">${icon}</span><span>${label}</span>`;b.onclick=()=>open(area);nav.appendChild(b)}
 const crumb=document.createElement('div');crumb.id='atlasV1Crumb';crumb.style.cssText='display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--mu,#6e7c70);margin:0 0 10px;line-height:1.3';
 crumb.innerHTML='<button type="button" id="atlasV1Home" style="background:none;color:inherit;border:0;padding:5px 0;font-weight:760">⌂ Início</button><span aria-hidden="true">/</span><strong id="atlasV1Place">Início</strong>';main.insertBefore(crumb,hero);$('atlasV1Home').onclick=()=>open('dashboard');
 const titles={missions:['Central de Missões','Missões diárias e histórico da temporada.'],dashboard:['Seu universo de RPG','Tudo pronto para continuar.'],scene:['Estúdio de Cenas','Três formas de começar, editor, histórico e configurações.'],central:['Central de Fichas','Todas as fichas, atualizações, level e PDL.'],players:['Social e cenas pendentes','Jogadores em cenas abertas e mensagens recebidas.'],events:['Leitor de Eventos','Históricos de WhatsApp, ordem cronológica e resumos.'],combat:['Arena de Combate','Combates, Ki, buffs e cálculos.'],adm:['Central ADM','Administração, poderes, nerfs e narrações.'],growth:['Treinos e evolução','Progressão, recompensas e criação de poderes.'],system:['Regras e ferramentas','Referências e configurações do RPG.'],diagnostic:['Segurança e backup','Verificação do aplicativo e cópias dos seus dados.']};
