@@ -1337,64 +1337,44 @@ if(typeof FU!=='undefined'){const d=fold('Atualizar ficha colando um texto',fals
 // Full skills library: one category at a time, inline search, 18 rows per page.
 let skCategory='hab',skQuery='',skActive=false,skMax=18;
 const CAT=[['tec','Técnicas'],['hab','Habilidades'],['tit','Títulos'],['ite','Itens'],['cust','Pessoal']];
-function enhanceSkills(){const page=byId('p13');if(!page)return;
- // The original renderer creates fully-functional cards, including the edit controls.
- const all=[...page.children];const title=all.find(n=>n.tagName==='H2');const tp=all.find(n=>n.tagName==='SECTION');const imp=all.find(n=>n!==tp && n.tagName==='DIV' && n.classList.contains('card'));
- const summary=node('div','atlas-summary');summary.innerHTML='<strong>Arsenal organizado</strong><small>Escolha uma categoria ou procure pelo nome. Toque em “Ver detalhes” somente quando precisar editar.</small>';
+function enhanceSkills(){const page=byId('p13');if(!page||page.dataset.carouselReady)return;page.dataset.carouselReady='1';
+ const all=[...page.children],title=all.find(n=>n.tagName==='H2'),tp=all.find(n=>n.tagName==='SECTION'),imp=all.find(n=>n!==tp&&n.tagName==='DIV'&&n.classList.contains('card'));
+ const summary=node('div','atlas-summary');summary.innerHTML='<strong>Habilidades e recursos</strong><small>Deslize para o lado para explorar. Toque em um card para ver detalhes, efeitos e ativação.</small>';
  if(title)title.insertAdjacentElement('afterend',summary);else page.prepend(summary);
- const tool=node('div');tool.id='atlasSkillTools';page.appendChild(tool);
- if(tp){const d=fold('Turnos, efeitos e redução de Ki',false);tool.appendChild(d);d.appendChild(tp)}
- if(imp){const d=fold('Importar lista / extrair habilidades',false);tool.appendChild(d);d.appendChild(imp)}
- const bar=node('section');bar.id='atlasSkillsToolbar';
- bar.innerHTML='<div style="display:flex;justify-content:space-between;gap:9px;align-items:center"><strong style="font-size:.94rem">Minha coleção</strong><button class="sec" id="atlasNextTurn" type="button">Próximo turno ›</button></div><input id="atlasSkillQuery" type="search" placeholder="Buscar habilidade, técnica ou item…" aria-label="Buscar arsenal"><div class="filters" id="atlasSkillFilters"></div><div class="atlas-skill-results" id="atlasSkillCount"></div>';
- tool.insertAdjacentElement('afterend',bar);
- const rows=node('div');rows.id='atlasSkillList';bar.insertAdjacentElement('afterend',rows);
- let k='';
- all.forEach(n=>{if(n.tagName==='H3'){const match=CAT.find(x=>x[1]===n.textContent.trim());if(match){k=match[0];n.remove()}return}
- if(k && n.tagName==='SECTION' && n!==tp){n.dataset.kind=k;n.classList.add('skill-row');n.dataset.name=(n.querySelector('strong')?.textContent||'').trim();
- const more=node('button','skill-expand','Ver detalhes +');more.type='button';more.onclick=function(){n.classList.toggle('expanded');more.textContent=n.classList.contains('expanded')?'Ocultar detalhes −':'Ver detalhes +'};n.appendChild(more);rows.appendChild(n)}
+ const tools=node('div');tools.id='atlasSkillTools';page.appendChild(tools);
+ if(tp){const d=fold('Turnos, efeitos e redução de Ki',false);tools.appendChild(d);d.appendChild(tp)}
+ if(imp){const d=fold('Importar lista / extrair habilidades',false);tools.appendChild(d);d.appendChild(imp)}
+ const groups=[['titcust','Habilidades personalizadas e títulos'],['other','Técnicas e itens']];
+ const tracks={};
+ groups.forEach(([key,label])=>{const section=node('section','atlas-carousel-section');const h=node('h3','',label);section.appendChild(h);const track=node('div','atlas-carousel-track');track.dataset.group=key;section.appendChild(track);page.appendChild(section);tracks[key]=track});
+ let kind='';
+ all.forEach(n=>{if(n.tagName==='H3'){const m=CAT.find(x=>x[1]===n.textContent.trim());if(m)kind=m[0];return}
+ if(kind&&n.tagName==='SECTION'&&n!==tp){n.classList.add('skill-row','atlas-skill-card');n.dataset.kind=kind;n.dataset.name=(n.querySelector('strong')?.textContent||'').trim();const more=node('button','skill-expand','Detalhes +');more.type='button';more.onclick=()=>{n.classList.toggle('expanded');more.textContent=n.classList.contains('expanded')?'Fechar −':'Detalhes +'};n.appendChild(more);tracks[(kind==='tit'||kind==='cust')?'titcust':'other'].appendChild(n)}
  });
- const bottomActions=node('section','card');bottomActions.innerHTML='<strong>Adicionar ao arsenal</strong><div class="row" style="margin-top:9px"><select id="atlasNewSkillCategory" aria-label="Tipo de habilidade"><option value="tec">Técnica</option><option value="hab">Habilidade</option><option value="tit">Título</option><option value="ite">Item</option></select><input id="atlasNewSkillName" placeholder="Nome da habilidade ou item" aria-label="Nome"></div><button id="atlasAddSkill" class="sec" type="button" style="width:100%;margin-top:7px">+ Adicionar</button><p id="atlasAddSkillMsg" class="hint"></p>';
- rows.insertAdjacentElement('afterend',bottomActions);
- const more=node('button','','Mostrar mais');more.type='button';more.id='atlasSkillMore';bottomActions.insertAdjacentElement('beforebegin',more);
- const fields=bar.querySelector('#atlasSkillQuery');fields.value=skQuery;
- const filteredBtns=bar.querySelector('#atlasSkillFilters');
- const powers=[...rows.querySelectorAll('.skill-row')];
- const hasData=CAT.find(t=>powers.some(e=>e.dataset.kind===t[0]));
- if(!powers.some(e=>e.dataset.kind===skCategory))skCategory=hasData?hasData[0]:'tec';
- const counts=Object.fromEntries(CAT.map(x=>[x[0],powers.filter(e=>e.dataset.kind===x[0]).length]));
- function rerender(){const s=skQuery.trim().toLocaleLowerCase('pt-BR');const list=powers.filter(e=>(s?e.dataset.name.toLocaleLowerCase('pt-BR').includes(s):e.dataset.kind===skCategory)&&(!skActive || e.querySelector('.ent button:not(.sec)')));
- powers.forEach(e=>e.classList.add('hidden-by-filter'));
- list.slice(0,skMax).forEach(e=>e.classList.remove('hidden-by-filter'));
- more.hidden=list.length<=skMax;
- more.textContent='Mostrar mais ('+(list.length-skMax)+')';
- bar.querySelector('#atlasSkillCount').textContent=list.length+' resultado'+(list.length===1?'':'s')+' · '+Math.min(skMax,list.length)+' exibido'+(Math.min(skMax,list.length)===1?'':'s');
- filteredBtns.querySelectorAll('button').forEach(e=>e.classList.toggle('on',e.dataset.cat===skCategory));
- }
- CAT.forEach(c=>{const b=node('button','',c[1]+' '+counts[c[0]]);b.dataset.cat=c[0];b.type='button';b.onclick=()=>{skCategory=c[0];skQuery='';fields.value='';skMax=18;rerender()};filteredBtns.appendChild(b)});
- fields.oninput=()=>{skQuery=fields.value;skMax=18;rerender()};more.onclick=()=>{skMax+=18;rerender()};
- bar.querySelector('#atlasNextTurn').onclick=()=>{const b=tp?.querySelector('button');if(b)b.click()};
- byId('atlasAddSkill').onclick=()=>{const name=byId('atlasNewSkillName').value.trim(),type=byId('atlasNewSkillCategory').value;
-   if(!name){byId('atlasAddSkillMsg').textContent='Digite um nome.';return}
-   const c=cc(),V=ivs(c);if(V[name]){byId('atlasAddSkillMsg').textContent='Esse nome já existe.';return}
-   c.sk[type].push(name);V[name]=ni0();skCategory=type;skQuery='';skMax=18;sv2();drawAll();window.appShow('hero','p13')};
- rerender();
+ const empty=node('p','hint','Nenhum item nesta coleção ainda.');Object.values(tracks).forEach(t=>{if(!t.children.length)t.appendChild(empty.cloneNode(true))});
+ const add=node('section','card');add.innerHTML='<strong>Adicionar ao arsenal</strong><div class="row" style="margin-top:9px"><select id="atlasNewSkillCategory" aria-label="Tipo de habilidade"><option value="tec">Técnica</option><option value="hab">Habilidade</option><option value="tit">Título</option><option value="ite">Item</option></select><input id="atlasNewSkillName" placeholder="Nome da habilidade ou item" aria-label="Nome"></div><button id="atlasAddSkill" class="sec" type="button" style="width:100%;margin-top:7px">+ Adicionar</button><p id="atlasAddSkillMsg" class="hint"></p>';
+ page.appendChild(add);
+ const style=node('style');style.textContent='.atlas-carousel-section{margin:18px 0}.atlas-carousel-section h3{font-size:1rem;margin:0 0 9px}.atlas-carousel-track{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 12px;-webkit-overflow-scrolling:touch}.atlas-carousel-track>.atlas-skill-card{flex:0 0 min(78vw,270px);min-width:0;margin:0!important;scroll-snap-align:start}.atlas-skill-card .skill-expand,.rc-card .rc-expand{width:100%;margin-top:9px}.atlas-skill-card.expanded{flex-basis:min(88vw,330px)}.atlas-carousel-track::-webkit-scrollbar{height:4px}.atlas-carousel-track::-webkit-scrollbar-thumb{background:var(--muted,#888);border-radius:9px}';
+ page.appendChild(style);
+ byId('atlasAddSkill').onclick=()=>{const name=byId('atlasNewSkillName').value.trim(),type=byId('atlasNewSkillCategory').value;if(!name){byId('atlasAddSkillMsg').textContent='Digite um nome.';return}const c=cc(),V=ivs(c);if(V[name]){byId('atlasAddSkillMsg').textContent='Esse nome já existe.';return}c.sk[type].push(name);V[name]=ni0();sv2();drawAll();window.appShow('hero','p13')};
 }
+
 const _drawItens=window.drawItens;
 if(typeof _drawItens==='function'){window.drawItens=function(){const r=_drawItens.apply(this,arguments);safe(enhanceSkills);return r};safe(enhanceSkills)}
 // Race / transformations: separate importer, filter + compact entry actions.
 let rcQ='',rcMax=16;
-function enhanceRace(){const p=byId('p15');if(!p)return;const children=[...p.children],im=children.find(e=>e.tagName==='SECTION');
+function enhanceRace(){const p=byId('p15');if(!p||p.dataset.carouselReady)return;p.dataset.carouselReady='1';const children=[...p.children],im=children.find(e=>e.tagName==='SECTION');
  if(im){const d=fold('Importar habilidades da raça',false,'rc-fold');p.insertBefore(d,im);d.appendChild(im)}
  const chips=children.find(e=>e.classList&&e.classList.contains('chips'));
- const search=node('input','rc-search');search.type='search';search.placeholder='Buscar transformação ou habilidade…';search.value=rcQ;
+ const search=node('input','rc-search');search.type='search';search.placeholder='Buscar habilidade ou transformação…';search.value=rcQ;
  if(chips)chips.insertAdjacentElement('afterend',search);else if(im)im.parentElement.insertAdjacentElement('afterend',search);
- const cards=children.filter(e=>e.tagName==='SECTION'&&e!==im);
- cards.forEach(c=>{c.classList.add('rc-card');const title=c.querySelector('.ent strong');c.dataset.search=(title?.textContent||'').toLocaleLowerCase('pt-BR');const btn=node('button','rc-expand','Detalhes +');btn.type='button';c.insertBefore(btn,c.children[1]||null);btn.onclick=()=>{c.classList.toggle('expanded');btn.textContent=c.classList.contains('expanded')?'Fechar −':'Detalhes +'}});
- const more=node('button','sec','Mostrar mais');more.style.width='100%';p.appendChild(more);
- function rerender(){const active=cards.filter(c=>c.dataset.search.includes(rcQ.toLocaleLowerCase('pt-BR')));cards.forEach(c=>c.hidden=true);active.slice(0,rcMax).forEach(c=>c.hidden=false);more.hidden=active.length<=rcMax;more.textContent='Mostrar mais ('+Math.max(0,active.length-rcMax)+')';}
- search.oninput=()=>{rcQ=search.value;rcMax=16;rerender()};more.onclick=()=>{rcMax+=16;rerender()};rerender();
+ const cards=children.filter(e=>e.tagName==='SECTION'&&e!==im),tracks={hab:null,trans:null};
+ [['hab','Habilidades de raça'],['trans','Transformações']].forEach(([key,label])=>{const section=node('section','atlas-carousel-section');section.appendChild(node('h3','',label));const track=node('div','atlas-carousel-track');track.dataset.group=key;section.appendChild(track);p.appendChild(section);tracks[key]=track});
+ cards.forEach(c=>{c.classList.add('rc-card');const title=c.querySelector('.ent strong');c.dataset.search=(title?.textContent||'').toLocaleLowerCase('pt-BR');const badge=[...c.querySelectorAll('.bdg')].find(x=>/transformação/i.test(x.textContent));const type=badge?'trans':'hab';c.classList.add('atlas-skill-card');tracks[type].appendChild(c);const btn=node('button','rc-expand','Detalhes +');btn.type='button';c.insertBefore(btn,c.children[1]||null);btn.onclick=()=>{c.classList.toggle('expanded');btn.textContent=c.classList.contains('expanded')?'Fechar −':'Detalhes +'}});
+ const style=node('style');style.textContent='.atlas-carousel-section{margin:18px 0}.atlas-carousel-section h3{font-size:1rem;margin:0 0 9px}.atlas-carousel-track{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 12px;-webkit-overflow-scrolling:touch}.atlas-carousel-track>.atlas-skill-card{flex:0 0 min(78vw,270px);min-width:0;margin:0!important;scroll-snap-align:start}.atlas-carousel-track::-webkit-scrollbar{height:4px}.atlas-carousel-track::-webkit-scrollbar-thumb{background:var(--muted,#888);border-radius:9px}';p.appendChild(style);
+ search.oninput=()=>{rcQ=search.value;cards.forEach(c=>c.hidden=!c.dataset.search.includes(rcQ.toLocaleLowerCase('pt-BR')))};if(rcQ)search.oninput();
 }
+
 const _drawRc=window.drawRc;if(typeof _drawRc==='function'){window.drawRc=function(){const r=_drawRc.apply(this,arguments);safe(enhanceRace);return r};safe(enhanceRace)}
 // Luta/calculator: instead of a giant uninterrupted block, each calculation folds.
 function enhanceCalc(){const p=byId('p9'),card=p?.querySelector('section.card');if(!card)return;
