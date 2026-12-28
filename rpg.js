@@ -717,9 +717,9 @@ IMP.it=(j.itens||[]).map(function(x){var tp=["item","habilidade","titulo"].index
 var EXP={};
 function row(c,V,nm,sub,hk){var i=V[nm]=V[nm]||ni0(),nn=nm==="★"?"★ "+(c.cust.name||"Habilidade"):nm.split(" (")[0].replace(/ #\d+$/,""),d=el("div","","card");d.style.cssText="margin-top:8px;"+(sub?"margin-left:12px;":"");var h=el("div","","ent");h.style.cssText="border:0;padding:0;align-items:center";var b=el("button",i.on?"Ativo ✓":"Ativar",i.on?"":"sec");b.onclick=function(){tgl(nm,i)};h.appendChild(el("strong",nn));h.appendChild(b);d.appendChild(h);
 var emp=!i.s&&!i.k&&!idur(i)&&!(+i.cd);d.appendChild(el("p",emp?(hk?"Abra para ver as habilidades deste item.":"Sem efeito de status."):sumTxt(c,i),"hint"));return d}
-function grp(c,V){var w=el("div"),all=[],kids={};CATS.forEach(function(k){c.sk[k[0]].forEach(function(nm){all.push(nm)})});if(c.cust.name||c.cust.text)all.push("★");
+function grp(c,V){var w=el("div","","atlas-carousel-track");w.style.cssText="display:flex!important;flex-wrap:nowrap!important;gap:10px!important;width:100%;max-width:100%;overflow-x:auto!important;overflow-y:hidden!important;padding:5px 2px 13px!important;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory";var all=[],kids={};CATS.forEach(function(k){c.sk[k[0]].forEach(function(nm){if(/^(voo|manipula[çc][ãa]o de ki)$/i.test(String(nm).split(" (")[0].trim())){delete c.atv[nm];delete V[nm];return}all.push(nm)})});if(c.cust.name||c.cust.text)all.push("★");
 all.forEach(function(nm){var p=(V[nm]||{}).pai;if(p&&all.indexOf(p)>-1)(kids[p]=kids[p]||[]).push(nm)});
-all.forEach(function(nm){var p=(V[nm]||{}).pai;if(p&&all.indexOf(p)>-1)return;var ks=kids[nm]||[],d=row(c,V,nm,false,ks.length>0);
+all.forEach(function(nm){var p=(V[nm]||{}).pai;if(p&&all.indexOf(p)>-1)return;var ks=kids[nm]||[],d=row(c,V,nm,false,ks.length>0);d.style.cssText+=";flex:0 0 min(78vw,270px);min-width:0;margin:0!important;scroll-snap-align:start;";
 if(ks.length){var ex=EXP[nm],tg=el("button",(ex?"▾ ":"▸ ")+ks.length+" habilidade"+(ks.length>1?"s":""),"sec");tg.style.cssText="margin-top:6px;width:100%";tg.onclick=function(){EXP[nm]=!EXP[nm];drawAtv()};d.appendChild(tg);if(ex)ks.forEach(function(k){d.appendChild(row(c,V,k,true,false))})}
 w.appendChild(d)});return w}
 function stBuff(){return stBuf(cc())}
