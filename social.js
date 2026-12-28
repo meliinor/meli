@@ -58,11 +58,19 @@ const theme=document.createElement('style');theme.id='atlasSocial44Style';theme.
 #atlasPlayersPage [hidden],#atlasCleanEditor[hidden]{display:none!important}
 #p0.atlas-editing-scene>.scene-workspace,#p0.atlas-editing-scene>#atlasSceneEntrance{display:none!important}
 #p0:not(.atlas-editing-scene) #atlasCleanEditor{display:none!important}
-#atlasCleanEditor{position:fixed!important;inset:0!important;z-index:2147483000!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;background:var(--bg,#fff)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important}#atlasCleanEditor[hidden]{display:none!important}
-#atlasCleanEditor #atlasEditText{display:block!important;flex:1 1 auto!important;width:100%!important;min-height:0!important;height:auto!important;margin:0!important;padding:22px 18px!important;border:0!important;border-radius:0!important;outline:none!important;box-shadow:none!important;background:var(--bg,#fff)!important;color:var(--tx,#171717)!important;font:400 16px/1.65 system-ui,-apple-system,sans-serif!important;white-space:pre-wrap!important;resize:none!important;overflow:auto!important}
-#atlasCleanEditor .ae-editor-actions{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);border-top:1px solid var(--bd,#ddd)}
-#atlasCleanEditor .ae-editor-actions button{min-height:50px;border:0;border-radius:13px;padding:12px 10px;font-size:.9rem;font-weight:850;background:#d9531e;color:#fff}
-#atlasCleanEditor .ae-editor-actions #atlasEditCancel{background:transparent;color:var(--tx,#333);border:1px solid var(--bd,#ccc)}
+#atlasCleanEditor{position:fixed!important;inset:0!important;z-index:2147483000!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;background:#000!important;color:#f2f2f2!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important}
+#atlasCleanEditor[hidden]{display:none!important}
+#atlasCleanEditor #atlasEditText{display:block!important;flex:1 1 auto!important;width:min(100%,820px)!important;min-height:0!important;height:auto!important;margin:0 auto!important;padding:clamp(28px,7vh,76px) clamp(22px,7vw,64px)!important;border:0!important;border-radius:0!important;outline:none!important;box-shadow:none!important;background:#000!important;color:#ededed!important;font:400 clamp(17px,2.2vw,19px)/1.9 Georgia,'Times New Roman',serif!important;letter-spacing:.012em!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;overflow-y:auto!important;overflow-x:hidden!important;caret-color:#f08a55!important;text-align:left!important}
+#atlasCleanEditor #atlasEditText:empty:before{content:attr(data-placeholder);color:#555;pointer-events:none}
+#atlasCleanEditor .ae-menu-wrap{position:fixed!important;right:18px!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;z-index:2!important}
+#atlasCleanEditor #atlasEditMenu{width:48px!important;height:48px!important;border:1px solid #393939!important;border-radius:50%!important;background:#171717!important;color:#eee!important;font-size:21px!important;letter-spacing:2px!important;box-shadow:0 5px 24px #000!important}
+#atlasCleanEditor #atlasEditPopup{position:absolute!important;right:0!important;bottom:58px!important;width:min(270px,calc(100vw - 36px))!important;padding:7px!important;border:1px solid #383838!important;border-radius:15px!important;background:#151515!important;box-shadow:0 12px 38px #000b!important}
+#atlasCleanEditor #atlasEditPopup[hidden]{display:none!important}
+#atlasCleanEditor #atlasEditPopup button{display:block!important;width:100%!important;min-height:46px!important;padding:11px 12px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#eee!important;text-align:left!important;font:600 14px/1.35 system-ui,sans-serif!important}
+#atlasCleanEditor #atlasEditPopup button:active{background:#292929!important}
+#atlasCleanEditor #atlasEditTypos{color:#f0a078!important}
+#atlasCleanEditor #atlasEditFinish{color:#8fdaa8!important}
+#atlasCleanEditor #atlasEditCancel{color:#ffaaa3!important}
 body.atlas-clean-editing{overflow:hidden!important}
 #atlasEditOpen[hidden]{display:none!important}#atlasEditOpen{display:block!important;width:100%;margin:8px 0 11px;background:#c03939!important;color:white!important;border-radius:12px!important;font-weight:850!important;padding:13px!important}
 #atlasNav{overflow-x:auto;flex-wrap:nowrap!important}#atlasNav button{min-width:55px}
@@ -116,7 +124,7 @@ function renderClose(host){const open=sceneList().filter(s=>!isClosed(s));const 
  const closed=sceneList().filter(isClosed);if(closed.length){const sec=document.createElement('section');sec.className='ap-card';sec.innerHTML='<h3>Cenas encerradas (mantidas no histórico)</h3>';for(const s of closed){const row=document.createElement('div');row.className='ap-item';row.appendChild(Object.assign(document.createElement('strong'),{textContent:s.name}));const r=document.createElement('div');r.className='ap-row';appendButton(r,'Reabrir',()=>{closedStatus(s,false);save();renderSocial()},'secondary');row.appendChild(r);sec.appendChild(row)}host.appendChild(sec)}}
 // ---- Editor isolado de cenas, sem alterar o molde ou o gerador IA. ----
 const editor=document.createElement('section');editor.id='atlasCleanEditor';editor.hidden=true;
-editor.innerHTML=`<textarea id="atlasEditText" spellcheck="true" aria-label="Texto completo da cena" placeholder="Sua cena aparece aqui para editar…"></textarea><footer class="ae-editor-actions"><button id="atlasEditFinish" type="button">Finalizar</button><button id="atlasEditCancel" type="button">Voltar e cancelar</button></footer><span id="atlasEditSaveStatus" hidden></span><span id="atlasEditWhere" hidden></span><span id="atlasEditFeedback" hidden></span>`;
+editor.innerHTML=`<div id="atlasEditText" role="textbox" aria-label="Texto completo da cena" aria-multiline="true" contenteditable="true" spellcheck="true" data-placeholder="Escreva sua cena…"></div><div class="ae-menu-wrap"><button id="atlasEditMenu" type="button" aria-label="Abrir opções de edição" aria-expanded="false">•••</button><div id="atlasEditPopup" hidden><button id="atlasEditTypos" type="button">Adicionar erros ortográficos</button><button id="atlasEditFinish" type="button">Salvar e sair</button><button id="atlasEditCancel" type="button">Sair sem salvar</button></div></div><span id="atlasEditSaveStatus" hidden></span><span id="atlasEditWhere" hidden></span><span id="atlasEditFeedback" hidden></span>`;
 page.appendChild(editor);
 let editing=null, debounce=null, generation=null, lastCursor=0;
 const out=$('out'), go=$('go'), editText=$('atlasEditText'), status=$('atlasEditSaveStatus');
@@ -132,18 +140,36 @@ function draftForEdit(s,requestedTurn){if(requestedTurn!==undefined&&requestedTu
  const visible=clean(out?.textContent);if(visible&&visible!=='…'){const d={id:uid('draft'),createdAt:now(),text:visible};draftList(s).push(d);return d}
  return null;
 }
-function persistEditor(){if(!editing)return false;const s=scene(editing.sceneId),d=s&&draftById(s,editing.id);if(!s||!d){status.textContent='Cena não encontrada. Não foi possível salvar.';return false}
- saveDraft(s,d,editText.value);if(d.turnIndex!==undefined&&d.turnIndex!==null&&s.atlasFlow?.turns?.[d.turnIndex]){s.atlasFlow.turns[d.turnIndex].output=editText.value}
- if(s.id===S.act&&out&&(d.turnIndex===null||d.turnIndex===s.atlasFlow?.turns?.length-1)){out.textContent=editText.value;root.cnt?.()}
+function editorValue(){return String(editText.innerText||'').replace(/\r/g,'')}\nfunction setEditorValue(v){editText.innerText=String(v||'')}\nfunction persistEditor(){if(!editing)return false;const value=editorValue();const s=scene(editing.sceneId),d=s&&draftById(s,editing.id);if(!s||!d){status.textContent='Cena não encontrada. Não foi possível salvar.';return false}
+ saveDraft(s,d,value);if(d.turnIndex!==undefined&&d.turnIndex!==null&&s.atlasFlow?.turns?.[d.turnIndex]){s.atlasFlow.turns[d.turnIndex].output=value}
+ if(s.id===S.act&&out&&(d.turnIndex===null||d.turnIndex===s.atlasFlow?.turns?.length-1)){out.textContent=value;root.cnt?.()}
  save();const confirmed=verifiedDraft(s,d);status.textContent=confirmed?'✓ Alterações salvas automaticamente · '+date(now()):'⚠ Não foi possível gravar no Chrome. Faça backup e libere espaço antes de sair.';status.style.color=confirmed?'#22724b':'#b13232';return confirmed}
 function updateEditCount(){const count=$('atlasEditCount');if(!count||typeof root.sceneAmount!=='function')return;const limit=root.limV(),n=root.sceneAmount(editText.value);count.textContent=root.sceneCountLabel(editText.value);count.style.color=n>0&&!root.sceneTargetMet(n,limit,root.sceneUnit())?'#b13232':''}
 function schedule(){updateEditCount();status.textContent='Salvando alterações…';if(debounce)clearTimeout(debounce);debounce=setTimeout(()=>{persistEditor();debounce=null},280)}
 function openCleanEditor(turnIndex){const s=current();if(!s){alert('Selecione uma cena para editar.');return}const d=draftForEdit(s,turnIndex);if(!d){alert('Gere uma cena primeiro ou abra uma parte do histórico.');return}
  if(debounce){clearTimeout(debounce);debounce=null;persistEditor()}
  editing={sceneId:s.id,id:d.id,originalText:String(d.text||'')};root.AtlasSceneEntry?.openEditor();page.classList.add('atlas-editing-scene');document.body.classList.add('atlas-clean-editing');editor.hidden=false;
- editText.value=d.text||'';window.scrollTo({top:0,behavior:'instant'});editText.focus();save();}
+ setEditorValue(d.text||'');window.scrollTo({top:0,behavior:'instant'});editText.focus();save();}
 function leaveCleanEditor(cancel=false){if(!editing)return;if(debounce){clearTimeout(debounce);debounce=null}if(cancel){const s=scene(editing.sceneId),d=s&&draftById(s,editing.id);if(s&&d){saveDraft(s,d,editing.originalText);if(d.turnIndex!==undefined&&d.turnIndex!==null&&s.atlasFlow?.turns?.[d.turnIndex])s.atlasFlow.turns[d.turnIndex].output=editing.originalText;if(s.id===S.act&&out)out.textContent=editing.originalText;save()}}else if(!persistEditor()){alert('Não foi possível salvar a cena. Ela continua aberta para você tentar novamente.');return}page.classList.remove('atlas-editing-scene');document.body.classList.remove('atlas-clean-editing');editor.hidden=true;editing=null;root.AtlasSceneEntry?.openEditor();root.AtlasSceneFlow?.render?.();}
-$('atlasEditFinish').onclick=()=>leaveCleanEditor(false);$('atlasEditCancel').onclick=()=>leaveCleanEditor(true);
+const editMenu=$('atlasEditMenu'),editPopup=$('atlasEditPopup');
+editMenu.onclick=()=>{const open=editPopup.hidden;editPopup.hidden=!open;editMenu.setAttribute('aria-expanded',String(open))};
+document.addEventListener('click',e=>{if(editPopup&&!editPopup.hidden&&!e.target.closest('.ae-menu-wrap')){editPopup.hidden=true;editMenu.setAttribute('aria-expanded','false')}});
+$('atlasEditFinish').onclick=()=>{editPopup.hidden=true;leaveCleanEditor(false)};
+$('atlasEditCancel').onclick=()=>{editPopup.hidden=true;leaveCleanEditor(true)};
+function addIntentionalTypos(){
+ const parts=editorValue().split(/(\\n\\s*\\n)/),letters='abcdefghijklmnopqrstuvwxyz';
+ let changed=0;
+ for(let i=0;i<parts.length;i+=2){
+  let p=parts[i];if(!p||!p.trim())continue;
+  const words=[...p.matchAll(/[A-Za-zÀ-ÿ]{4,}/g)];
+  if(words.length){const w=words[Math.floor(Math.random()*words.length)],word=w[0];const pos=1+Math.floor(Math.random()*Math.max(1,word.length-1));const letter=letters[Math.floor(Math.random()*letters.length)];const at=w.index+pos;p=p.slice(0,at)+letter+p.slice(at);changed++}
+  const commas=[...p.matchAll(/,/g)];if(commas.length){const c=commas[Math.floor(Math.random()*commas.length)];p=p.slice(0,c.index)+p.slice(c.index+1)}
+  parts[i]=p;
+ }
+ if(!changed){alert('Não encontrei parágrafos com palavras suficientes para aplicar os erros.');return}
+ setEditorValue(parts.join(''));schedule();editPopup.hidden=true;editMenu.setAttribute('aria-expanded','false');
+}
+$('atlasEditTypos').onclick=()=>{if(confirm('Adicionar uma letra aleatória em cada parágrafo e remover uma vírgula de cada parágrafo que tiver vírgula?'))addIntentionalTypos()};
 editText.addEventListener('input',()=>{if(debounce)clearTimeout(debounce);debounce=setTimeout(()=>{if(editing)persistEditor();debounce=null},320)});
 async function clip(text){try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return true}}catch(e){}try{const tmp=document.createElement('textarea');tmp.value=text;tmp.style.cssText='position:fixed;left:-9999px;top:-9999px';document.body.appendChild(tmp);tmp.focus();tmp.select();const ok=document.execCommand('copy');tmp.remove();return !!ok}catch(e){return false}}
 function confirmCopy(s,d){d.copiedAt=now();s.lastCopiedAt=d.copiedAt;
