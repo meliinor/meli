@@ -263,5 +263,25 @@ function memory(host,c,opts={}){
  }
 }
 window.AtlasBulkArchive={original,confirmArchive:openReview,memory,archived,summary,personalityContext};
-window.addEventListener('storage',e=>{if(e.key!==RPG||!e.newValue)return;try{let a=parse(e.oldValue,{}),b=parse(e.newValue,{});if(b.atlasArchiveRevision&&a.atlasArchiveRevision!==b.atlasArchiveRevision){location.reload()}}catch{}});
+window.addEventListener('storage',e=>{
+ if(e.key!==RPG||!e.newValue)return;
+ try{
+  const before=parse(e.oldValue,{}),after=parse(e.newValue,{});
+  if(!after.atlasArchiveRevision||before.atlasArchiveRevision===after.atlasArchiveRevision)return;
+  if(document.getElementById('atlasArchiveSyncNotice'))return;
+  const notice=document.createElement('aside');
+  notice.id='atlasArchiveSyncNotice';
+  notice.setAttribute('role','status');
+  notice.style.cssText='position:fixed;z-index:2147483000;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));padding:13px 14px;border:1px solid #d7a36a;border-radius:14px;background:#24201b;color:#fff;font:13px/1.45 system-ui;box-shadow:0 8px 28px #0005';
+  const message=document.createElement('div');
+  message.textContent='As memórias foram alteradas em outra aba. Atualize antes de continuar para evitar trabalhar com dados desatualizados.';
+  const refresh=document.createElement('button');
+  refresh.type='button';
+  refresh.textContent='Atualizar aplicativo';
+  refresh.style.cssText='display:block;margin-top:9px;padding:9px 12px;border:0;border-radius:9px;background:#d95c32;color:white;font-weight:800';
+  refresh.addEventListener('click',()=>location.reload());
+  notice.append(message,refresh);
+  document.body.appendChild(notice);
+ }catch{}
+});
 })();
