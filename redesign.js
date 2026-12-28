@@ -87,6 +87,50 @@ body[data-atlas-v1] .sec,body[data-atlas-v1] #atlasStudio49 .cs-quiet{background
 :root[data-theme="dark"] #atlasV1Dashboard .vx-stat strong,:root[data-theme="dark"] #atlasV1Dashboard .vx-tile strong{color:#f0f2f4!important}
 :root[data-theme="dark"] #atlasV1More .vx-group h2{color:#aab1ba}
 :root[data-theme="dark"] body[data-atlas-v1] input,:root[data-theme="dark"] body[data-atlas-v1] textarea,:root[data-theme="dark"] body[data-atlas-v1] select{background:#1c2229!important;color:#f1f2f4!important;border-color:#3b444e!important}
+/* VERSUS 3.0 · experiência de jogo */
+body[data-atlas-v1] #atlasHero{display:none!important}
+body[data-atlas-v1] #atlasHeader{padding:5px 0 8px!important;min-height:38px!important}
+body[data-atlas-v1] #atlasHeader .atlas-name{font-size:.88rem!important;letter-spacing:-.02em!important}
+body[data-atlas-v1] #atlasHeader .atlas-tag{font-size:.58rem!important}
+body[data-atlas-v1] main h1{font-size:1.22rem!important;line-height:1.2!important;letter-spacing:-.035em!important}
+body[data-atlas-v1] main h2{font-size:1.02rem!important;line-height:1.25!important;letter-spacing:-.025em!important}
+body[data-atlas-v1] main h3{font-size:.88rem!important;line-height:1.3!important}
+body[data-atlas-v1] main .eyebrow,body[data-atlas-v1] main .cs-kicker{font-size:.58rem!important;letter-spacing:.1em!important}
+#atlasV1Dashboard{max-width:760px!important;margin:0 auto 88px!important}
+#atlasV1Dashboard .vx-home{gap:13px!important}
+#atlasV1Dashboard .vx-welcome{padding:17px!important;border-radius:19px!important;background:linear-gradient(145deg,#202630,#14191f)!important;box-shadow:none!important}
+#atlasV1Dashboard .vx-welcome:after{width:120px;height:120px;right:-54px;top:-60px}
+#atlasV1Dashboard .vx-eyebrow{font-size:.58rem!important;letter-spacing:.12em!important}
+#atlasV1Dashboard .vx-welcome h2{font-size:1.05rem!important;line-height:1.25!important;margin:5px 0 4px!important}
+#atlasV1Dashboard .vx-welcome p{font-size:.76rem!important;line-height:1.4!important;margin:0 0 12px!important}
+#atlasV1Dashboard .vx-primary{min-height:54px!important;padding:12px 14px!important;border-radius:12px!important;font-size:.9rem!important}
+#atlasV1Dashboard .vx-primary small{font-size:.65rem!important}
+#atlasV1Dashboard .vx-stats{display:flex!important;gap:7px!important;flex-wrap:wrap!important}
+#atlasV1Dashboard .vx-stat{flex:1 1 0!important;min-width:0!important;padding:8px 9px!important;border:0!important;background:transparent!important;border-radius:8px!important}
+#atlasV1Dashboard .vx-stat strong{font-size:1rem!important}
+#atlasV1Dashboard .vx-stat span{font-size:.62rem!important;font-weight:600!important}
+#atlasV1Dashboard .vx-section{font-size:.65rem!important;letter-spacing:.07em!important;margin:2px 0 -5px!important}
+#atlasV1Dashboard .vx-quick{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+#atlasV1Dashboard .vx-tile{min-height:78px!important;padding:10px 8px!important;align-items:center!important;text-align:center!important;justify-content:center!important;gap:5px!important;border-radius:13px!important;box-shadow:none!important}
+#atlasV1Dashboard .vx-tile .vx-icon{font-size:1.05rem!important}
+#atlasV1Dashboard .vx-tile strong{font-size:.72rem!important}
+#atlasV1Dashboard .vx-tile small{display:none!important}
+#atlasV1Dashboard .vx-more{padding:11px 13px!important;border-radius:12px!important;font-size:.76rem!important}
+#atlasV1More .vx-group{margin-bottom:14px!important}
+#atlasV1More .vx-group h2{font-size:.68rem!important;letter-spacing:.08em!important}
+#atlasV1More .vx-menu button{min-height:62px!important;padding:10px!important;border-radius:12px!important;font-size:.75rem!important}
+#atlasV1More .vx-menu small{font-size:.62rem!important}
+#atlasStudio49 .cs-head{padding:0 0 9px!important;align-items:center!important}
+#atlasStudio49 .cs-head h2{font-size:1.05rem!important;margin:2px 0!important}
+#atlasStudio49 .cs-head p{font-size:.72rem!important;margin:3px 0!important}
+#atlasStudio49 .cs-tabs{gap:4px!important;padding:4px!important}
+#atlasStudio49 .cs-tabs button{font-size:.7rem!important;padding:9px 8px!important}
+#atlasStudio49 .cs-card{border-radius:13px!important;padding:12px!important}
+#atlasStudio49 .cs-view{gap:9px!important}
+#atlasStudio49 label{font-size:.7rem!important}
+#atlasStudio49 input,#atlasStudio49 textarea,#atlasStudio49 select{font-size:.88rem!important}
+#atlasStudio49 .cs-actions #go{min-height:48px!important;font-size:.86rem!important}
+@media(max-width:390px){#atlasV1Dashboard .vx-welcome{padding:15px!important}#atlasV1Dashboard .vx-tile{min-height:72px!important}#atlasV1Dashboard .vx-stat{padding:7px 5px!important}}
 `;
 document.head.appendChild(style);
 const dashboard=$('atlasV1Dashboard');
@@ -127,15 +171,15 @@ function refreshHome(){
  const d=root.AtlasCore.overview(),active=root.cc?.(),name=active?.name||'Seu personagem';
  const last=d.last;
  dashboard.innerHTML=`<div class="vx-home">
- <section class="vx-welcome"><div class="vx-eyebrow">DRAGON BALL VERSUS</div><h2>Seu universo. Sua história.</h2><p>Olá, ${safe(name)}. Continue sua jornada sem precisar procurar onde parou.</p>
- <button class="vx-primary" id="vxContinue"><span>${last?'Continuar última cena':'Começar uma cena'}<small>${last?safe(last.name||'Cena em andamento'):'Abra o estúdio e registre o próximo acontecimento'}</small></span><span aria-hidden="true">→</span></button></section>
- <div class="vx-stats"><div class="vx-stat"><strong>${d.scenes}</strong><span>Cenas abertas</span></div><div class="vx-stat"><strong>${d.pending}</strong><span>Respostas pendentes</span></div><div class="vx-stat"><strong>${d.players}</strong><span>Jogadores</span></div></div>
- <div class="vx-section">Acesso rápido</div><div class="vx-quick">
- <button class="vx-tile" data-vx-route="central"><span class="vx-icon">♟</span><strong>Minha ficha</strong><small>Atributos, habilidades e equipamentos</small></button>
- <button class="vx-tile" data-vx-route="players"><span class="vx-icon">💬</span><strong>Mensagens</strong><small>Veja quem está esperando resposta</small></button>
- <button class="vx-tile" data-vx-route="missions"><span class="vx-icon">✦</span><strong>Missões</strong><small>Continue os desafios da temporada</small></button>
+ <section class="vx-welcome"><div class="vx-eyebrow">AVENTURA ATUAL</div><h2>${safe(name)}</h2><p>${last?'Última cena: '+safe(last.name||'Sua história continua'):'Sua jornada está pronta para começar.'}</p>
+ <button class="vx-primary" id="vxContinue"><span>${last?'CONTINUAR AVENTURA':'COMEÇAR A JOGAR'}<small>${last?'Voltar exatamente de onde você parou':'Abrir o estúdio de cenas'}</small></span><span aria-hidden="true">→</span></button></section>
+ <div class="vx-stats"><div class="vx-stat"><strong>${d.scenes}</strong><span>Cenas abertas</span></div><div class="vx-stat"><strong>${d.pending}</strong><span>Respostas</span></div><div class="vx-stat"><strong>${d.players}</strong><span>Jogadores</span></div></div>
+ <div class="vx-section">ATALHOS</div><div class="vx-quick">
+ <button class="vx-tile" data-vx-route="central"><span class="vx-icon">♟</span><strong>Ficha</strong></button>
+ <button class="vx-tile" data-vx-route="players"><span class="vx-icon">💬</span><strong>Mensagens</strong></button>
+ <button class="vx-tile" data-vx-route="missions"><span class="vx-icon">✦</span><strong>Missões</strong></button>
  </div>
- <button class="vx-more" id="vxMore">Ver todas as ferramentas <span>→</span></button>
+ <button class="vx-more" id="vxMore">Outras opções <span>→</span></button>
  </div>`;
  $('vxContinue').onclick=()=>{if(last){root.appShow('scene');root.sceneSwitch?.(last.id);root.AtlasSceneEntry?.openEditor?.()}else root.appShow('scene')};
  dashboard.querySelectorAll('[data-vx-route]').forEach(b=>b.onclick=()=>root.appShow(b.dataset.vxRoute));
@@ -145,7 +189,7 @@ const oldRefresh=root.AtlasCore.refreshDashboard;
 root.AtlasCore.refreshDashboard=function(){oldRefresh?.();refreshHome()};
 refreshHome();
 nav.innerHTML='';
-const navItems=[['dashboard','⌂','Início'],['scene','✍','Cenas'],['central','♟','Ficha'],['more','☰','Mais']];
+const navItems=[['dashboard','⌂','Jogar'],['scene','✍','Cenas'],['central','♟','Ficha'],['more','☰','Mais']];
 navItems.forEach(([area,icon,label])=>{const b=document.createElement('button');b.type='button';b.dataset.area=area;b.innerHTML='<span class="nav-icon">'+icon+'</span><span>'+label+'</span>';b.onclick=()=>{if(area==='more')showMore();else{root.appShow(area);activeNav(area)}};nav.appendChild(b)});
 more.querySelectorAll('[data-vx-route]').forEach(b=>b.addEventListener('click',()=>{const route=b.dataset.vxRoute;if(route==='sceneManager'){root.appShow('scene');setTimeout(()=>{$('sceneManageToggle')?.click()},80)}else root.appShow(route);activeNav('more')}));
 const originalAppShow=root.appShow;
