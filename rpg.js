@@ -1337,7 +1337,7 @@ if(typeof FU!=='undefined'){const d=fold('Atualizar ficha colando um texto',fals
 // Full skills library: one category at a time, inline search, 18 rows per page.
 let skCategory='hab',skQuery='',skActive=false,skMax=18;
 const CAT=[['tec','Técnicas'],['hab','Habilidades'],['tit','Títulos'],['ite','Itens'],['cust','Pessoal']];
-function enhanceSkills(){const page=byId('p13');if(!page||page.dataset.carouselReady)return;page.dataset.carouselReady='1';
+function enhanceSkills(){const page=byId('p13');if(!page)return;
  const all=[...page.children],title=all.find(n=>n.tagName==='H2'),tp=all.find(n=>n.tagName==='SECTION'),imp=all.find(n=>n!==tp&&n.tagName==='DIV'&&n.classList.contains('card'));
  const summary=node('div','atlas-summary');summary.innerHTML='<strong>Habilidades e recursos</strong><small>Deslize para o lado para explorar. Toque em um card para ver detalhes, efeitos e ativação.</small>';
  if(title)title.insertAdjacentElement('afterend',summary);else page.prepend(summary);
@@ -1363,7 +1363,7 @@ const _drawItens=window.drawItens;
 if(typeof _drawItens==='function'){window.drawItens=function(){const r=_drawItens.apply(this,arguments);safe(enhanceSkills);return r};safe(enhanceSkills)}
 // Race / transformations: separate importer, filter + compact entry actions.
 let rcQ='',rcMax=16;
-function enhanceRace(){const p=byId('p15');if(!p||p.dataset.carouselReady)return;p.dataset.carouselReady='1';const children=[...p.children],im=children.find(e=>e.tagName==='SECTION');
+function enhanceRace(){const p=byId('p15');if(!p)return;const children=[...p.children],im=children.find(e=>e.tagName==='SECTION');
  if(im){const d=fold('Importar habilidades da raça',false,'rc-fold');p.insertBefore(d,im);d.appendChild(im)}
  const chips=children.find(e=>e.classList&&e.classList.contains('chips'));
  const search=node('input','rc-search');search.type='search';search.placeholder='Buscar habilidade ou transformação…';search.value=rcQ;
