@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#102b27">
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
   <title>Dragon Ball Versus</title>
-  <style>body{margin:0;background:#101318;color:#f1f2f4;font-family:system-ui,-apple-system,Arial,sans-serif}#atlasLoading{position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;text-align:center;gap:12px;padding:24px;background:#101318;color:#f1f2f4}#atlasLoading strong{font-size:22px;letter-spacing:-.04em}#atlasLoading small{color:#aab1ba}#atlasLoading a{color:#ffad8d}body:not(.atlas-ready)>:not(#atlasLoading):not(script){visibility:hidden!important}</style>
+  <style>body{margin:0;background:#101318;color:#f1f2f4;font-family:system-ui,-apple-system,Arial,sans-serif}#atlasLoading{position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;text-align:center;gap:12px;padding:24px;background:#101318;color:#f1f2f4}#atlasLoading strong{font-size:22px;letter-spacing:-.04em}#atlasLoading small{color:#aab1ba}#atlasLoading a{color:#ffad8d}body:not(.atlas-ready)>:not(#atlasLoading):not(script){display:none!important;visibility:hidden!important}</style>
 </head>
 <body>
 <div id="atlasLoading" role="status"><strong>✦ DRAGON BALL VERSUS</strong><small>Iniciando o aplicativo…</small></div>
 <script src="archive-scenes.js?v=2"></script>
 <script>
 (function(){
-  const tick = Date.now().toString(36); // versão fixa: cache de módulos consistente e atualização explícita
+  const tick = '20261228-bootfix-1'; // muda somente quando houver uma nova versão publicada
   function fail(name){
     const el=document.getElementById('atlasLoading') || document.createElement('div');
     el.id='atlasLoading';
