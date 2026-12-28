@@ -163,6 +163,55 @@ style.textContent += `
 #atlasStudio49 .cs-quiet{background:#f0ede7;color:#4c463e;border-color:#ded8ce}
 `;
 document.head.appendChild(style);
+
+/* FIX REAL: carrossel dos poderes dentro de Refazer cena > Mais configurações */
+const retrySkillCarousel=document.createElement('style');
+retrySkillCarousel.id='atlasRetrySkillCarouselFix';
+retrySkillCarousel.textContent=`
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track,
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:stretch!important;
+ gap:10px!important;
+ width:100%!important;
+ max-width:100%!important;
+ height:auto!important;
+ max-height:none!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ padding:7px 3px 15px!important;
+ box-sizing:border-box!important;
+ -webkit-overflow-scrolling:touch!important;
+ overscroll-behavior-x:contain!important;
+ scroll-snap-type:x mandatory!important;
+}
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card,
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card{
+ display:block!important;
+ flex:0 0 min(78vw,270px)!important;
+ width:min(78vw,270px)!important;
+ min-width:min(78vw,270px)!important;
+ max-width:270px!important;
+ height:auto!important;
+ min-height:0!important;
+ margin:0!important;
+ box-sizing:border-box!important;
+ scroll-snap-align:start!important;
+}
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card .ent{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:wrap!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ gap:7px!important;
+ min-width:0!important;
+}
+`;
+document.head.appendChild(retrySkillCarousel);
+
 const hold=(id, target)=>{const e=$(id),t=$(target);if(e&&t)t.appendChild(e);return e};
 const moveInput=(inputId,to)=>{const e=$(inputId);if(!e)return;const label=document.querySelector('label[for="'+inputId+'"]');const t=$(to);if(label&&t)t.appendChild(label);if(t)t.appendChild(e)};
 // Reutiliza os controles ORIGINAIS e seus handlers; não cria campos independentes que possam perder dados.
