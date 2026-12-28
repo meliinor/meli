@@ -164,7 +164,7 @@ style.textContent += `
 `;
 document.head.appendChild(style);
 
-/* FIX REAL: carrossel dos poderes dentro de Refazer cena > Mais configurações */
+/* Carrossel centralizado: cada gesto encaixa um card no centro da tela */
 const retrySkillCarousel=document.createElement('style');
 retrySkillCarousel.id='atlasRetrySkillCarouselFix';
 retrySkillCarousel.textContent=`
@@ -174,33 +174,40 @@ retrySkillCarousel.textContent=`
  flex-direction:row!important;
  flex-wrap:nowrap!important;
  align-items:stretch!important;
- gap:10px!important;
+ justify-content:flex-start!important;
+ gap:12px!important;
  width:100%!important;
  max-width:100%!important;
  height:auto!important;
  max-height:none!important;
  overflow-x:auto!important;
  overflow-y:hidden!important;
- padding:7px 3px 15px!important;
+ padding:8px max(calc((100% - min(76vw,240px))/2),8px) 16px!important;
  box-sizing:border-box!important;
  -webkit-overflow-scrolling:touch!important;
  overscroll-behavior-x:contain!important;
  scroll-snap-type:x mandatory!important;
+ scroll-snap-stop:always!important;
+ scroll-padding-inline:50%!important;
+ scroll-behavior:smooth!important;
 }
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card,
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card{
  display:block!important;
- flex:0 0 min(78vw,270px)!important;
- width:min(78vw,270px)!important;
- min-width:min(78vw,270px)!important;
- max-width:270px!important;
+ flex:0 0 min(76vw,240px)!important;
+ width:min(76vw,240px)!important;
+ min-width:min(76vw,240px)!important;
+ max-width:240px!important;
  height:auto!important;
  min-height:0!important;
  margin:0!important;
  box-sizing:border-box!important;
- scroll-snap-align:start!important;
+ scroll-snap-align:center!important;
+ scroll-snap-stop:always!important;
+ overflow-wrap:anywhere!important;
 }
-#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card .ent{
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card .ent,
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card .ent{
  display:flex!important;
  flex-direction:row!important;
  flex-wrap:wrap!important;
@@ -208,6 +215,11 @@ retrySkillCarousel.textContent=`
  justify-content:space-between!important;
  gap:7px!important;
  min-width:0!important;
+}
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card :is(h1,h2,h3,.name,.title),
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card :is(h1,h2,h3,.name,.title){
+ max-width:100%!important;
+ overflow-wrap:anywhere!important;
 }
 `;
 document.head.appendChild(retrySkillCarousel);
