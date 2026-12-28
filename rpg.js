@@ -1177,6 +1177,22 @@ async function callGemini(prompt,onText,timeoutMs,maxTokens){
         // contornar a quota utilizando outras variantes do Gemini.
         throw new Error(readError(data,status));
       }
+      var candidate=data&&data.candidates&&data.candidates[0]||{};
+      var reason=candidate.finishReason||'desconhecido';
+      // MAX_TOKENS também pode vir acompanhado de texto parcial. Nunca aceite
+      // esse fragmento como cena completa: descarte-o e tente novamente com mais tokens.
+      if(reason==='MAX_TOKENS'){
+        report?.record('Gemini','resposta interrompida por limite de tokens',{requestId,model,finishReason:reason,partialTextChars:visibleGeminiText(data).length});
+        if(!tokenRetried&&deadline-Date.now()>15000){
+          tokenRetried=true;
+          tokens=Math.min(65536,Math.max(tokens+4096,tokens*2));
+          geminiNotice('A resposta foi cortada pelo limite de tokens. Descartando o trecho e tentando gerar a cena completa com orçamento maior…');
+          continue;
+        }
+        var usage=data&&data.usageMetadata||{};
+        var used=usage.thoughtsTokenCount?' (raciocínio: '+usage.thoughtsTokenCount+' tokens)':'';
+        throw new Error('A resposta foi interrompida pelo limite de tokens'+used+'. O trecho incompleto foi descartado e a cena anterior foi preservada. Tente novamente ou reduza o tamanho solicitado.');
+      }
       var txt=visibleGeminiText(data);
       if(txt){
         if(onText)onText({text:txt});
@@ -1184,20 +1200,7 @@ async function callGemini(prompt,onText,timeoutMs,maxTokens){
         else finishGeminiNotice();
         return {text:txt,model:model};
       }
-      var candidate=data&&data.candidates&&data.candidates[0]||{};
-      var reason=candidate.finishReason||'desconhecido';
       report?.record('Gemini','resposta sem texto',{requestId,model,finishReason:reason});
-      if(reason==='MAX_TOKENS'&&!tokenRetried&&deadline-Date.now()>15000){
-        tokenRetried=true;
-        tokens=Math.min(65536,Math.max(tokens+4096,tokens*2));
-        geminiNotice('Resposta sem texto por limite de tokens. Tentando com orçamento maior…');
-        continue;
-      }
-      if(reason==='MAX_TOKENS'){
-        var usage=data&&data.usageMetadata||{};
-        var used=usage.thoughtsTokenCount?' (raciocínio: '+usage.thoughtsTokenCount+' tokens)':'';
-        throw new Error('O Gemini consumiu os tokens sem escrever a cena'+used+'. Tente outro modelo ou reduza o texto.');
-      }
       throw new Error('Gemini retornou sem texto (motivo: '+reason+'). Tente novamente.');
     }
     if(lastTransient)throw new Error('O Google continua sobrecarregado (HTTP '+lastTransient+') após novas tentativas e modelos alternativos. Sua cena não foi alterada. Tente novamente mais tarde.');
