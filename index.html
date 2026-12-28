@@ -96,8 +96,8 @@
                 document.body.appendChild(agents);
               };
               redesign.onerror=function(){
-                console.warn('Redesign visual indisponível; interface anterior mantida.');
-                revealApp();
+                const loading=document.getElementById('atlasLoading');
+                if(loading)loading.innerHTML='<strong>Não foi possível carregar a versão atual</strong><small>O aplicativo não abriu uma versão antiga para evitar mudanças de layout. Atualize a página e tente novamente.</small>';
               };
               document.body.appendChild(redesign);
             };
