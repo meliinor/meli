@@ -164,62 +164,49 @@ style.textContent += `
 `;
 document.head.appendChild(style);
 
-/* Carrossel centralizado: cada gesto encaixa um card no centro da tela */
+/* Cards mais largos e baixos, com encaixe central e texto integral */
 const retrySkillCarousel=document.createElement('style');
 retrySkillCarousel.id='atlasRetrySkillCarouselFix';
 retrySkillCarousel.textContent=`
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track,
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track{
- display:flex!important;
- flex-direction:row!important;
- flex-wrap:nowrap!important;
- align-items:stretch!important;
- justify-content:flex-start!important;
- gap:12px!important;
- width:100%!important;
- max-width:100%!important;
- height:auto!important;
- max-height:none!important;
- overflow-x:auto!important;
- overflow-y:hidden!important;
- padding:8px max(calc((100% - min(76vw,240px))/2),8px) 16px!important;
- box-sizing:border-box!important;
- -webkit-overflow-scrolling:touch!important;
- overscroll-behavior-x:contain!important;
- scroll-snap-type:x mandatory!important;
- scroll-snap-stop:always!important;
- scroll-padding-inline:50%!important;
- scroll-behavior:smooth!important;
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:stretch!important;justify-content:flex-start!important;gap:10px!important;
+ width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;
+ overflow-x:auto!important;overflow-y:hidden!important;
+ padding:8px max(calc((100% - min(88vw,340px))/2),8px) 15px!important;
+ box-sizing:border-box!important;-webkit-overflow-scrolling:touch!important;
+ overscroll-behavior-x:contain!important;scroll-snap-type:x mandatory!important;
+ scroll-snap-stop:always!important;scroll-padding-inline:50%!important;scroll-behavior:smooth!important;
 }
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card,
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card{
- display:block!important;
- flex:0 0 min(76vw,240px)!important;
- width:min(76vw,240px)!important;
- min-width:min(76vw,240px)!important;
- max-width:240px!important;
- height:auto!important;
- min-height:0!important;
- margin:0!important;
- box-sizing:border-box!important;
- scroll-snap-align:center!important;
- scroll-snap-stop:always!important;
- overflow-wrap:anywhere!important;
+ display:block!important;flex:0 0 min(88vw,340px)!important;
+ width:min(88vw,340px)!important;min-width:min(88vw,340px)!important;max-width:340px!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:12px!important;box-sizing:border-box!important;
+ scroll-snap-align:center!important;scroll-snap-stop:always!important;
+ white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;
 }
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card .ent,
 #atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card .ent{
- display:flex!important;
- flex-direction:row!important;
- flex-wrap:wrap!important;
- align-items:center!important;
- justify-content:space-between!important;
- gap:7px!important;
- min-width:0!important;
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:space-between!important;gap:10px!important;
+ min-width:0!important;white-space:normal!important;
 }
-#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card :is(h1,h2,h3,.name,.title),
-#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card :is(h1,h2,h3,.name,.title){
- max-width:100%!important;
- overflow-wrap:anywhere!important;
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card .ent strong,
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card .ent strong{
+ flex:1 1 auto!important;min-width:0!important;white-space:normal!important;
+ overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;line-height:1.25!important;
+}
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card .ent button,
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card .ent button{
+ flex:0 0 auto!important;white-space:nowrap!important;
+}
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-active-skill-track>.card .hint,
+#atlasStudio49 #csRetryMore #sceneOptions #sceneActivePowers .atlas-carousel-track>.card .hint{
+ line-height:1.4!important;white-space:normal!important;overflow:visible!important;
+ overflow-wrap:anywhere!important;margin:8px 0 0!important;
 }
 `;
 document.head.appendChild(retrySkillCarousel);
