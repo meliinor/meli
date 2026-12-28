@@ -157,7 +157,8 @@ root.appShow=function(route,page){
 };
 root.addEventListener('atlas-state-changed',()=>{if(dashboard.classList.contains('atlas-visible'))refreshHome()});
 root.addEventListener('atlas-fichas-updated',()=>{if(dashboard.classList.contains('atlas-visible'))refreshHome()});
-const oldTag=document.querySelector('.atlas-tag');if(oldTag)oldTag.textContent='Versus · 2.0';
+const brand=document.querySelector('#atlasHeader .atlas-name');if(brand)brand.textContent='Dragon Ball Versus';
+const oldTag=document.querySelector('.atlas-tag');if(oldTag)oldTag.textContent='VERSÃO 2.0';
 document.title='Dragon Ball Versus · 2.0';
 root.AtlasVersusRedesign={version:'2.0',refresh:refreshHome,openMore:showMore};
 activeNav('dashboard');
