@@ -150,8 +150,7 @@ more.innerHTML=`
  </div></section>
  <section class="vx-group"><h2>Configurações e segurança</h2><div class="vx-menu">
  <button data-vx-route="system"><span>⚙</span><span>Regras do RPG<small>Referências e configurações</small></span></button>
- <button id="vxGeminiSettings" type="button"><span>🤖</span><span>Gemini<small>Conectar, testar e escolher modelo</small></span></button>
- <button id="atlasCloudMenuButton" type="button"><span>☁</span><span>Cloud e conta<small>Login, sincronização e backup</small></span></button>
+ <button data-vx-route="diagnostic"><span>🛡</span><span>Backup e configurações<small>Gemini, conta Cloud e segurança</small></span></button>
  <button data-vx-route="diagnostic"><span>🛡</span><span>Backup e diagnóstico<small>Verificar, exportar e restaurar dados</small></span></button>
  </div></section>
  <section class="vx-group"><h2>Organização</h2><div class="vx-menu">
